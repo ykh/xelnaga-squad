@@ -1,0 +1,15 @@
+# Team and agent working files.
+ai_workspace/
+
+# Local Claude Code settings.
+.claude/settings.local.json
+
+# Secrets never belong here.
+*.env
+.env*
+
+# Editor and OS noise.
+.idea/
+.vscode/
+.DS_Store
+__pycache__/

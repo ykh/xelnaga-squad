@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "workspace": "ai_workspace",
+  "tracker": {
+    "type": "github",
+    "jira": {
+      "site": "your-company.atlassian.net",
+      "projects": ["PROJ"],
+      "fields": {
+        "story_points": "Story Points",
+        "qa_story_points": "",
+        "tests_sample": "",
+        "product_owner": "",
+        "quality_owner": ""
+      },
+      "statuses": {
+        "ready_for_qa": "Ready for QA"
+      },
+      "estimate_labels": {
+        "dev": "ai-estimated",
+        "qa": "ai-qa-estimated"
+      }
+    },
+    "github": {
+      "repo": "your-org/your-repo",
+      "labels": {
+        "ready_for_qa": "ready-for-qa",
+        "estimate_prefix": "points:"
+      }
+    }
+  },
+  "git": {
+    "base_branch": "main",
+    "branch_pattern": "<type>/<key>-<short-description>"
+  },
+  "environments": {
+    "default": "staging",
+    "list": {
+      "staging": {
+        "settings_file": "",
+        "health": ["${STAGING_URL}/health"],
+        "logs": ""
+      }
+    }
+  },
+  "hooks": {
+    "e2e": {},
+    "deploy": {},
+    "eval_data": {}
+  },
+  "access_checks": {
+    "staging": [
+      { "name": "app", "url": "${STAGING_URL}/health" }
+    ]
+  }
+}
