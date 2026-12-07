@@ -226,6 +226,7 @@ def check(d):
 
     actions = d.get('actions') or []
     seen = set()
+    copied_to = None  # the first outside person who gets a message from this page
     for a in actions:
         i = a.get('id', '?')
         where = f'action {i}'
@@ -284,9 +285,10 @@ def check(d):
                 err.append(f'{where}: an open check needs "need" (what you need from them)')
             if a.get('planned') and a.get('status') != 'open':
                 err.append(f'{where}: only an open action can be "planned"')
-            # text that is copied out of the page leaves the team
+            # text that is copied out of the page leaves the team; each message also names the page topic
             p = people.get(a.get('who'), {})
             if t in ('ask', 'check') and p.get('at'):
+                copied_to = copied_to or p['at']
                 for k in ('text', 'context', 'rec', 'need'):
                     m = TEAM_WORDS.search(a.get(k) or '')
                     if m:
@@ -306,6 +308,10 @@ def check(d):
         for ref in re.findall(r'\b[QA]\d{1,3}\b', json.dumps({k: v for k, v in a.items() if k != 'id'}, ensure_ascii=False)):
             if ref not in {x.get('id') for x in actions}:
                 warn.append(f'{where}: mentions {ref}, which is not on the page (no tooltip)')
+    if copied_to:
+        m = TEAM_WORDS.search(d.get('topic') or '')
+        if m:
+            err.append(f'page: "topic" is copied to {copied_to} and says "{m.group(0)}" (no team names, no team "we")')
     return err, warn
 
 
