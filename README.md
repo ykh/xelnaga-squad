@@ -77,18 +77,18 @@ Other commands:
 
 ## The team
 
-Each member has a StarCraft name with a role tag, so nobody confuses a member with real people on your team.
+Each member has a StarCraft name, so nobody confuses a member with real people on your team. Session titles add a one-letter role tag, for example `Q-Nova · PROJ-123`, so you recall the role at a glance.
 
 | Member | Role |
 |--------|------|
-| **T-Raynor** | Tech Lead — runs in your main session: plans, routes work, triages, owns the gates and the Definition of Done. The only one who commits, opens PRs, or writes to the tracker, and only after your yes |
-| **P-Horner** | Product Owner — brief, sources, acceptance criteria, estimate, acceptance check each loop |
-| **D-Tychus** | Developer — the only member who edits code; unit tests; never commits |
-| **Q-Nova** | QA — test design, unit and E2E runs, the deploy check, test reports |
-| **C-Zeratul** | Code Reviewer — read-only review with six 1–10 scores; your **Code Changes** page |
-| **M-Ada** | Delivery Manager — your Ticket Overview and Team Status pages, loop digests, a status desk you can ask |
-| **E-Artanis** | Evaluator (optional) — compares the old and new build on real cases, locally, with Claude as judge |
-| **A-Izsha** | Your assistant, outside every ticket team — one **Overview Report** across all tickets on this machine |
+| **Raynor** (T) | Tech Lead — runs in your main session: plans, routes work, triages, owns the gates and the Definition of Done. The only one who commits, opens PRs, or writes to the tracker, and only after your yes |
+| **Horner** (P) | Product Owner — brief, sources, acceptance criteria, estimate, acceptance check each loop |
+| **Tychus** (D) | Developer — the only member who edits code; unit tests; never commits |
+| **Nova** (Q) | QA — test design, unit and E2E runs, the deploy check, test reports |
+| **Zeratul** (C) | Code Reviewer — read-only review with six 1–10 scores; your **Code Changes** page |
+| **Ada** (M) | Delivery Manager — your Ticket Overview and Team Status pages, loop digests, a status desk you can ask |
+| **Artanis** (E) | Evaluator (optional) — compares the old and new build on real cases, locally, with Claude as judge |
+| **Izsha** (A) | Your assistant, outside every ticket team — one **Overview Report** across all tickets on this machine |
 
 Only Raynor and Izsha are commands. The other members are started by Raynor and read their role files by path. Their shared know-how lives in **playbooks** — plain files under `plugins/xelnaga/playbooks/` and `skills/<member>/playbooks/` (planning, git, PRs, engineering, code docs, review, test design, test reports, estimates, evals, pages, gates). Playbooks never run on their own.
 

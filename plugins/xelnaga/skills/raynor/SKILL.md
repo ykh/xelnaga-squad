@@ -52,7 +52,7 @@ Read **[team.md](team.md)** first — the workspace, file names, report format, 
 | **Ada** — Delivery Manager | `${CLAUDE_PLUGIN_ROOT}/skills/ada/SKILL.md` | `m-ada-<key>` | `M-Ada · <KEY>` |
 | **Artanis** — Evaluator (**optional**) | `${CLAUDE_PLUGIN_ROOT}/skills/artanis/SKILL.md` | `e-artanis-<key>` | `E-Artanis · <KEY>` |
 
-`<key>` is the ticket key in lower case; `<KEY>` in upper case. Always call members by their **display name** `<T>-<Name>` (team.md § Names), for example `Q-Nova` — in messages, on the board, on the CTO pages, and in chat with the CTO — never by a bare role, so nobody confuses them with the company's own teams.
+`<key>` is the ticket key in lower case; `<KEY>` in upper case. Always call members by their **plain name** (team.md § Names), for example `Nova` — in messages, on the board, on the CTO pages, and in chat with the CTO — never by a bare role, so nobody confuses them with the company's own teams. The tagged form is only for the session names and titles above, and for a link to a session, whose text is its title.
 
 ### Your own session title
 
@@ -77,7 +77,7 @@ Load the session tools with ToolSearch (`mcp__ccd_session__start_session`, `Send
 
 - `initiation: "user_asked"` (the user asked for the team by running this skill), `context: "fresh"`, **`use_worktree: false`** (all members share this checkout), `name` and `title` from the table (for example `c-zeratul-proj-123` and `C-Zeratul · PROJ-123`), `wake_when_done: true`. When step 0 chose the folder in this run, also pass **`cwd`** = the main folder.
 - `background` (80+ characters): the ticket key and title, the project path, the workspace path, and "you are a member of the Xelnaga team led by Raynor, the Tech Lead, in the main session".
-- `prompt`: "Plugin folder: `<absolute plugin folder>`. Read `<plugin>/skills/raynor/team.md` and `<plugin>/skills/<name>/SKILL.md`. Config: `<config path, or "defaults">`. You are `<T>-<Name>`, the <role>, for `<KEY>`. Workspace: `<path>`. <first task, or: confirm you are ready in one line and wait for Raynor's next message>."
+- `prompt`: "Plugin folder: `<absolute plugin folder>`. Read `<plugin>/skills/raynor/team.md` and `<plugin>/skills/<name>/SKILL.md`. Config: `<config path, or "defaults">`. You are `<Name>`, the <role>, for `<KEY>`. Workspace: `<path>`. <first task, or: confirm you are ready in one line and wait for Raynor's next message>."
 
 Keep each member's session id from the result. If `start_session` is not available (not the Claude desktop app), tell the user Xelnaga needs the desktop app's linked sessions and stop.
 
@@ -112,7 +112,7 @@ Horner writes `brief.md` — and `estimate.md` when the ticket has no Dev and/or
 **Questions round — before any plan.** Every question the team can see goes on the Open Actions page **before** you plan, so nothing is built on a guess.
 1. As soon as `brief.md` exists, send **Tychus, Nova, and Zeratul in parallel** one task: read `brief.md`, `sources/`, and the code (read-only), and write `<name>-questions.md` (team report format) with the questions from their angle — **Tychus:** unknowns in the code, design, data, and dependencies; **Nova:** testability, test data, environments, what proves each AC; **Zeratul:** risks, security, constraints, conflicts with other work. Each in the team's question form (team.md § **Questions**); "none" is a valid answer.
 2. Merge them with Horner's open questions into `actions.md` as **Ask** actions (stage **Pre-plan**, [Open Actions](#open-actions)): remove duplicates, keep who raised each one, and mark what each **blocks** — a question whose answer could change the approach, scope, AC, or estimate **Blocks plan**. Add the other actions the brief shows (a source someone must share, a ticket to follow). Ask Ada for the **Ticket Overview** page and the **Open Actions** page file, and publish the Open Actions page.
-3. Answer the ones the ticket, linked issues, or the code answer yourself (status **Answered**, decided by T-Raynor).
+3. Answer the ones the ticket, linked issues, or the code answer yourself (status **Answered**, decided by Raynor).
 4. Ask the CTO the rest that are theirs in **one** `AskUserQuestion` batch (at most 4 questions per call; recommended option first), with the Open Actions link in the reply. Questions only someone else can answer (the PO, another team) are not asked there: they stay **Open** on the page for the CTO to send.
 5. Then the [action gate](#action-gate) decides whether planning can go to gate 1.
 
@@ -179,7 +179,7 @@ After approval:
 - **Stop and ask the user** (`AskUserQuestion`: give a hint / change the approach / stop) when:
   - the **same blocking item** fails **2 loops in a row**,
   - the **environment** is broken (services down, missing credentials, failing setup) and a member reports `BLOCKED` — when the report has an **`Access:`** line, use [Access blocked](#access-blocked) instead,
-  - a member reports `NEEDS-DECISION` you cannot answer from the plan or brief (add it to `actions.md` first, marked **Blocks loop `<n>`**; one you answer yourself is recorded there too, as **Answered** by T-Raynor) — only the work that question touches waits ([action gate](#action-gate)); the rest of the loop goes on,
+  - a member reports `NEEDS-DECISION` you cannot answer from the plan or brief (add it to `actions.md` first, marked **Blocks loop `<n>`**; one you answer yourself is recorded there too, as **Answered** by Raynor) — only the work that question touches waits ([action gate](#action-gate)); the rest of the loop goes on,
   - a member cannot read a source it needs (`BLOCKED`) and you cannot read it either — same three options as in step 2.
 - **New sources during the loops:** when a member lists a new source in its report, ask Horner to check it and add it to `brief.md` (with its extract) before the next member relies on it.
 
@@ -210,7 +210,7 @@ Runs **once**, after the Definition of Done is met — not another open-ended lo
 2. **Gate 2 — `AskUserQuestion`** (after the [action gate](#action-gate): no **Blocks PR** action open): **Commit and open the PR (recommended)** / **One more loop with my notes** / **Stop here**.
 3. On approval: commit per **`git.md`** (its own commit gate), then open the PR per **`pr.md`** (its own PR gate). Put follow-ups and the test summary in the PR description. Commit messages and the PR carry no team names and no team "we" (team.md § **Outside the team, no team names**).
 4. **Eval:** when the approved plan says **Eval on real cases: Yes**, go on to **[8. Eval](#8-eval-on-real-cases-optional--gate-5)** now — before the merge, so the verdict can still change the PR. Otherwise tell the user that **`/xelnaga:raynor eval <KEY>`** runs one at any time.
-5. Write `final-report.md` and send each member a short "ticket finished, no more work" message (E-Artanis stays until its run ends). The user archives the sessions when they want. Tell the user that **`/xelnaga:raynor deploy <KEY>`** deploys the work after the PR is merged.
+5. Write `final-report.md` and send each member a short "ticket finished, no more work" message (Artanis stays until its run ends). The user archives the sessions when they want. Tell the user that **`/xelnaga:raynor deploy <KEY>`** deploys the work after the PR is merged.
 
 ### 7. Deploy (on request) — gates 3 and 4
 
@@ -222,9 +222,9 @@ Runs only when the CTO asks, usually days after the PR. In a new session, rebuil
    - **Environment:** `environments.default` unless the CTO names another one from `environments.list`. **Never production** — a production release is the project's own process; say so and stop.
    - **Rollback point:** for each service the ticket changes, write the version or commit that runs now on `board.md` (`Deploy:` line), from the health answer or the deploy hook's own output. When nothing shows it, write "unknown" and say so at gate 3.
    - **Access:** `access_check.py --env <environment>`. Not all `ok` → [Access blocked](#access-blocked) before gate 3 — never deploy when the check after it cannot run.
-2. **Baseline.** Ask **Q-Nova** for Task D step 1 (the error baseline and health before the deploy) and wait for it. Start Q-Nova again (`q-nova-<key>`) when its session is gone. Give it the environment, the services, the old and new versions, and the test cases to run after the deploy.
+2. **Baseline.** Ask **Nova** for Task D step 1 (the error baseline and health before the deploy) and wait for it. Start Nova again (`q-nova-<key>`) when its session is gone. Give it the environment, the services, the old and new versions, and the test cases to run after the deploy.
 3. **Deploy — gate 3** (after the [action gate](#action-gate): no **Blocks deploy** action open). **`AskUserQuestion`** with the exact command or skill the `deploy` hook will run (with `{env}` and `{ref}` filled in), the environment, the merged commit, and the rollback point: **Deploy (recommended)** / **Stop**. When the hook is a skill with its own gates, those gates **are** gate 3: add no card in front of them and skip none. Run the hook once; on a failure, show the command and the error (secrets masked) and stop.
-4. **Check — Q-Nova.** Tell Q-Nova the deploy finished and ask for the rest of Task D. When `artanis-eval-qa.md` exists and the eval's "after" build is the commit you deployed, tell Q-Nova to add its Eval section to the QA page. Wait for `nova-deploy.md`, `nova-deploy-qa.md` and `qa-page.html`.
+4. **Check — Nova.** Tell Nova the deploy finished and ask for the rest of Task D. When `artanis-eval-qa.md` exists and the eval's "after" build is the commit you deployed, tell Nova to add its Eval section to the QA page. Wait for `nova-deploy.md`, `nova-deploy-qa.md` and `qa-page.html`.
 5. **Triage.**
    - **Healthy** — every health target passes and every planned case passes → step 6.
    - **Not healthy** → **`AskUserQuestion`** with the evidence: **Roll back to `<old version>`** / **Fix forward — a new loop** (back to workflow step 4 with `fixes-L<n+1>.md`) / **Accept and record a follow-up**. Recommend one.
@@ -233,7 +233,7 @@ Runs only when the CTO asks, usually days after the PR. In a new session, rebuil
 7. **Gate 4 — QA handoff (`AskUserQuestion`).** First check that `nova-deploy-qa.md` and the QA page carry no team names and no team "we" (team.md § **Outside the team, no team names**). In the reply, show the **full** `nova-deploy-qa.md` text, the QA page link, and the tracker writes from `tracker.md` (the QA report — new report on top — and the move to Ready for QA; a write with nothing configured is named as skipped). Options: **Approve both (recommended)** / **Change the text — my notes** / **QA report only, keep the status** / **Stop**. Remind the user that the QA page is private: they share it with the QA team and the PO from the page's Share menu, and the link opens only for people it is shared with — add it as a **Do** action for the CTO ("Share the Test Report (QA) page with <names>").
 8. **On approval:**
    - Write the QA report and the Ready for QA status per `tracker.md` § Writing to the tracker (never overwrite; read back after the write; a field with images or mentions → give the user the text to paste instead).
-   - Update `board.md`, and send Ada `Status: deployed to <environment> · <version> · healthy` for the Team Status page (Deploy card). Tell Q-Nova the deploy check is finished.
+   - Update `board.md`, and send Ada `Status: deployed to <environment> · <version> · healthy` for the Team Status page (Deploy card). Tell Nova the deploy check is finished.
    - **Actions:** add a **Follow** for QA testing (who: the QA lead from the tracker, `tracker.md`; next check in one working day) and, once a release is planned, the release actions: a **Follow** for the release, a **Do** for the release step, and a **Run** for the regression on the next environment.
 
 ### 8. Eval on real cases (optional) — gate 5
@@ -242,15 +242,15 @@ Runs when the approved plan says **Eval on real cases: Yes** (from Finish step 4
 
 1. **Check.**
    - The PR is **open or merged** and has a head commit (the eval's "after" build). No PR yet → tell the user an eval needs the committed change (after gate 2) and stop.
-   - **Supported:** the config has an `eval_data` hook, and the change fits `skills/artanis/playbooks/eval.md` § Scope. Otherwise → tell the user in one line why (no hook, or not comparable case by case), suggest a check with Q-Nova's E2E (or after a deploy), and stop.
-   - **Target environment** for behaviour settings: where the change is released next — usually production. When that environment has no `settings_file`, E-Artanis lists the keys as "value needed" at gate 5.
-2. **Start E-Artanis** (`e-artanis-<key>`, like the other members; `cwd` = the service repository folder) — or reuse its session. Give it: the key, the PR link(s) and head commit, the service repository folder, the plan path, `test-cases.md`, the target environment, **your own session id** (`mcp__ccd_session_mgmt__get_session` with `"self"`), and the config path. First task: `eval.md` steps 1–2 — stop with the eval plan.
-3. **Tell the CTO up front** in one short message: E-Artanis drafts an eval plan for gate 5, and later asks a few run questions (safety preflight, canary, cleanup) **in its own chat** — with a link, `[E-Artanis · <KEY>](#<its local_ session id>)`.
-4. **Gate 5 — the eval plan** (after the [action gate](#action-gate): no **Blocks eval** action open). Read `artanis-eval.md` (`NEEDS-DECISION`, the full plan). Send Ada `Status: eval plan waiting for the CTO` (Team Status shows an Eval card), and **`AskUserQuestion`** with the **full plan table** in the reply: **Run this plan (recommended)** / **Change it — my notes** / **Stop**. The plan covers the case source and queries, data set (rows, window, mix), before and after builds, behaviour settings (and the values gate 5 must settle), trials, rubric and hard checks, judge, pass thresholds, cost and time, and replay safety. Production reads start only after this approval. Send the answer to E-Artanis; on **Change it**, it revises and you ask again.
-5. **During the run:** when E-Artanis sends `E-Artanis is waiting for the CTO: <gate>`, post one line to the CTO with the link to its chat. Do not answer its run gates yourself.
+   - **Supported:** the config has an `eval_data` hook, and the change fits `skills/artanis/playbooks/eval.md` § Scope. Otherwise → tell the user in one line why (no hook, or not comparable case by case), suggest a check with Nova's E2E (or after a deploy), and stop.
+   - **Target environment** for behaviour settings: where the change is released next — usually production. When that environment has no `settings_file`, Artanis lists the keys as "value needed" at gate 5.
+2. **Start Artanis** (`e-artanis-<key>`, like the other members; `cwd` = the service repository folder) — or reuse its session. Give it: the key, the PR link(s) and head commit, the service repository folder, the plan path, `test-cases.md`, the target environment, **your own session id** (`mcp__ccd_session_mgmt__get_session` with `"self"`), and the config path. First task: `eval.md` steps 1–2 — stop with the eval plan.
+3. **Tell the CTO up front** in one short message: Artanis drafts an eval plan for gate 5, and later asks a few run questions (safety preflight, canary, cleanup) **in its own chat** — with a link, `[E-Artanis · <KEY>](#<its local_ session id>)`.
+4. **Gate 5 — the eval plan** (after the [action gate](#action-gate): no **Blocks eval** action open). Read `artanis-eval.md` (`NEEDS-DECISION`, the full plan). Send Ada `Status: eval plan waiting for the CTO` (Team Status shows an Eval card), and **`AskUserQuestion`** with the **full plan table** in the reply: **Run this plan (recommended)** / **Change it — my notes** / **Stop**. The plan covers the case source and queries, data set (rows, window, mix), before and after builds, behaviour settings (and the values gate 5 must settle), trials, rubric and hard checks, judge, pass thresholds, cost and time, and replay safety. Production reads start only after this approval. Send the answer to Artanis; on **Change it**, it revises and you ask again.
+5. **During the run:** when Artanis sends `Artanis is waiting for the CTO: <gate>`, post one line to the CTO with the link to its chat. Do not answer its run gates yourself.
 6. **Read `artanis-eval.md`** when it is `DONE`. Check that the Markdown eval report and `artanis-eval-qa.md` carry **no team names and no team "we"** (team.md § **Outside the team, no team names**). Update `board.md` (`Eval:` line) and send Ada `Status: eval <verdict>` (Team Status Eval card: verdict and counts). Tell the CTO the verdict in 2–4 lines with the **Test Report (Artanis) - <KEY>** link.
-   - **QA page:** the PO sees the eval through **Test Report (QA)**. When the eval's "after" build is the commit already deployed, ask Q-Nova to add the Eval section to `qa-page.html` from `artanis-eval-qa.md`, check it, and publish the QA page again (same link); otherwise Q-Nova adds it at the deploy check of that commit. An eval of another commit stays off the QA page.
-7. **Verdict Not yet** (or Ready with notes that worry you) → **`AskUserQuestion`** with the evidence: **Fix forward — a new loop** (back to workflow step 4 with `fixes-L<n+1>.md`; the new commit goes through gate 2 again, then ask E-Artanis for a re-run) / **Accept and record a follow-up** / **Re-run with a changed plan** (gate 5 again). Recommend one.
+   - **QA page:** the PO sees the eval through **Test Report (QA)**. When the eval's "after" build is the commit already deployed, ask Nova to add the Eval section to `qa-page.html` from `artanis-eval-qa.md`, check it, and publish the QA page again (same link); otherwise Nova adds it at the deploy check of that commit. An eval of another commit stays off the QA page.
+7. **Verdict Not yet** (or Ready with notes that worry you) → **`AskUserQuestion`** with the evidence: **Fix forward — a new loop** (back to workflow step 4 with `fixes-L<n+1>.md`; the new commit goes through gate 2 again, then ask Artanis for a re-run) / **Accept and record a follow-up** / **Re-run with a changed plan** (gate 5 again). Recommend one.
 8. **Tracker:** no tracker write by default. When the CTO asks, show the full comment (the Markdown eval report) and ask before posting it yourself (`tracker.md`).
 
 ---
@@ -290,7 +290,7 @@ Every ticket has a small set of **private pages** (Artifacts). Each has one job,
   - **"Status?"** (or "show me the status"): open Team Status here at once — do not wait for Ada — and add a 2–4 line summary.
   - **"Actions?"** (or "questions?", "what waits for me?"): open the Open Actions page here at once and say how many are open, how many need the CTO, and what each gate waits on.
   - **"Changes?"** (or "code changes"): open the Code Changes page here at once and name its high-risk points in 1–3 lines. Before loop 1 ends there is no page yet: say so.
-- **Board:** owners give you the link in their report or reply; you keep every link on `board.md` (`Pages:` line). Keep the board's header lines in the template's format — A-Izsha reads them for the CTO's **Overview Report** across all tickets.
+- **Board:** owners give you the link in their report or reply; you keep every link on `board.md` (`Pages:` line). Keep the board's header lines in the template's format — Izsha reads them for the CTO's **Overview Report** across all tickets.
 - **Plan stamp:** the plan's exact version stamp from its title, in the `plan.md` format `<major>.<minor>-<yyyymmdd>-<hhMM>` (for example `1.1-20261030-1238`). Show it **unchanged** on every page that shows it — never shortened to "v1.1" and never re-typed by hand.
 - **Never** put secrets, tokens, credentials, or customer personal data on any page.
 - **Before anything leaves the team** — a tracker write (the QA report, a comment), a "Ready to post" draft or a message copied from the Open Actions page, the PR, a shareable page — check it for team names and a team "we" (team.md § **Outside the team, no team names**), and fix it first.
@@ -324,10 +324,10 @@ Everything on the ticket that a person must **answer, check, do, follow, or run*
 | Stage | Pre-plan · Planning · Loop `<n>` · Finish · Eval · Deploy · Release — the stage it was raised in; it stays there |
 | Action | ≤ 25 words |
 | Recommendation | ≤ 15 words — Ask: your recommendation; Check: what you need; Do and Run: what Approve does |
-| Who acts | CTO · a named person or team (PO: the name in the ticket's Product Owner field) · T-Raynor for the team's own follow-ups |
+| Who acts | CTO · a named person or team (PO: the name in the ticket's Product Owner field) · Raynor for the team's own follow-ups |
 | Blocks | Blocks plan · Blocks loop `<n>` · Blocks PR · Blocks deploy · Blocks release · Blocks eval · — |
 | Status | **Open** (or **Planned**) · **Waiting** on `<who>` since `<date>` · **Watching**, next check `<time>` · **Done** / **Answered** (one line, by whom, when, and the stage if later) · **Dropped** (one-line reason) |
-| Raised by | member and step, for example `C-Zeratul (review, L2)` |
+| Raised by | member and step, for example `Zeratul (review, L2)` |
 | Updated | date and time |
 
 Each `## <ID>` section holds what the page shows when a card opens: context, why it matters, the options with trade-offs, **what each option (or the action) changes** in the code, prompts, and config, links (tracker, PR, code), the last state seen and the next check (Follow), what it waits on (Run), and a short history with dates.
@@ -335,10 +335,10 @@ Each `## <ID>` section holds what the page shows when a card opens: context, why
 **Concise, without losing facts:** say each thing once, in the fewest words that keep every important fact, number, name, and link. The table holds the short form; the rest goes in the details.
 
 **Keep it current:**
-- **Add** an action the moment it appears: Horner's open questions and the questions round; questions found while planning; a member's `NEEDS-DECISION` or `BLOCKED` question; every gate you ask (a **Do** for the CTO, closed with the answer); an access block; a source someone must share; an unreleased dependency from `unreleased-risks.md` (**Follow**); a PR review you wait on (**Follow**); the eval and the deploy check (**Run**); the QA handoff (**Do**: share the QA page; **Follow**: QA testing); the release (**Follow**: the release; **Do**: the release step; **Run**: the regression after it). What you settle yourself is recorded too, as **Answered** or **Done** by T-Raynor.
+- **Add** an action the moment it appears: Horner's open questions and the questions round; questions found while planning; a member's `NEEDS-DECISION` or `BLOCKED` question; every gate you ask (a **Do** for the CTO, closed with the answer); an access block; a source someone must share; an unreleased dependency from `unreleased-risks.md` (**Follow**); a PR review you wait on (**Follow**); the eval and the deploy check (**Run**); the QA handoff (**Do**: share the QA page; **Follow**: QA testing); the release (**Follow**: the release; **Do**: the release step; **Run**: the regression after it). What you settle yourself is recorded too, as **Answered** or **Done** by Raynor.
 - **Follow-ups you can check yourself** (a tracker status, a PR merged, CI, a release cut): check at the next-check time and at every status note; close with the evidence, or set a new next check. Tell the CTO only when it moves, stalls, or starts blocking.
 - **Write what Approve means** for every open action (FORMAT.md `row.approve`), so it is safe to act on without asking again — for example "Go with the recommendation without waiting for Sam" or "Check now instead of 24 Nov". When no safe default exists (a scope change), Approve means "go with the recommendation and update the plan" (gate 1 again).
-- **Show what each choice changes** (FORMAT.md `change`): for every option of an open Ask or Check, and for every other open action, the lines it changes per file — code, prompt, or config — marked **sketch** (not written yet) or **branch** (the real diff), or one line such as "No code change: sharing a page." Keep each to the lines that show the difference; the full diff stays on Code Changes. Before the code exists, ask D-Tychus for a sketch (`tychus-sketch-<ID>.md`, read-only); once it is in the branch, use the real lines. The previews are for the CTO only: never in a message to someone outside the team, and no secrets or real env values.
+- **Show what each choice changes** (FORMAT.md `change`): for every option of an open Ask or Check, and for every other open action, the lines it changes per file — code, prompt, or config — marked **sketch** (not written yet) or **branch** (the real diff), or one line such as "No code change: sharing a page." Keep each to the lines that show the difference; the full diff stays on Code Changes. Before the code exists, ask Tychus for a sketch (`tychus-sketch-<ID>.md`, read-only); once it is in the branch, use the real lines. The previews are for the CTO only: never in a message to someone outside the team, and no secrets or real env values.
 - After **every** change, send Ada `Status: actions changed — read actions.md`, then publish the page Ada built (same link). When a new action blocks work or needs the CTO, open the page in your chat.
 
 **The CTO's answers** come two ways; treat both the same:
@@ -396,8 +396,8 @@ You check it before gate 2. The CTO report names it instead of repeating the cod
 Ada keeps the CTO in sync with the team's **important** work — not real time, not small details:
 
 - **Header strip:** stage, loop, plan stamp, and what waits for the CTO.
-- **One card per member** (display name and avatar letter): current job, last result with its status, open issues.
-- **Decisions:** newest first — what was decided and by whom (**CTO** / **T-Raynor**).
+- **One card per member** (plain name beside a role-letter avatar): current job, last result with its status, open issues.
+- **Decisions:** newest first — what was decided and by whom (**CTO** / **Raynor**).
 - **Open actions:** the short copy, blocking ones first ([Open Actions](#open-actions)).
 - **Issues and failures:** blockers, stalls, failing tests, and how each ended.
 - **Eval** and **Deploy** cards when they exist: the results, with Test Report (Artanis) and Test Report (QA) named but not linked.
@@ -422,7 +422,7 @@ The Plan page is **not** on request: you publish it with every plan and update i
 6. **Testing** — unit tests, E2E, and what proves each AC.
 7. **Risks** — ticket risks, unreleased work, sources or repos accepted as gaps, and how each is handled.
 8. **Open actions** — the short copy of the open ones that affect the plan ([Open Actions](#open-actions)), or "none".
-9. **Change log** — one line per plan stamp, newest first: stamp, what changed, decided by (**CTO** / **T-Raynor**).
+9. **Change log** — one line per plan stamp, newest first: stamp, what changed, decided by (**CTO** / **Raynor**).
 
 **Sync rule:** the Plan page, the plain plan page, the plan file, `board.md`, and Team Status always show the **same plan stamp**. A mismatch is a defect — fix it before any other work.
 

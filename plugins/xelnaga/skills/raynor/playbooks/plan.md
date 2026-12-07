@@ -96,11 +96,11 @@ One line per stamp, newest first, at the end of the plan:
 
 ```markdown
 - 1.4-20261031-0915 — Added retry on export timeout (Q4 answered) — CTO
-- 1.3-20261030-1238 — Added unreleased work risks — T-Raynor
-- 1.0-20261030-1105 — First plan — T-Raynor
+- 1.3-20261030-1238 — Added unreleased work risks — Raynor
+- 1.0-20261030-1105 — First plan — Raynor
 ```
 
-"Decided by" is **CTO** for the user's decisions and **T-Raynor** for Raynor's own.
+"Decided by" is **CTO** for the user's decisions and **Raynor** for Raynor's own.
 
 ## Diagrams
 
