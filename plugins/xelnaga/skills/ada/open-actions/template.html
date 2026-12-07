@@ -601,12 +601,12 @@ function row(a){
   h+='<div class="decide" role="group" aria-label="Your answer to '+a.id+'">';
   h+='<div class="dbtns"><button class="dbtn" type="button" data-dec="approve" data-id="'+a.id+'" aria-pressed="false">Approve</button><button class="dbtn" type="button" data-dec="skip" data-id="'+a.id+'" aria-pressed="false">Skip</button><button class="dbtn" type="button" data-ctoggle="'+a.id+'" aria-expanded="false" aria-controls="cb-'+a.id+'">Comment</button><span class="mine" id="m-'+a.id+'" aria-live="polite"></span></div>';
   h+='<p class="means"><b>Approve</b> = '+refs(o.approve)+' <b>Skip</b> = leave it as it is.</p>';
-  h+='<div class="cbox" id="cb-'+a.id+'" hidden><label class="means" for="c-'+a.id+'">A note for T-Raynor on '+a.id+'</label><textarea id="c-'+a.id+'" maxlength="600"></textarea><div class="crow"><button class="btn" type="button" data-save="'+a.id+'">Save</button><span>Saved on this device until you send.</span></div></div>';
+  h+='<div class="cbox" id="cb-'+a.id+'" hidden><label class="means" for="c-'+a.id+'">A note for Raynor on '+a.id+'</label><textarea id="c-'+a.id+'" maxlength="600"></textarea><div class="crow"><button class="btn" type="button" data-save="'+a.id+'">Save</button><span>Saved on this device until you send.</span></div></div>';
   return h+'</div></article>';
 }
 var GROUPS={
   you:{title:'Needs you',sub:'Approve, skip or comment on each, then press Send all at the bottom. Open a card for its details.'},
-  others:{title:'Waiting on others',sub:'By person, blocking first. Open a card to copy its message, or use Copy all to send a person one message with everything. You can also answer here for T-Raynor.'},
+  others:{title:'Waiting on others',sub:'By person, blocking first. Open a card to copy its message, or use Copy all to send a person one message with everything. You can also answer here for Raynor.'},
   team:{title:'The team follows up',sub:'Nothing you must do; approve or comment if you want to change the plan.'}
 };
 function order(a,b){return (isBlocking(b)?1:0)-(isBlocking(a)?1:0)||(OPEN[a.id].planned?1:0)-(OPEN[b.id].planned?1:0);}
@@ -687,7 +687,7 @@ function paint(id){
   document.querySelectorAll('[data-id="'+id+'"][data-dec]').forEach(function(b){b.setAttribute('aria-pressed',String(x.dec===b.dataset.dec));});
   var ta=el('c-'+id); if(ta&&document.activeElement!==ta) ta.value=x.text||'';
   if(x.dec||x.text){m.className='mine'; m.textContent=describe(x)+' · not sent yet';}
-  else if(sent[id]){m.className='mine sent'; m.textContent='Sent to T-Raynor '+sent[id];}
+  else if(sent[id]){m.className='mine sent'; m.textContent='Sent to Raynor '+sent[id];}
   else m.textContent='';
 }
 function paintBar(){
@@ -695,7 +695,7 @@ function paintBar(){
   ['send-all','send-top'].forEach(function(id){var b=el(id); b.disabled=n===0;});
   el('send-top').textContent=n?'Send all my answers ('+n+')':'Send all my answers';
   el('clear-all').hidden=n===0;
-  el('scount').innerHTML=n?'<b>'+n+' answer'+(n===1?'':'s')+' ready to send</b><small>Saved on this device. One press sends them all to T-Raynor\u2019s session as one batch.</small>':'<b>No answers yet</b><small>Approve, skip or comment on any card; your answers collect here.</small>';
+  el('scount').innerHTML=n?'<b>'+n+' answer'+(n===1?'':'s')+' ready to send</b><small>Saved on this device. One press sends them all to Raynor\u2019s session as one batch.</small>':'<b>No answers yet</b><small>Approve, skip or comment on any card; your answers collect here.</small>';
 }
 live.forEach(function(a){paint(a.id);}); paintBar();
 function setAns(id,patch){var x=answers[id]||{}; Object.keys(patch).forEach(function(k){x[k]=patch[k];}); if(!x.dec&&!x.text) delete answers[id]; else answers[id]=x; store(KEY,answers); paint(id); paintBar();}
@@ -720,18 +720,18 @@ function sendAll(btn){
   var ids=answered(); if(!ids.length) return;
   var text=summaryText();
   ['send-all','send-top'].forEach(function(id){el(id).disabled=true;});
-  function fallback(why){paintBar(); say(why); plainCopy(text,'T-Raynor’s chat');}
-  if(!comments){fallback('Sending is not available here, so the answers were copied: paste them in T-Raynor’s chat'); return;}
+  function fallback(why){paintBar(); say(why); plainCopy(text,'Raynor’s chat');}
+  if(!comments){fallback('Sending is not available here, so the answers were copied: paste them in Raynor’s chat'); return;}
   comments.canSendToClaude().then(function(state){
-    if(state!=='available'){fallback(state==='no_session'?'No Claude session is listening right now: answers copied for T-Raynor’s chat':'Only editors can send to Claude: answers copied for T-Raynor’s chat'); return;}
+    if(state!=='available'){fallback(state==='no_session'?'No Claude session is listening right now: answers copied for Raynor’s chat':'Only editors can send to Claude: answers copied for Raynor’s chat'); return;}
     return comments.anchorFor(el('status')).then(function(anchor){
       return comments.sendToClaude({anchor:anchor,text:text});
-    }).then(function(){markSent(ids); say('Sent to T-Raynor. The reply arrives in the comment thread.');});
+    }).then(function(){markSent(ids); say('Sent to Raynor. The reply arrives in the comment thread.');});
   }).catch(function(err){
     var code=err&&err.code;
     if(code==='consent_required'){paintBar(); say('Not sent: allow this page to comment as you, then press Send all again.');}
     else if(code==='rate_limited'){paintBar(); say('Not sent: too many sends. Try again in a minute.');}
-    else fallback('Not sent ('+(code||'error')+'): answers copied for T-Raynor’s chat');
+    else fallback('Not sent ('+(code||'error')+'): answers copied for Raynor’s chat');
   });
 }
 el('send-all').addEventListener('click',function(){sendAll(this);});

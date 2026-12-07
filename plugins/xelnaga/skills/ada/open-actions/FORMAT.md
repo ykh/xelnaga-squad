@@ -32,7 +32,7 @@ A key per person, used by `who` in the actions. `CTO` is required.
 ```json
 "CTO":  {"label": "CTO (you)", "short": "CTO", "group": "CTO"},
 "Sam":  {"label": "Sam · Product owner", "short": "Sam (PO)", "at": "@Sam", "group": "Sam"},
-"Lead": {"label": "T-Raynor · Tech lead", "short": "T-Raynor", "group": "Team"}
+"Lead": {"label": "Raynor · Tech lead", "short": "Raynor", "group": "Team"}
 ```
 
 - `group`: `CTO`, `Team` (a team member), or the person's own key (anyone outside the team).
@@ -65,7 +65,7 @@ Use the stages the ticket has reached: **Before loop 1**, **Loop 1 … n**, **Fi
 | `context`, `why` | always | Shown when the card opens. Short is best; longer text may use the light markup below. The **first sentence of `context`** is its one-line summary: copied messages use only that sentence |
 | `example` | optional | A worked example in words, with the same light markup; shown in an **Example** box under Context. Never copied into messages |
 | `explain` | optional | The **In short** layer at the top of an open card: a TL;DR and up to 3 small visual blocks (below). It sums up; `context` and `example` keep the background |
-| `raised` | always | `<time> · <who and where>`, for example `12 Nov 09:55 · D-Tychus, loop 3 build` |
+| `raised` | always | `<time> · <who and where>`, for example `12 Nov 09:55 · Tychus, loop 3 build` |
 | `history` | always | `[["12 Nov 09:55", "Raised while building"], …]` |
 | `options` | optional | `[["label", "trade-off", true/false recommended, change], …]` — on an open Ask or Check, every option has its `change` (below) |
 | `change` | open actions without options | What the action changes in the code, prompts, or config (below). Optional on closed actions ("What changed") |
