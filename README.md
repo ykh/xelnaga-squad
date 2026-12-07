@@ -1,6 +1,6 @@
-# Xelnaga
+# Xelnaga Squad
 
-An agent team for [Claude Code](https://claude.com/claude-code). You give it one ticket — from Jira, GitHub Issues, or pasted text — and it takes the ticket to an **opened pull request**: brief, questions, plan, build, tests, review, and a final cleanup, in loops until a clear Definition of Done is met. You stay in charge: you approve the plan, the commits and the PR, and every write to your tracker.
+An agent team for [Claude Code](https://claude.com/claude-code), installed as the `xelnaga` plugin. You give it one ticket — from Jira, GitHub Issues, or pasted text — and it takes the ticket to an **opened pull request**: brief, questions, plan, build, tests, review, and a final cleanup, in loops until a clear Definition of Done is met. You stay in charge: you approve the plan, the commits and the PR, and every write to your tracker.
 
 You follow the work on a few **private pages** (claude.ai Artifacts): a ticket overview, the plan, your open actions, a code review page, the team status, and test reports. Optional extras run through your project's own commands: an **eval on real cases** before release, and a **deploy check** after the merge.
 
@@ -30,7 +30,7 @@ Copy the example and edit it:
 mkdir -p .claude && cp ~/xelnaga-squad/plugins/xelnaga/config/xelnaga.example.json .claude/xelnaga.json
 ```
 
-Xelnaga reads `.claude/xelnaga.json` in the project first, then `~/.claude/xelnaga.json` as your default. With no config, it works on pasted tickets with no hooks.
+The plugin reads `.claude/xelnaga.json` in the project first, then `~/.claude/xelnaga.json` as your default. With no config, it works on pasted tickets with no hooks.
 
 | Key | What it sets |
 |-----|--------------|
@@ -129,4 +129,4 @@ The team's working files live in `<workspace>/xelnaga/<KEY>/` (`board.md`, `brie
 
 ## Names
 
-Xelnaga is a fan project: its name and its team members are a tribute to StarCraft, from a long-time fan of Blizzard and its games. It is a non-commercial project and is not affiliated with, endorsed by, or sponsored by Blizzard Entertainment. StarCraft and the names of its characters and races are trademarks of Blizzard Entertainment.
+Xelnaga Squad is a fan project: its name and its team members are a tribute to StarCraft, from a long-time fan of Blizzard and its games. It is a non-commercial project and is not affiliated with, endorsed by, or sponsored by Blizzard Entertainment. StarCraft and the names of its characters and races are trademarks of Blizzard Entertainment.
