@@ -83,6 +83,7 @@ Refs: <KEY>
 - **Footer:** `Refs: PROJ-123` for Jira; `Refs: #42` for GitHub Issues (add `owner/repo` before `#` when the issues live in another repository). No footer for pasted text.
 - Follow the repository's own style when `git log` shows a clear one.
 - No team names, no member names, no team "we", no workspace paths (team.md § Outside the team, no team names).
+- No AI attribution: no `Co-Authored-By: Claude …` trailer, no "Generated with Claude Code" line, and no mention of Claude or another AI tool — even when the tool's own defaults add one. Add it only when the user asks for it.
 - No generic subjects: "update code", "fix issue", "changes".
 
 ### 4. Commit gate

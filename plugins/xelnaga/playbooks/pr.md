@@ -85,6 +85,8 @@ No template → use this default body:
 
 The PR leaves the team. Its title and body never mention Xelnaga, a member's name, the team's files, loops, pages, or gates, and never use a team "we" (team.md § Outside the team, no team names). Write "This PR …" or plain statements. Check this before the gate.
 
+**No AI attribution:** no "Generated with Claude Code" line, no `Co-Authored-By: Claude …`, and no mention of Claude or another AI tool in the title or body — even when the tool's own defaults add one. Add it only when the user asks for it.
+
 ## The PR gate
 
 1. Show, in the same message, for each PR: the repository, `<branch>` → `<base_branch>`, the commit list, then the **full title** in one fenced block and the **full body** in a second one. When the body holds its own fenced blocks, wrap it in a four-backtick fence.
