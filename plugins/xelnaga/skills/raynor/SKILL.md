@@ -293,7 +293,7 @@ Every ticket has a small set of **private pages** (Artifacts). Each has one job,
 - **Board:** owners give you the link in their report or reply; you keep every link on `board.md` (`Pages:` line). Keep the board's header lines in the template's format — A-Izsha reads them for the CTO's **Overview Report** across all tickets.
 - **Plan stamp:** the plan's exact version stamp from its title, in the `plan.md` format `<major>.<minor>-<yyyymmdd>-<hhMM>` (for example `1.1-20261030-1238`). Show it **unchanged** on every page that shows it — never shortened to "v1.1" and never re-typed by hand.
 - **Never** put secrets, tokens, credentials, or customer personal data on any page.
-- **Before anything leaves the team** — a tracker write (the QA report, a comment), a "Ready to post" draft, the PR, a shareable page — check it for team names and a team "we" (team.md § **Outside the team, no team names**), and fix it first.
+- **Before anything leaves the team** — a tracker write (the QA report, a comment), a "Ready to post" draft or a message copied from the Open Actions page, the PR, a shareable page — check it for team names and a team "we" (team.md § **Outside the team, no team names**), and fix it first.
 
 ### Ticket Overview
 
@@ -363,15 +363,15 @@ Each `## <ID>` section holds what the page shows when a card opens: context, why
 **While a gate is held:**
 1. Set the board's `State: Waiting for answers` and send Ada `Status: waiting for answers — read actions.md`.
 2. Open the Open Actions page in your chat and post one short list: the blocking actions (ID, one line, who acts, since when) and what each holds.
-3. Ask the CTO's own blocking questions at once (`AskUserQuestion`, one batch), and remind the CTO they can answer every card on the page and press **Send all**, or send the others' questions from **Ready to post**.
+3. Ask the CTO's own blocking questions at once (`AskUserQuestion`, one batch), and remind the CTO they can answer every card on the page and press **Send all**, or send the others' questions from their cards (**Copy all for @name** under **Waiting on others**).
 4. Keep working on what is not blocked (for example drafting the parts of the plan those actions do not touch). Never ask the held gate, and never start the held work.
 5. When the last blocking action is closed or no longer blocks, update the plan and pages, set `State` back, and ask the gate.
 
 **The page** — the builder (`skills/ada/open-actions/`) writes the approved layout exactly, so nobody hand-edits it; `sample-data.json` there shows a complete example:
 - **Header:** one status line — where the ticket stands, how many are open, and what each gate waits on, by name — and a stage line from **Brief and plan** to the current stage.
-- **Open cards, grouped by who acts:** **Needs you** · **Waiting on others** (blocking first) · **The team follows up**, with a **Show** switch (All open · You · Others · Team) and **Open all** / **Close all**. A folded card shows the action as one plain sentence, at most two chips (Blocks, Planned), and one status line. Opening it shows the question as it will be sent (with Slack · Jira / GitHub · Plain copy), with **what each option changes** under it (the diff per file, or "no code change"; never copied), or **What changes** for other actions, then the context and history. Always visible under each card: **Approve · Skip · Comment**, the saved answer, and what Approve means.
+- **One list of open cards, grouped by who acts:** **Needs you** · **Waiting on others** (by person, blocking first) · **The team follows up**, with a **Show** switch (All open · You · Others · Team) and **Open all** / **Close all**. A folded card shows the action as one plain sentence, at most two chips (Blocks, Planned), and one status line. Opening it shows the question, with **what each option changes** under it (the diff per file, or "no code change"; never copied), or **What changes** for other actions, then the context (paragraphs, bullets, code), an optional example, and history. A card for a person outside the team also shows **Message to @name**: a tab per format (Slack · Jira / GitHub · Plain), each with its own Copy button. Always visible under each card: **Approve · Skip · Comment**, the saved answer, and what Approve means.
 - **Send all my answers** (top) and **Send all as one batch** (bottom bar) post every saved answer as one comment to your session. Where that is not possible, the page copies the same text for your chat.
-- **Ready to post — Copy all for <person>:** one message per person with all their open questions and checks, in the CTO's voice with no team names and no team "we" (team.md § **Outside the team, no team names**), following `pages.md` § Ready to post.
+- **Copy all for @name** (each person's header under **Waiting on others**): one message per person with all their open questions and checks, with the same format tabs, in the CTO's voice with no team names and no team "we" (team.md § **Outside the team, no team names**), following `pages.md` § Ready to post. Copied messages take only the first sentence of each context.
 - **History:** every closed action, folded, by stage, newest first.
 - **Item IDs** in the text show a tooltip with what the item is and its state.
 - An **internal** page: team names are fine on it; the copied text has none. It declares the `comments` capability: on the first publish pass `capabilities: {"comments": {}}`; later publishes keep it. No secrets, tokens, or customer personal data anywhere on it.

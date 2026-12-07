@@ -36,7 +36,7 @@ A key per person, used by `who` in the actions. `CTO` is required.
 ```
 
 - `group`: `CTO`, `Team` (a team member), or the person's own key (anyone outside the team).
-- `at`: the @mention, required for people outside the team. Ask and Check items for them get a message preview and copy buttons.
+- `at`: the @mention, required for people outside the team. Their open Ask and Check items get a message in the card, and their group gets **Copy all**.
 
 ## Sections (stages)
 
@@ -62,7 +62,9 @@ Use the stages the ticket has reached: **Before loop 1**, **Loop 1 … n**, **Fi
 | `planned` | optional | `true` on an open action that has not started yet (shows **Planned**) |
 | `blocks` | optional | `Blocks plan` · `Blocks loop <n>` · `Blocks PR` · `Blocks deploy` · `Blocks release` · `Blocks eval` |
 | `text` | always | The action in one sentence. For Ask and Check it is the question as sent |
-| `context`, `why` | always | One or two sentences each; shown when the card opens |
+| `context`, `why` | always | Shown when the card opens. Short is best; longer text may use the light markup below. The **first sentence of `context`** is its one-line summary: copied messages use only that sentence |
+| `example` | optional | A worked example in words, with the same light markup; shown in an **Example** box under Context. Never copied into messages |
+| `explain` | optional | The **In short** layer at the top of an open card: a TL;DR and up to 3 small visual blocks (below). It sums up; `context` and `example` keep the background |
 | `raised` | always | `<time> · <who and where>`, for example `12 Nov 09:55 · D-Tychus, loop 3 build` |
 | `history` | always | `[["12 Nov 09:55", "Raised while building"], …]` |
 | `options` | optional | `[["label", "trade-off", true/false recommended, change], …]` — on an open Ask or Check, every option has its `change` (below) |
@@ -96,6 +98,56 @@ The CTO sees, before deciding, what each choice does to the code, prompts, and c
 - `files`: at most 3, the ones that show the change; `kind` is `code`, `prompt`, or `config` (env files, flags, deploy values). `diff` lines start with `+`, `-`, a space (context), or `@@ <function>`; keep each to the lines that show the change (the builder warns over 20). The full diff stays on the Code Changes page.
 - Never in copied messages: the previews are for the CTO only. No secrets or real env values: write the key and a placeholder.
 
+### `explain` — help the CTO understand an item in seconds
+
+Optional on any action. It is the quick layer; the long background stays in `context` and `example` (§ Long text), so do not repeat one in the other. When present, an open card's body starts with it (above the question and options), and `why` shows as the "Why it matters" callout under it instead of further down; Context and Example follow under the question. A closed action shows it in its History row, before Context. Actions without it render as before.
+
+```json
+"explain": {
+  "tldr": "Hold customer texts sent at night until 07:00, so customers are not woken.",
+  "blocks": [
+    {"kind": "compare", "title": "Today vs with quiet hours",
+     "sides": [{"title": "Today", "tone": "bad", "lines": ["A 23:10 text reaches the customer at 23:10"]},
+               {"title": "Quiet hours", "tone": "good", "lines": ["The same text waits until 07:00"]}]},
+    {"kind": "flow", "lanes": [{"name": "A text at 23:10",
+      "steps": [{"label": "Manager sends", "cap": "23:10"}, {"label": "Held", "cap": "quiet hours"}, {"label": "Customer gets it", "cap": "07:00", "tone": "good"}]}]},
+    {"kind": "note", "tone": "warn", "text": "Needs `QUIET_HOURS_ENABLED=true` in production (A19)."}
+  ]
+}
+```
+
+- `tldr`: one plain sentence, no jargon (define a term in place if you must use it). Shown as the "In short" callout.
+- `blocks`: at most 3 (the builder warns over 3). Use a picture or a table only where it helps. Each has an optional `title` and a `kind`:
+
+| `kind` | Fields | Use it for |
+|--------|--------|------------|
+| `points` | `items`: `[[term, plain meaning], …]` (up to 6) | A small glossary or key facts, the term in bold on the left |
+| `compare` | `sides`: exactly 2 of `{"title", "tone": good\|bad\|neutral, "lines": [up to 4]}` | This vs that, side by side (stacked on phones) |
+| `table` | `cols`: 2–5 names; `rows`: lists of the same length (up to 6); `hi`: optional 0-based column to highlight | A small table of real values. A worked example in words goes in the action's `example` field instead |
+| `flow` | `lanes`: 1–3 of `{"name"?, "steps": 2–5 of {"label", "cap"?, "tone"?}, "brk"?: {"after": <step index>, "text"}}` | Where data goes, box → box; `brk` puts a red ✕ with its text between step `after` and the next one, where something gets lost (stacked down on phones) |
+| `note` | `tone`: info\|warn, `text` | One line to remember |
+
+- Text in every field: one line, escaped; `Q<n>`/`A<n>` get tooltips; `` `backticks` `` show as code. Paragraphs and bullets belong in `context`, `why`, and `example`.
+- Facts only, from `actions.md`, like every other field. `explain` is never copied into messages, but keep the CTO's plain voice.
+
+### Long text: `context`, `why`, `example`
+
+Plain sentences need nothing. For a longer field, the page knows four marks:
+
+```json
+"context": "From the release day, texts between 21:00 and 07:00 wait until 07:00.\n\nWhat store managers will see:\n- A text written at night is held, not sent.\n  - It goes out at 07:00 in the customer's time zone.\n- The chat shows it only if SAMPLE-8 ships too (Q6).\n\nThe switch is `QUIET_HOURS_ENABLED` (A19).",
+"example": "A manager writes to a customer at 22:30.\n- The text waits until 07:00."
+```
+
+- A blank line (`\n\n`) starts a new paragraph.
+- A line starting with `- ` is a bullet; two spaces before the `- ` make a sub-bullet (one level only).
+- `` `text` `` shows as code: paths, keys, commands.
+- `Q<n>` / `A<n>` get their tooltips as everywhere else, but not inside code.
+
+Nothing else is rendered: headings, tables, `*` or numbered lists, bold, links, and code blocks show as typed, and the builder warns about them. It also warns when a field is over 1,500 characters, or when the first sentence of `context` is over 200 (copied messages use it). Write that first sentence so it stands alone; the rest is background for the card.
+
+When every option of an action has no files and the same `note`, the card shows that note once under the options instead of once per option.
+
 ### `row` — an open card
 
 ```json
@@ -115,15 +167,18 @@ The CTO sees, before deciding, what each choice does to the code, prompts, and c
 
 - **Short, nothing lost:** each sentence says one thing; dates, options, and history go in their fields, so the folded card stays short.
 - **IDs get tooltips:** write other actions by their ID (`Starts when A18, A19 and Q13 are closed`); every `Q<n>`/`A<n>` that is on the page gets a tooltip. The builder warns about an ID that is not on the page.
-- **Copied text leaves the team:** for Ask and Check to a person outside the team, `text`, `context`, `rec`, `need`, and `options` are copied into the message. They use the CTO's voice: no team or member names, no team "we". The builder stops on them.
+- **Copied text leaves the team:** for Ask and Check to a person outside the team, `text`, the first sentence of `context`, `rec`, `need`, and `options` are copied into the message. They use the CTO's voice: no team or member names, no team "we". The builder checks all of `context` (not only the first sentence) and stops on them. `why` and `example` are never copied.
 - **No secrets, tokens, or customer personal data** in any field.
 
 ## What the page does
 
 - One status line, a stage line, and a **Show** switch: All open · You · Others · Team; **Open all** / **Close all**.
-- **Needs you**, **Waiting on others** (blocking first), **The team follows up**: one card per open action. The header folds the details (the question preview with copy buttons, context, history). Under it, always visible: **Approve · Skip · Comment**, the saved answer, and what Approve means.
+- One list of open actions in three groups: **Needs you**, **Waiting on others**, **The team follows up**; one card per open action, blocking first. The header folds the details (the question preview, context, example, history). Under it, always visible: **Approve · Skip · Comment**, the saved answer, and what Approve means.
+- **Waiting on others** is grouped by person. Each person's header has **Copy all for @name**: one combined message with all their open Ask and Check items, so a person gets one message instead of several.
+- An open Ask or Check for a person outside the team (with `at`) shows **Message to @name** in its card: a tab per format (Slack · Jira / GitHub · Plain), each showing the text as it will be pasted, with its own Copy button. Slack and Jira / GitHub copy formatted text; Plain copies plain text. Type the @mention again after you paste. The CTO's own cards (Needs you) and the team's cards have no message.
 - Opening a card shows **what each option changes** (Ask and Check) or **What changes** (other actions): the diff per file, marked **sketch, not written yet** or **in the branch**, or one line when nothing changes. Closed actions show **What changed** when they have a `change`.
 - **Send all my answers** (top) and the bottom bar's **Send all as one batch** post every saved answer as one comment sent to Claude. It reaches the session that **published** the page, so Raynor publishes it. Where sending is not possible, the page copies the same text for Raynor's chat.
-- **Ready to post**: one message per person with all their open Ask and Check items (Slack · Jira / GitHub · Plain).
+- An action with `explain` opens on its **In short** layer (TL;DR, up to 3 small blocks, Why it matters); the rest of the card follows under it.
+- On a phone (under 560px) a message grows with the page instead of scrolling inside its own box, and the explain blocks stack.
 - **History**: every closed action, folded, by stage, newest first.
 - The page declares the `comments` capability (`capabilities: {"comments": {}}` on the first publish).

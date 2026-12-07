@@ -4,7 +4,7 @@
 <meta name="artifact-version" content="{{VERSION}}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Open Actions, v2: one status line, then the open items grouped by who must act, then ready-to-post, then folded history.
+/* Open Actions, v3: one status line, then one list of open items grouped by who must act (messages for people outside the team inside their cards), then folded history.
    Colour means status only: red = blocks a gate, amber = waiting on someone, blue = open or planned, green = done. */
 :root{
   --bg:#f5f6f4; --surface:#ffffff; --surface-2:#eef0ed;
@@ -104,19 +104,37 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .btn:hover{border-color:var(--accent)}
 .empty{font-size:.88rem;color:var(--fg-3);padding:6px 2px}
 
-/* ready to post */
-.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
-.rcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start}
-.rcard .rn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
-.rcard .rn b{font-family:var(--f-display)}
-.rcard .rn span{font-size:.8rem;color:var(--fg-3)}
-.rcard ul{margin:0;padding-left:1.1rem;font-size:.86rem;color:var(--fg-2)}
-.rcard details summary{cursor:pointer;font-size:.8rem;color:var(--accent)}
-.rcard pre{white-space:pre-wrap;font-family:var(--f-mono);font-size:.74rem;background:var(--surface-2);border-radius:8px;padding:9px;margin:6px 0 0;color:var(--fg-2);max-height:16rem;overflow:auto}
-.cgroup{display:inline-flex;border:1px solid var(--line-2);border-radius:7px;overflow:hidden;justify-self:start}
-.cgroup .cl{font-size:.72rem;color:var(--fg-3);padding:3px 7px;background:var(--surface-2);display:flex;align-items:center}
-.cgroup button{border:0;border-left:1px solid var(--line-2);background:var(--surface);padding:3px 9px;font-size:.8rem}
-.cgroup button:hover{background:var(--accent-soft)}
+/* messages for people outside the team: one tab per format, each with its own Copy button */
+.msgwrap{display:grid;gap:4px;min-width:0}
+.msgwrap>.k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3)}
+.msg{border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);padding:4px 8px 0}
+.tab{border:0;border-bottom:2px solid transparent;background:none;margin-bottom:-1px;padding:5px 10px;font-size:.8rem;color:var(--fg-3)}
+.tab[aria-selected="true"]{color:var(--fg);font-weight:600;border-bottom-color:var(--accent)}
+.tpanel{padding:9px 11px;display:grid;gap:8px;min-width:0}
+.mtext{font-size:.86rem;color:var(--fg-2);overflow-wrap:anywhere;max-height:20rem;overflow:auto;min-width:0}
+.mtext p{margin:0 0 6px}
+.mtext ul{margin:0 0 6px;padding-left:1.1rem}
+pre.mtext{white-space:pre-wrap;font-family:var(--f-mono);font-size:.74rem;margin:0}
+.tpanel .btn{justify-self:start}
+/* Waiting on others: one block per person, with one combined message */
+.pgroup{display:grid;gap:8px}
+.pgroup+.pgroup{margin-top:8px}
+.ph{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4px}
+.ph b{font-family:var(--f-display);font-size:.98rem}
+.ph span{font-size:.8rem;color:var(--fg-3)}
+details.copyall>summary{cursor:pointer;color:var(--accent);font-size:.84rem;font-weight:500}
+details.copyall[open]>summary{margin-bottom:6px}
+/* long text: paragraphs, bullets, sub-bullets, code */
+.rich{display:grid;gap:6px;color:var(--fg-2);min-width:0}
+.rich p{margin:0}
+.rich ul{margin:0;padding-left:1.2rem}
+.rich ul ul{margin-top:3px}
+.rich li+li{margin-top:3px}
+.rich code,.preview code{background:var(--surface-2);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.example{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:6px;padding:8px 11px;display:grid;gap:4px}
+.example .rich code{background:var(--surface)}
+.mbody .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);display:block}
 
 /* history */
 details.hist-all{background:var(--surface);border:1px solid var(--line);border-radius:12px}
@@ -187,7 +205,9 @@ details.more{font-size:.88rem}
 details.more .mbody{display:grid;gap:8px;padding-top:8px}
 details.more .mbody p,details.hrow .mbody p{color:var(--fg-2)}
 details.more .k,details.hrow .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);display:block}
-details.hrow{padding:7px 0;border-bottom:1px dashed var(--line);font-size:.88rem;transition:background .6s}
+/* block, not the .hrow grid above: an opened row stacks its summary and body instead of squeezing them into columns */
+details.hrow{display:block;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.88rem;transition:background .6s}
+details.hrow .hby::before{content:" · "}
 details.hrow:last-child{border-bottom:0}
 details.hrow>summary{list-style:none;color:var(--fg);font-size:.88rem;display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:2px 10px}
 details.hrow>summary::-webkit-details-marker{display:none}
@@ -257,6 +277,66 @@ pre.diff .dh{color:var(--fg-3)}
 .preview li+li{margin-top:6px}
 .whatchg{display:grid;gap:2px}
 .whatchg .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3)}
+/* v2.6: no horizontal scroll at 375px: long names (env keys, paths) wrap, and diff previews scroll inside their box */
+.rline,.rmeta,.preview,.means,.mbody p,.chg-none,.xp{overflow-wrap:anywhere}
+.rfold .rbody>*{min-width:0}
+.chg{grid-template-columns:minmax(0,1fr)}
+/* v2.6: "explain", the In short layer: a TL;DR, at most a few small visual blocks, then why it matters */
+.xp{display:grid;gap:10px;min-width:0}
+.xp code{background:var(--surface-2);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.xp .xk{display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);margin-bottom:2px}
+.xp-tldr{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;padding:8px 12px;font-size:.95rem;color:var(--fg)}
+.xp-tldr .xk{color:var(--accent)}
+.xp-tldr code{background:var(--surface)}
+.xb{display:grid;gap:6px;min-width:0}
+.xb-t{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3)}
+.xp-pts{display:grid;grid-template-columns:minmax(6rem,max-content) minmax(0,1fr);gap:5px 14px;margin:0;font-size:.88rem}
+.xp-pts dt{font-weight:600;color:var(--fg)}
+.xp-pts dd{margin:0;color:var(--fg-2)}
+.xp-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.xp-side{border:1px solid var(--line);border-top:3px solid var(--line-2);border-radius:8px;padding:8px 11px;background:var(--surface);min-width:0}
+.xp-side.good{border-top-color:var(--ok)}
+.xp-side.bad{border-top-color:var(--block)}
+.xp-sh{font-weight:600;font-size:.9rem;margin-bottom:3px}
+.xp-side.good .xp-sh{color:var(--ok)}
+.xp-side.bad .xp-sh{color:var(--block)}
+.xp-side ul{margin:0;padding-left:1.05rem;font-size:.86rem;color:var(--fg-2)}
+.xp-side li+li{margin-top:2px}
+.xp-tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;max-width:100%}
+.xp-tbl table{border-collapse:collapse;width:100%;font-size:.84rem}
+.xp-tbl th,.xp-tbl td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+.xp-tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-3);font-weight:600;background:var(--surface-2)}
+.xp-tbl tr:last-child td{border-bottom:0}
+.xp-tbl td.hi{background:var(--accent-soft);font-weight:500}
+.xp-tbl th.hi{color:var(--accent)}
+.xp-lane{display:grid;gap:4px}
+.xp-ln{font-size:.78rem;font-weight:600;color:var(--fg-3)}
+.xp-flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.xp-step{border:1px solid var(--line-2);border-radius:8px;background:var(--surface);padding:6px 10px;display:grid;align-content:start;gap:1px;flex:1 1 8rem;min-width:0;max-width:15rem}
+.xp-step b{font-size:.86rem;font-weight:600}
+.xp-step span{font-size:.76rem;color:var(--fg-3)}
+.xp-step.good{border-color:var(--ok)}
+.xp-step.good b{color:var(--ok)}
+.xp-step.bad{border-color:var(--block)}
+.xp-step.bad b{color:var(--block)}
+.xp-ar{align-self:center;color:var(--fg-3);font-size:1rem;line-height:1}
+.xp-brk{align-self:center;display:grid;justify-items:center;color:var(--block);font-size:.72rem;font-weight:600;max-width:7.5rem;text-align:center;line-height:1.25}
+.xp-brk .x{font-size:.95rem}
+.xp-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:6px 12px;font-size:.86rem;color:var(--fg)}
+.xp-note.warn{border-left-color:var(--wait);background:var(--wait-soft)}
+.xp-why{border-left:3px solid var(--line-2);background:var(--surface-2);border-radius:8px;padding:7px 12px;font-size:.88rem;color:var(--fg-2)}
+.xp-why .rich{color:inherit}
+@media (max-width:560px){
+  /* on a phone the message grows with the page instead of scrolling inside its own box */
+  .mtext{max-height:none;overflow:visible}
+  .xp-cmp{grid-template-columns:minmax(0,1fr)}
+  .xp-pts{grid-template-columns:minmax(0,1fr);gap:0}
+  .xp-pts dd{margin-bottom:6px}
+  .xp-flow{flex-direction:column}
+  .xp-step{max-width:none;flex:none}
+  .xp-ar{align-self:flex-start;margin-left:16px;transform:rotate(90deg)}
+  .xp-brk{align-self:flex-start;max-width:none;grid-auto-flow:column;gap:6px;margin-left:12px;text-align:left}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -282,11 +362,6 @@ pre.diff .dh{color:var(--fg-3)}
   <section class="group" data-group="you" aria-labelledby="g-you"></section>
   <section class="group" data-group="others" aria-labelledby="g-others"></section>
   <section class="group" data-group="team" aria-labelledby="g-team"></section>
-
-  <section class="group" aria-labelledby="ready-h">
-    <div class="gh"><h2 id="ready-h">Ready to post</h2><p>One message per person with everything you are waiting on from them. Slack and Jira / GitHub copy formatted text; Plain copies plain text. Type the @mention again after you paste.</p></div>
-    <div class="rcards" id="rcards"></div>
-  </section>
 
   <details class="hist-all" id="history"></details>
 
@@ -335,7 +410,37 @@ A.forEach(function(a){
   if(a.topic) TOPICS[a.id]=a.topic;
 });
 /* escape, then turn every Q<n>/A<n> that names an item on this page into a reference with a tooltip */
-function refs(s){return esc(s).replace(/\b([QA]\d{1,3})\b/g,function(m){return byId[m]?'<button type="button" class="ref" data-ref="'+m+'" aria-describedby="tip">'+m+'</button>':m;});}
+function refBtns(h){return h.replace(/\b([QA]\d{1,3})\b/g,function(m){return byId[m]?'<button type="button" class="ref" data-ref="'+m+'" aria-describedby="tip">'+m+'</button>':m;});}
+function refs(s){return refBtns(esc(s));}
+/* one line of long text: escape first, then `code`, then the references (never inside code) */
+function inline(s){
+  var parts=esc(s).split('`');
+  if(parts.length%2===0) parts[parts.length-2]+='`'+parts.pop();   /* an unpaired ` stays as it is */
+  return parts.map(function(p,i){return i%2?'<code>'+p+'</code>':refBtns(p);}).join('');
+}
+/* light markup for context, why and example (FORMAT.md): a blank line starts a paragraph,
+   "- " is a bullet, two or more spaces before "- " a sub-bullet, `text` is code */
+function rich(s){
+  return '<div class="rich">'+String(s).split(/\n[ \t]*\n/).map(function(par){
+    var out='', text=[], list=null;
+    function endText(){if(text.length){out+='<p>'+inline(text.join(' '))+'</p>'; text=[];}}
+    function endList(){
+      if(!list) return;
+      out+='<ul>'+list.map(function(li){return '<li>'+li.h+(li.subs.length?'<ul><li>'+li.subs.join('</li><li>')+'</li></ul>':'')+'</li>';}).join('')+'</ul>';
+      list=null;
+    }
+    par.split('\n').forEach(function(l){
+      var m;
+      if(!l.trim()) return;
+      if(list&&(m=/^ {2,}- (.*)$/.exec(l))) list[list.length-1].subs.push(inline(m[1]));
+      else if((m=/^ *- (.*)$/.exec(l))){endText(); list=list||[]; list.push({h:inline(m[1]),subs:[]});}
+      else if(list&&/^\s/.test(l)){var li=list[list.length-1], t=inline(l.trim()); if(li.subs.length) li.subs[li.subs.length-1]+=' '+t; else li.h+=' '+t;}
+      else{endList(); text.push(l.trim());}
+    });
+    endText(); endList();
+    return out;
+  }).join('')+'</div>';
+}
 
 /* the open rows, in plain words, and what Approve means for each */
 function shortOf(a){return OPEN[a.id]?(OPEN[a.id].verb+' '+OPEN[a.id].line):(TOPICS[a.id]||a.text);}
@@ -354,7 +459,12 @@ el('stages').innerHTML=SECTIONS.slice().reverse().map(function(s,i){
 }).join('');
 
 /* messages: the CTO's voice, no team names */
-function oneLine(a){return a.context.split('. ')[0].replace(/\.$/,'')+'.';}
+/* the first sentence of context's first paragraph, markup removed: the only part of context that is copied */
+function oneLine(a){
+  var p=a.context.split(/\n[ \t]*\n/)[0].split('\n').map(function(l){return l.replace(/^\s*- /,'').trim();}).filter(Boolean).join(' ').replace(/`/g,'');
+  var m=/^.*?[.!?](?=\s|$)/.exec(p), s=m?m[0]:p;
+  return /[.!?]$/.test(s)?s:s+'.';
+}
 function optsPlain(a){return (a.options||[]).map(function(o){return '  - '+o[0]+': '+o[1];}).join('\n');}
 function optsHTML(a){return a.options?'<ul>'+a.options.map(function(o){return '<li><b>'+esc(o[0])+'</b>: '+esc(o[1])+'</li>';}).join('')+'</ul>':'';}
 function askLine(a){return a.type==='ask'?'I recommend: '+a.rec:'What I need: '+a.need;}
@@ -390,18 +500,82 @@ function chgHTML(c){
   });
   return h+'</div>';
 }
-function optsCard(a){return a.options?'<ul>'+a.options.map(function(o){return '<li><b>'+esc(o[0])+(o[2]?' (recommended)':'')+'</b>: '+esc(o[1])+chgHTML(o[3])+'</li>';}).join('')+'</ul>':'';}
+/* when every option changes nothing and says the same thing, the note shows once under the options */
+function sharedNote(opts){
+  if(!opts||opts.length<2) return null;
+  var n=null;
+  for(var i=0;i<opts.length;i++){
+    var c=opts[i][3];
+    if(!c||(c.files&&c.files.length)||(n!==null&&c.note!==n)) return null;
+    n=c.note;
+  }
+  return n;
+}
+function optsCard(a){
+  if(!a.options) return '';
+  var sn=sharedNote(a.options);
+  return '<ul>'+a.options.map(function(o){return '<li><b>'+esc(o[0])+(o[2]?' (recommended)':'')+'</b>: '+esc(o[1])+(sn===null?chgHTML(o[3]):'')+'</li>';}).join('')+'</ul>'+(sn===null?'':'<p class="chg-none">'+refs(sn)+'</p>');
+}
 function sendable(a){return isLive(a)&&(a.type==='ask'||a.type==='check')&&!!PEOPLE[a.who].at;}
-function copyGroup(a){return '<span class="cgroup" role="group" aria-label="Copy '+a.id+' as a message"><span class="cl">Copy</span><button type="button" data-copy="'+a.id+'" data-fmt="slack">Slack</button><button type="button" data-copy="'+a.id+'" data-fmt="jira">Jira / GitHub</button><button type="button" data-copy="'+a.id+'" data-fmt="plain">Plain</button></span>';}
+function sendList(k){return A.filter(function(a){return a.who===k&&sendable(a);}).sort(function(x,y){return (isBlocking(y)?1:0)-(isBlocking(x)?1:0);});}
+/* a message with one tab per format; each tab shows the text as it will be pasted and copies that format */
+var FMT={slack:'Slack',jira:'Jira / GitHub',plain:'plain text'}, TABS={slack:'Slack',jira:'Jira / GitHub',plain:'Plain'};
+var MSGS={};
+function msgBox(list,who,uid){
+  MSGS[uid]={list:list,who:who};
+  var f=['slack','jira','plain'], h='<div class="msg"><div class="tabs" role="tablist" aria-label="Message format">';
+  f.forEach(function(x,i){h+='<button type="button" class="tab" role="tab" id="t-'+uid+'-'+x+'" aria-controls="p-'+uid+'-'+x+'" aria-selected="'+(i===0)+'" tabindex="'+(i?'-1':'0')+'">'+TABS[x]+'</button>';});
+  h+='</div>';
+  f.forEach(function(x,i){
+    var m=message(list,who,x), body=x==='plain'?'<pre class="mtext">'+esc(m.plain)+'</pre>':'<div class="mtext">'+m.html+'</div>';
+    h+='<div class="tpanel" role="tabpanel" id="p-'+uid+'-'+x+'" aria-labelledby="t-'+uid+'-'+x+'"'+(i?' hidden':'')+'>'+body+'<button class="btn" type="button" data-copymsg="'+uid+'" data-fmt="'+x+'">Copy '+(x==='plain'?'plain text':'for '+TABS[x])+'</button></div>';
+  });
+  return h+'</div>';
+}
 
-/* the collapsible "more" block, shared by open rows and history rows */
+/* "explain", the "In short" layer at the top of an open card: a TL;DR, small visual blocks
+   (points, compare, table, flow, note), then why it matters. Short texts use inline(): escaped, `code`, Q<n>/A<n> tooltips.
+   The long background stays in context and example (light markup, rich()). Never copied into messages. */
+function xLane(l){
+  var h='<div class="xp-lane">'+(l.name?'<p class="xp-ln">'+inline(l.name)+'</p>':'')+'<div class="xp-flow">';
+  l.steps.forEach(function(s,i){
+    if(i) h+=(l.brk&&l.brk.after===i-1)?'<div class="xp-brk"><span class="x" aria-hidden="true">✕</span><span>'+inline(l.brk.text)+'</span></div>':'<span class="xp-ar" aria-hidden="true">→</span>';
+    h+='<div class="xp-step'+(s.tone&&s.tone!=='neutral'?' '+s.tone:'')+'"><b>'+inline(s.label)+'</b>'+(s.cap?'<span>'+inline(s.cap)+'</span>':'')+'</div>';
+  });
+  return h+'</div></div>';
+}
+function xBlock(b){
+  if(b.kind==='note') return '<p class="xp-note '+b.tone+'">'+(b.title?'<span class="xk">'+inline(b.title)+'</span>':'')+inline(b.text)+'</p>';
+  var h='<div class="xb">'+(b.title?'<p class="xb-t">'+inline(b.title)+'</p>':'');
+  if(b.kind==='points') h+='<dl class="xp-pts">'+b.items.map(function(p){return '<dt>'+inline(p[0])+'</dt><dd>'+inline(p[1])+'</dd>';}).join('')+'</dl>';
+  else if(b.kind==='compare') h+='<div class="xp-cmp">'+b.sides.map(function(s){return '<div class="xp-side '+(s.tone||'neutral')+'"><p class="xp-sh">'+inline(s.title)+'</p><ul>'+s.lines.map(function(l){return '<li>'+inline(l)+'</li>';}).join('')+'</ul></div>';}).join('')+'</div>';
+  else if(b.kind==='table'){
+    var hi=function(i){return i===b.hi?' class="hi"':'';};
+    h+='<div class="xp-tbl"><table><thead><tr>'+b.cols.map(function(c,i){return '<th scope="col"'+hi(i)+'>'+inline(c)+'</th>';}).join('')+'</tr></thead><tbody>'+b.rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+hi(i)+'>'+inline(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';
+  }
+  else if(b.kind==='flow') h+=b.lanes.map(xLane).join('');
+  return h+'</div>';
+}
+function explainHTML(a){
+  var x=a.explain;
+  return '<div class="xp"><p class="xp-tldr"><span class="xk">In short</span>'+inline(x.tldr)+'</p>'+(x.blocks||[]).map(xBlock).join('')+'<div class="xp-why"><span class="xk">Why it matters</span>'+rich(a.why)+'</div></div>';
+}
+
+/* the collapsible "more" block, shared by open rows and history rows.
+   With "explain", the In short layer (and Why it matters) shows at the top of an open card, so here only the background follows;
+   a closed card shows the In short layer here, first. */
 function moreBody(a){
   var h='<div class="mbody">';
-  h+='<div><span class="k">Context</span><p>'+refs(a.context)+'</p></div>';
-  h+='<div><span class="k">Why it matters</span><p>'+refs(a.why)+'</p></div>';
+  if(a.explain&&!isLive(a)) h+=explainHTML(a);
+  h+='<div><span class="k">Context</span>'+rich(a.context)+'</div>';
+  if(a.example) h+='<div class="example"><span class="k">Example</span>'+rich(a.example)+'</div>';
+  if(!a.explain) h+='<div><span class="k">Why it matters</span>'+rich(a.why)+'</div>';
   if(a.status==='done'||a.status==='dropped') h+='<div><span class="k">'+(a.status==='dropped'?'Dropped':(a.type==='ask'?'Answer':(a.type==='run'?'Result':'Outcome')))+'</span><p>'+refs(a.outcome)+' · '+esc(a.decided)+', '+esc(a.when)+'</p></div>';
   if(a.change&&!isLive(a)) h+='<div class="whatchg"><span class="k">What changed</span>'+chgHTML(a.change)+'</div>';
-  if(a.options&&!(isLive(a)&&(a.type==='ask'||a.type==='check'))) h+='<div><span class="k">Options</span><div class="opts">'+a.options.map(function(o){return '<div class="opt'+(o[2]?' rec':'')+'"><b>'+esc(o[0])+(o[2]?' (recommended)':'')+'</b>: '+esc(o[1])+chgHTML(o[3])+'</div>';}).join('')+'</div></div>';
+  if(a.options&&!(isLive(a)&&(a.type==='ask'||a.type==='check'))){
+    var sn=sharedNote(a.options);
+    h+='<div><span class="k">Options</span><div class="opts">'+a.options.map(function(o){return '<div class="opt'+(o[2]?' rec':'')+'"><b>'+esc(o[0])+(o[2]?' (recommended)':'')+'</b>: '+esc(o[1])+(sn===null?chgHTML(o[3]):'')+'</div>';}).join('')+(sn===null?'':'<p class="chg-none">'+refs(sn)+'</p>')+'</div></div>';
+  }
   if(a.last) h+='<div><span class="k">Last seen</span><p>'+refs(a.last)+'</p></div>';
   if(a.waitsOn) h+='<div><span class="k">Waits on</span><p>'+refs(a.waitsOn)+'</p></div>';
   if(a.waitedOn) h+='<div><span class="k">Waited on</span><p>'+refs(a.waitedOn)+'</p></div>';
@@ -417,9 +591,10 @@ function row(a){
   var o=OPEN[a.id], cls=isBlocking(a)?'blocking':(groupOf(a)==='others'?'waiting':'');
   var h='<article class="row '+cls+'" id="r-'+a.id+'"><details class="rfold"><summary>';
   h+='<p class="rline"><span class="rid">'+a.id+'</span><span class="verb">'+esc(o.verb)+'</span> '+refs(o.line)+'</p>';
-  h+='<p class="rmeta">'+(isBlocking(a)?'<span class="chip blk">'+esc(a.blocks)+'</span>':'')+(o.planned?'<span class="chip plan">Planned</span>':'')+'<span>'+refs(o.meta)+'</span></p></summary><div class="rbody">';
+  h+='<p class="rmeta">'+(isBlocking(a)?'<span class="chip blk">'+esc(a.blocks)+'</span>':'')+(o.planned?'<span class="chip plan">Planned</span>':'')+'<span>'+refs(o.meta)+'</span></p></summary><div class="rbody">'+(a.explain?explainHTML(a):'');
   if(a.type==='ask'||a.type==='check'){
-    h+='<div class="preview"><span class="pl">'+(a.type==='ask'?'The question':'The check')+(PEOPLE[a.who].at?' · to '+esc(PEOPLE[a.who].at):'')+'</span><p>'+esc(a.text)+'</p>'+optsCard(a)+'<p class="recline">'+esc(askLine(a))+'</p>'+(sendable(a)?copyGroup(a):'')+'</div>';
+    h+='<div class="preview"><span class="pl">'+(a.type==='ask'?'The question':'The check')+(PEOPLE[a.who].at?' · to '+esc(PEOPLE[a.who].at):'')+'</span><p>'+esc(a.text)+'</p>'+optsCard(a)+'<p class="recline">'+esc(askLine(a))+'</p></div>';
+    if(sendable(a)) h+='<div class="msgwrap"><span class="k">Message to '+esc(PEOPLE[a.who].at)+'</span>'+msgBox([a],a.who,a.id)+'</div>';
   }
   if(a.change) h+='<div class="whatchg"><span class="k">What changes</span>'+chgHTML(a.change)+'</div>';
   h+=moreBody(a)+'</div></details>';
@@ -431,13 +606,23 @@ function row(a){
 }
 var GROUPS={
   you:{title:'Needs you',sub:'Approve, skip or comment on each, then press Send all at the bottom. Open a card for its details.'},
-  others:{title:'Waiting on others',sub:'Blocking first. Send them from Ready to post below, or answer here for T-Raynor.'},
+  others:{title:'Waiting on others',sub:'By person, blocking first. Open a card to copy its message, or use Copy all to send a person one message with everything. You can also answer here for T-Raynor.'},
   team:{title:'The team follows up',sub:'Nothing you must do; approve or comment if you want to change the plan.'}
 };
 function order(a,b){return (isBlocking(b)?1:0)-(isBlocking(a)?1:0)||(OPEN[a.id].planned?1:0)-(OPEN[b.id].planned?1:0);}
+/* Waiting on others: one block per person, in the order of their most urgent card, with one combined message */
+function byPerson(items){
+  var keys=[]; items.forEach(function(a){if(keys.indexOf(a.who)<0) keys.push(a.who);});
+  return keys.map(function(k){
+    var p=PEOPLE[k], mine=items.filter(function(a){return a.who===k;}), sl=sendList(k), role=p.label.split(' · ')[1];
+    var h='<div class="pgroup"><div class="ph"><b>'+esc(p.at||p.short)+'</b><span>'+(role?esc(role)+' · ':'')+mine.length+' open</span></div>';
+    if(sl.length) h+='<details class="copyall"><summary>Copy all for '+esc(p.at)+': '+(sl.length===1?'1 item':sl.length+' items in one message')+'</summary>'+msgBox(sl,k,'all-'+k)+'</details>';
+    return h+mine.map(row).join('')+'</div>';
+  }).join('');
+}
 Object.keys(GROUPS).forEach(function(g){
   var items=live.filter(function(a){return groupOf(a)===g;}).sort(order);
-  document.querySelector('[data-group="'+g+'"]').innerHTML='<div class="gh"><h2 id="g-'+g+'">'+GROUPS[g].title+'</h2><span class="gn">'+items.length+'</span><p>'+GROUPS[g].sub+'</p></div>'+(items.length?items.map(row).join(''):'<p class="empty">Nothing here.</p>');
+  document.querySelector('[data-group="'+g+'"]').innerHTML='<div class="gh"><h2 id="g-'+g+'">'+GROUPS[g].title+'</h2><span class="gn">'+items.length+'</span><p>'+GROUPS[g].sub+'</p></div>'+(items.length?(g==='others'?byPerson(items):items.map(row).join('')):'<p class="empty">Nothing here.</p>');
 });
 el('switch').addEventListener('click',function(e){
   var b=e.target.closest('[data-show-group]'); if(!b) return;
@@ -571,19 +756,21 @@ function copy(msg,label){
   }catch(e){}
   plainCopy(msg.plain,label);
 }
-var FMT={slack:'Slack',jira:'Jira / GitHub',plain:'plain text'};
 var cd=el('cdlg'); cd.addEventListener('click',function(e){if(e.target.closest('[data-close]')||e.target===cd){if(cd.close) cd.close(); else cd.removeAttribute('open');}});
-function sendList(k){return A.filter(function(a){return a.who===k&&sendable(a);}).sort(function(x,y){return (isBlocking(y)?1:0)-(isBlocking(x)?1:0);});}
 
-/* ready to post */
-var people=Object.keys(PEOPLE).filter(function(k){return sendList(k).length;});
-el('rcards').innerHTML=people.map(function(k){
-  var list=sendList(k);
-  return '<div class="rcard"><div class="rn"><b>'+esc(PEOPLE[k].at)+'</b><span>'+esc(PEOPLE[k].label.split(' · ')[1]||'')+' · '+list.length+' item'+(list.length>1?'s':'')+'</span></div>'+
-    '<ul>'+list.map(function(a){return '<li><button type="button" class="ref" data-ref="'+a.id+'" aria-describedby="tip">'+a.id+'</button> '+esc(a.text)+(isBlocking(a)?' <span class="chip blk">'+esc(a.blocks)+'</span>':'')+'</li>';}).join('')+'</ul>'+
-    '<span class="cgroup" role="group" aria-label="Copy all for '+esc(PEOPLE[k].at)+'"><span class="cl">Copy all</span><button type="button" data-all="'+k+'" data-fmt="slack">Slack</button><button type="button" data-all="'+k+'" data-fmt="jira">Jira / GitHub</button><button type="button" data-all="'+k+'" data-fmt="plain">Plain</button></span>'+
-    '<details><summary>Preview the message</summary><pre>'+esc(message(list,k,'plain').plain)+'</pre></details></div>';
-}).join('');
+/* message tabs: click, or the arrow keys, Home and End inside the tab list */
+function selectTab(t,focus){
+  var tabs=t.parentNode.querySelectorAll('[role="tab"]');
+  tabs.forEach(function(x){var on=x===t; x.setAttribute('aria-selected',String(on)); x.tabIndex=on?0:-1; el(x.getAttribute('aria-controls')).hidden=!on;});
+  if(focus) t.focus();
+}
+document.addEventListener('keydown',function(e){
+  var t=e.target.closest&&e.target.closest('[role="tab"]'); if(!t) return;
+  var tabs=Array.prototype.slice.call(t.parentNode.querySelectorAll('[role="tab"]')), i=tabs.indexOf(t);
+  var n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];
+  if(n===undefined) return;
+  e.preventDefault(); selectTab(tabs[(n+tabs.length)%tabs.length],true);
+});
 
 document.addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b) return;
@@ -591,8 +778,8 @@ document.addEventListener('click',function(e){
   if(b.dataset.dec){var id=b.dataset.id, x=answers[id]||{}; setAns(id,{dec:x.dec===b.dataset.dec?'':b.dataset.dec}); return;}
   if(b.dataset.ctoggle){var box=el('cb-'+b.dataset.ctoggle), open=box.hidden; box.hidden=!open; b.setAttribute('aria-expanded',String(open)); if(open) el('c-'+b.dataset.ctoggle).focus(); return;}
   if(b.dataset.save){var id2=b.dataset.save; setAns(id2,{text:el('c-'+id2).value.trim()}); say(answers[id2]&&answers[id2].text?'Comment saved for '+id2:'Comment cleared for '+id2); return;}
-  if(b.dataset.copy){var a=byId[b.dataset.copy]; copy(message([a],a.who,b.dataset.fmt),FMT[b.dataset.fmt]); return;}
-  if(b.dataset.all){copy(message(sendList(b.dataset.all),b.dataset.all,b.dataset.fmt),FMT[b.dataset.fmt]);}
+  if(b.getAttribute('role')==='tab'){selectTab(b,false); return;}
+  if(b.dataset.copymsg){var mm=MSGS[b.dataset.copymsg]; copy(message(mm.list,mm.who,b.dataset.fmt),FMT[b.dataset.fmt]);}
 });
 document.addEventListener('click',function(e){if(tipFor&&!e.target.closest('.ref')) hideTip();});
 })();

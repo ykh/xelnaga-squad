@@ -77,7 +77,7 @@ Draw diagrams as inline SVG (`artifact-diagramming`) and charts per `dataviz`. A
 
 ## Ready to post
 
-When a page has open questions for people, add a **Ready to post** section: one message per person, each with a **Copy** button. The format follows `tracker.type`:
+When a page has open questions for people, give each person a ready message with a **Copy** button. On the **Open Actions** page the builder does it inside the one list: each open question for a person outside the team shows its message in its card, and **Waiting on others** has **Copy all for @name** per person, so a person gets one message with everything. Other pages add a **Ready to post** section: one message per person. The format follows `tracker.type`:
 
 | `tracker.type` | Message |
 |----------------|---------|
@@ -103,7 +103,7 @@ When a page has open questions for people, add a **Ready to post** section: one 
 - [ ] Numbers and facts match the source; nothing added.
 - [ ] Every diagram has zoom, pan, Reset, and Fullscreen; no text overflows or overlaps; every arrow is clear, with a legend when styles differ.
 - [ ] Every ticket key links to the tracker and shows its card; the card data came from the tracker.
-- [ ] Open questions have a **Ready to post** section in the format of `tracker.type`, with no team names.
+- [ ] Open questions for people have their ready messages (Open Actions: in the card and **Copy all** per person; other pages: a **Ready to post** section) in the format of `tracker.type`, with no team names.
 - [ ] No secrets and no unneeded personal data.
 - [ ] The same file path as the last publish, so the link stays the same.
 - [ ] The version stamp is bumped (minor, or major for a rework), shows the current date and time, and is visible near the top.

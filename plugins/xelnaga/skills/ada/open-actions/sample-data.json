@@ -3,8 +3,8 @@
  "title": "Hold customer texts at night",
  "topic": "holding customer texts at night",
  "headline": "On testing, release next.",
- "updated": "23 Nov 2026, 10:05",
- "version": "v2.5-20261123-2146",
+ "updated": "5 Dec 2026, 09:46",
+ "version": "v2.8-20261205-0946",
  "sample": true,
  "people": {
   "CTO": {
@@ -109,7 +109,7 @@
    "text": "Should clients hear about quiet hours before the release, or after it is live?",
    "rec": "Before: one email to store managers 2 days ahead.",
    "raised": "21 Nov 13:40 · T-Raynor, release prep",
-   "context": "From the release day, texts to customers between 21:00 and 07:00 wait until 07:00. Store managers who send late messages will see \"Scheduled for 07:00\" only if SAMPLE-8 ships too.",
+   "context": "From the release day, texts to customers between 21:00 and 07:00 wait until 07:00.\n\nWhat store managers will see:\n- A text written at night is held, not sent.\n  - It goes out at 07:00 in the customer’s time zone.\n- The chat shows \"Scheduled for 07:00\" only if SAMPLE-8 ships too (Q6).\n\nThe switch is `QUIET_HOURS_ENABLED` in the production env (A19).",
    "why": "Managers may think a held text failed and call the customer at night. The release waits for this answer.",
    "options": [
     [
@@ -146,7 +146,8 @@
     "line": "tell clients about quiet hours before the release, or after it is live?",
     "meta": "Waiting since 21 Nov",
     "approve": "Go with the recommendation (an email 2 days ahead) without waiting for Sam."
-   }
+   },
+   "example": "A manager writes to a customer at 22:30: \"Your order is ready.\"\n- The text waits until 07:00.\n- Without SAMPLE-8 the chat shows nothing until then, so the manager may send it again."
   },
   {
    "id": "A19",
@@ -189,6 +190,77 @@
       "path": "deploy/production/notify-service.env",
       "kind": "config",
       "diff": " SMS_MAX_LENGTH=480\n SMS_RETRY_LIMIT=3\n+QUIET_HOURS_ENABLED=true"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A23",
+   "type": "check",
+   "sec": "R",
+   "who": "Dana",
+   "status": "open",
+   "text": "Can the SMS account send up to 2,000 held texts at 07:00 without hitting its rate limit?",
+   "need": "The per-minute limit of the production SMS account, or a yes that 2,000 at once is fine.",
+   "raised": "2 Dec 17:50 · T-Raynor, release prep",
+   "context": "All texts held overnight go out at 07:00, so the busiest stores send them in one burst.\n\n- Testing peaked at 1,400 texts in a minute (A15).\n- Production may have a lower limit than the test account.",
+   "why": "If the limit is hit, some held texts fail at 07:00 and customers do not get them.",
+   "options": [
+    [
+     "Send all at 07:00",
+     "Simplest; fine when the limit is high enough.",
+     true,
+     {
+      "note": "No code change yet: the answer decides the plan for the release.",
+      "files": []
+     }
+    ],
+    [
+     "Spread over 15 minutes",
+     "Safe for any limit; the last texts go out at 07:15.",
+     false,
+     {
+      "note": "No code change yet: the answer decides the plan for the release.",
+      "files": []
+     }
+    ]
+   ],
+   "history": [
+    [
+     "2 Dec 17:50",
+     "Raised while preparing the release"
+    ]
+   ],
+   "row": {
+    "verb": "Check with Dana:",
+    "line": "can the SMS account send 2,000 held texts at 07:00?",
+    "meta": "Open since 2 Dec · not sent yet",
+    "approve": "Send it to Dana together with A19 in one message."
+   },
+   "explain": {
+    "tldr": "At 07:00 every held text goes out at once, so the SMS account must take the burst.",
+    "blocks": [
+     {
+      "kind": "table",
+      "title": "Texts per minute at 07:00",
+      "cols": [
+       "Env",
+       "Peak seen",
+       "Account limit"
+      ],
+      "rows": [
+       [
+        "Testing",
+        "1,400",
+        "2,000"
+       ],
+       [
+        "Production",
+        "up to 2,000 (estimate)",
+        "not known yet"
+       ]
+      ],
+      "hi": 2
      }
     ]
    }
@@ -945,6 +1017,65 @@
     "line": "show a held text in the manager’s chat as “Scheduled for 07:00”?",
     "meta": "Waiting since 10 Nov · reminder sent 17 Nov · not blocking",
     "approve": "Go with the recommendation and add it to the follow-up ticket SAMPLE-8."
+   },
+   "explain": {
+    "tldr": "Show a held text in the store manager’s chat as \"Scheduled for 07:00\", so it does not look lost.",
+    "blocks": [
+     {
+      "kind": "compare",
+      "title": "What the manager sees at 23:10",
+      "sides": [
+       {
+        "title": "Today",
+        "tone": "bad",
+        "lines": [
+         "Nothing until 07:00",
+         "They may send it again"
+        ]
+       },
+       {
+        "title": "With the label",
+        "tone": "good",
+        "lines": [
+         "\"Scheduled for 07:00\" right away",
+         "No double sends"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "flow",
+      "lanes": [
+       {
+        "name": "A text sent at 23:10",
+        "steps": [
+         {
+          "label": "Manager sends",
+          "cap": "23:10"
+         },
+         {
+          "label": "Held",
+          "cap": "quiet hours"
+         },
+         {
+          "label": "Customer gets it",
+          "cap": "07:00",
+          "tone": "good"
+         }
+        ],
+        "brk": {
+         "after": 0,
+         "text": "not shown in chat today"
+        }
+       }
+      ]
+     },
+     {
+      "kind": "note",
+      "tone": "info",
+      "text": "Seen in the loop 1 test run."
+     }
+    ]
    }
   },
   {
