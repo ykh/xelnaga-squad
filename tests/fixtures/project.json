@@ -1,0 +1,10 @@
+{
+  "only_project": "p",
+  "same": "project",
+  "tracker": {"type": "jira", "jira": {"site": "project.atlassian.net"}},
+  "git": {"base_branch": "develop"},
+  "environments": {"list": {"staging": {"health": ["https://project/health"]}}},
+  "hooks": {"e2e": {"command": "project-e2e"}},
+  "access_checks": {"staging": [{"name": "project", "tcp": "db:5432"}]},
+  "principles": ["project principle"]
+}
