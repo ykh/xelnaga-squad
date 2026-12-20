@@ -1,0 +1,13 @@
+{
+  "title": "Founder",
+  "language": "plain English",
+  "only_user": "u",
+  "same": "user",
+  "projects_dir": "/home/someone/dev",
+  "tracker": {"type": "jira", "jira": {"site": "user.atlassian.net", "projects": ["USR"]}},
+  "git": {"commit_style": "conventional", "ai_attribution": false},
+  "environments": {"default": "staging", "list": {"staging": {"health": ["https://user/health"], "logs": "user-logs"}}},
+  "hooks": {"e2e": {"command": "user-e2e", "extra": 1}},
+  "access_checks": {"staging": [{"name": "user", "url": "https://user"}]},
+  "principles": ["user principle"]
+}

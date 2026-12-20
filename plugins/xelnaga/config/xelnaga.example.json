@@ -1,5 +1,10 @@
 {
   "version": 1,
+  "title": "CTO",
+  "language": "plain English",
+  "principles": ["Keep pull requests small"],
+  "projects_dir": "~/dev",
+  "setup": "defaults",
   "workspace": "ai_workspace",
   "tracker": {
     "type": "github",
@@ -29,9 +34,16 @@
       }
     }
   },
+  "estimates": {
+    "who": "dev+qa",
+    "scale": [1, 2, 3, 5, 8],
+    "split_at": 8
+  },
   "git": {
     "base_branch": "main",
-    "branch_pattern": "<type>/<key>-<short-description>"
+    "branch_pattern": "<type>/<key>-<short-description>",
+    "commit_style": "auto",
+    "ai_attribution": false
   },
   "environments": {
     "default": "staging",
