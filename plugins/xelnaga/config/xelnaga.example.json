@@ -39,6 +39,10 @@
     "scale": [1, 2, 3, 5, 8],
     "split_at": 8
   },
+  "team": {
+    "tychus": { "model": "opus", "effort": "high" },
+    "ada": { "model": "haiku", "effort": "low" }
+  },
   "git": {
     "base_branch": "main",
     "branch_pattern": "<type>/<key>-<short-description>",

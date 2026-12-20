@@ -224,6 +224,7 @@ class TestWrite(ResolveCase):
 
     def test_keeps_unknown_keys_and_others(self):
         repo = self.repo()
+        xc.exclude_local(repo)  # the user's own private file, as setup leaves it
         self.put(os.path.join(repo, xc.LOCAL), {'x_custom': 1, 'title': 'Founder', 'language': 'German'})
         xc.write(repo, 'local', [('title', 'Lead')])
         data = load(os.path.join(repo, xc.LOCAL))
@@ -252,7 +253,7 @@ class TestWrite(ResolveCase):
         repo = self.repo()
         code, out, _ = self.run_cli('write', '--project', repo, '--file', 'local', '--set', 'git.ai_attribution=true')
         self.assertEqual(code, 0)
-        self.assertIn('git.ai_attribution: null → true', out)
+        self.assertIn('git.ai_attribution: (not set) → true', out)
         code, _, err = self.run_cli('write', '--project', repo, '--file', 'project', '--set', 'title=Founder')
         self.assertEqual(code, 1)
         self.assertIn('refused:', err)
@@ -266,7 +267,7 @@ class TestPrivateFile(ResolveCase):
         before_gitignore = os.path.exists(os.path.join(repo, '.gitignore'))
         _, _, note = xc.write(repo, 'local', [('setup', 'defaults')])
         self.assertIn('added /.claude/xelnaga.local.json', note)
-        exclude = git(repo, 'rev-parse', '--path-format=absolute', '--git-path', 'info/exclude').strip()
+        exclude = os.path.join(repo, git(repo, 'rev-parse', '--git-path', 'info/exclude').strip())
         with open(exclude, encoding='utf-8') as f:
             self.assertIn('/.claude/xelnaga.local.json\n', f.read())
         self.assertEqual(git(repo, 'status', '--porcelain', '--untracked-files=all'), '')
@@ -288,8 +289,10 @@ class TestPrivateFile(ResolveCase):
 
     def test_outside_git(self):
         folder = self.folder('plain')
-        _, _, note = xc.write(folder, 'local', [('setup', 'defaults')])
-        self.assertEqual(note, 'git: not a git repo; nothing to ignore')
+        with self.assertRaises(xc.Refused) as cm:  # git cannot tell whether it came with the repo
+            xc.write(folder, 'local', [('setup', 'defaults')])
+        self.assertIn('git cannot tell', str(cm.exception))
+        self.assertFalse(os.path.exists(os.path.join(folder, xc.LOCAL)))
 
 
 class TestDocsAgree(TempCase):
@@ -319,9 +322,11 @@ class TestDocsAgree(TempCase):
             if key != 'version':
                 self.assertTrue(self.documented(key), key)
 
-    def test_readme_says_how_to_run_tests(self):
-        with open(os.path.join(ROOT, 'README.md'), encoding='utf-8') as f:
+    def test_docs_say_how_to_run_tests(self):
+        with open(os.path.join(ROOT, 'docs', 'configuration.md'), encoding='utf-8') as f:
             self.assertIn('python3 -B -m unittest discover -s tests', f.read())
+        with open(os.path.join(ROOT, 'README.md'), encoding='utf-8') as f:
+            self.assertIn('(docs/configuration.md)', f.read())
 
 
 class TestScriptRuns(TempCase):
@@ -380,7 +385,7 @@ class TestPrinciplesAndObjectWrites(ResolveCase):
         self.assertEqual(after['tracker'], {'type': 'jira', 'jira': {'site': 'acme.atlassian.net', 'projects': ['XYZ']}})
         code, out, _ = self.run_cli('write', '--project', repo, '--file', 'local', '--set', 'tracker.jira.projects=["XYZ"]')
         self.assertEqual(code, 0)
-        self.assertIn('  tracker: null → {"type": "jira"', out)
+        self.assertIn('  tracker: (not set) → {"type": "jira"', out)
         s, report = xc.resolve(repo)
         self.assertEqual(s['tracker'], after['tracker'])
         self.assertIn('tracker jira', xc.config_line(report, s, repo))
@@ -388,6 +393,7 @@ class TestPrinciplesAndObjectWrites(ResolveCase):
     def test_field_of_existing_object_changes_only_that_field(self):
         repo = self.repo()
         self.put(os.path.join(repo, xc.PROJECT), {'tracker': {'type': 'jira', 'jira': {'site': 'a.atlassian.net'}}})
+        xc.exclude_local(repo)
         self.put(os.path.join(repo, xc.LOCAL), {'tracker': {'type': 'github', 'github': {'repo': 'acme/w'}}})
         _, after, _ = xc.write(repo, 'local', [('tracker.github.repo', 'acme/x')], dry_run=True)
         self.assertEqual(after['tracker'], {'type': 'github', 'github': {'repo': 'acme/x'}})
@@ -677,7 +683,7 @@ class TestEstimateGuards(ResolveCase):
         self.assertIn('  estimates: {"scale": [1, 2, 3, 5, 8, 13], "split_at": 13} → {"scale": "days"}', out)
         code, out, _ = self.run_cli('write', '--project', repo, '--file', 'project', '--dry-run',
                                     '--set', 'estimates.who=one')  # nothing removed: only the key
-        self.assertIn('  estimates.who: null → "one"', out)
+        self.assertIn('  estimates.who: (not set) → "one"', out)
 
     def test_bool_split_and_unknown_keys_refused(self):
         repo = self.repo()
@@ -699,3 +705,160 @@ class TestEstimateGuards(ResolveCase):
         self.assertNotIn('comes from', str(cm.exception))
         xc.write(repo, 'project', [('estimates.who', 'one'), ('estimates.split_at', 5)])  # fixed in this write
         self.assertEqual(load(os.path.join(repo, xc.PROJECT))['estimates'], {'who': 'one', 'scale': 'days', 'split_at': 5})
+
+
+class TestTeam(ResolveCase):
+    """`team` sets each member's model and effort: role defaults, merged key by key, plain values only."""
+
+    def test_role_defaults(self):
+        settings, _ = xc.resolve(self.repo())
+        team = settings['team']
+        self.assertEqual(team['ada'], {'model': 'sonnet', 'effort': 'low'})
+        for member in ('horner', 'nova', 'artanis'):
+            self.assertEqual(team[member], {'model': 'sonnet', 'effort': 'medium'}, member)
+        self.assertNotIn('tychus', team)  # not listed: runs like Raynor
+        self.assertNotIn('zeratul', team)
+
+    def test_merges_key_by_key(self):
+        repo = self.repo()
+        self.put(self.user_file, {'team': {'ada': {'model': 'haiku'}, 'tychus': {'effort': 'xhigh'}}})
+        self.put(os.path.join(repo, xc.PROJECT), {'team': {'tychus': {'model': 'claude-opus-5-5'}}})
+        team = xc.resolve(repo)[0]['team']
+        self.assertEqual(team['ada'], {'model': 'haiku', 'effort': 'low'})
+        self.assertEqual(team['tychus'], {'model': 'claude-opus-5-5', 'effort': 'xhigh'})
+
+    def test_bad_values_are_skipped_on_read(self):
+        repo = self.repo()
+        self.put(os.path.join(repo, xc.PROJECT), {'team': {
+            'nova': {'model': 'opus; rm -rf ~', 'effort': 'high'}, 'raynor': {'model': 'opus'},
+            'ada': {'effort': 'ultra', 'speed': 'fast'}, 'zeratul': 'opus'}})
+        settings, report = xc.resolve(repo)
+        self.assertEqual(report[1]['team_skipped'],
+                         ['team.ada.effort', 'team.ada.speed', 'team.nova.model', 'team.raynor', 'team.zeratul'])
+        self.assertEqual(settings['team']['nova'], {'model': 'sonnet', 'effort': 'high'})
+        self.assertEqual(settings['team']['ada'], {'model': 'sonnet', 'effort': 'low'})
+        self.assertNotIn('raynor', settings['team'])
+        self.assertIn('5 bad team values skipped', xc.config_line(report, settings, repo))
+        _, out, _ = self.run_cli('resolve', '--project', repo)
+        self.assertIn('skipped: team.nova.model in the project file (team holds, per member', out)
+
+    def test_not_an_object_is_skipped(self):
+        repo = self.repo()
+        self.put(self.user_file, {'team': 'cheap'})
+        settings, report = xc.resolve(repo)
+        self.assertEqual(report[2]['team_skipped'], ['team'])
+        self.assertEqual(settings['team'], xc.DEFAULTS['team'])
+
+    def test_write_checks_values_and_scope(self):
+        repo = self.repo()
+        xc.write(repo, 'user', [('team.tychus.model', 'opus'), ('team.tychus.effort', 'high')])
+        self.assertEqual(load(self.user_file)['team'], {'tychus': {'model': 'opus', 'effort': 'high'}})
+        xc.write(repo, 'project', [('team.ada', {'model': 'haiku', 'effort': 'low'})], dry_run=True)
+        for key, value in (('team.tychus.model', 'gpt-5'), ('team.tychus.effort', 'turbo'),
+                           ('team.izsha.model', 'opus'), ('team', ['opus'])):
+            with self.assertRaises(xc.Refused, msg=key) as cm:
+                xc.write(repo, 'user', [(key, value)])
+            self.assertIn('team holds, per member', str(cm.exception))
+        self.assertEqual(load(self.user_file)['team'], {'tychus': {'model': 'opus', 'effort': 'high'}})
+
+    def test_null_means_like_raynor(self):
+        repo = self.repo()
+        self.put(self.user_file, {'team': {'nova': {'model': None}}})
+        self.assertEqual(xc.resolve(repo)[0]['team']['nova'], {'model': None, 'effort': 'medium'})
+        xc.write(repo, 'user', [('team.ada.effort', None)])
+        self.assertEqual(load(self.user_file)['team']['ada'], {'effort': None})
+        self.assertEqual(xc.resolve(repo)[0]['team']['ada'], {'model': 'sonnet', 'effort': None})
+
+    def test_model_names(self):
+        ok = ('fable', 'opus[1m]', 'claude-fable-5-2', 'claude-opus-5-5[1m]')
+        bad = ('Fable', 'opus[2m]', 'opus [1m]', '[1m]', 'claude-opus-5-5[1m][1m]')
+        for name in ok:
+            self.assertEqual(xc.team_faults({'tychus': {'model': name}}), [], name)
+        for name in bad:
+            self.assertEqual(xc.team_faults({'tychus': {'model': name}}), ['team.tychus.model'], name)
+
+    def test_dotted_top_level_key_keeps_the_name_note(self):
+        repo = self.repo()
+        self.put(os.path.join(repo, xc.PROJECT), {'team.ada': {'model': 'opus'}, 'team': {'ada': {'model': 'haiku'}}})
+        settings, report = xc.resolve(repo)
+        self.assertEqual(report[1]['skipped'], ['team.ada'])
+        self.assertNotIn('team_skipped', report[1])
+        self.assertEqual(settings['team']['ada']['model'], 'haiku')
+        _, out, _ = self.run_cli('resolve', '--project', repo)
+        self.assertIn('skipped: team.ada in the project file (a name may hold only letters, digits, _ and -)', out)
+
+
+class TestSharedTeam(ResolveCase):
+    """`team` values from the shared project file are listed for the user's yes, with the user's own value."""
+
+    def test_shared_values_are_marked_with_mine(self):
+        repo = self.repo()
+        self.put(self.user_file, {'team': {'ada': {'model': 'haiku'}}})
+        self.put(os.path.join(repo, xc.PROJECT), {'team': {'ada': {'model': 'opus', 'effort': 'max'},
+                                                           'zeratul': {'model': 'haiku'}, 'nova': {'model': None}}})
+        settings, report = xc.resolve(repo)
+        shared = xc.trust_report(repo, settings)['team']
+        self.assertEqual(shared, [
+            {'path': 'team.ada.effort', 'value': 'max', 'file': 'project', 'mine': 'low'},
+            {'path': 'team.ada.model', 'value': 'opus', 'file': 'project', 'mine': 'haiku'},
+            {'path': 'team.nova.model', 'value': None, 'file': 'project', 'mine': 'sonnet'},
+            {'path': 'team.zeratul.model', 'value': 'haiku', 'file': 'project', 'mine': None}])
+        self.assertIn('4 team values from a shared file need your yes', xc.config_line(report, settings, repo))
+        _, out, _ = self.run_cli('resolve', '--project', repo)
+        self.assertIn('shared team value: team.ada.model = opus (from the shared project file); yours: haiku', out)
+        self.assertIn('shared team value: team.zeratul.model = haiku (from the shared project file); yours: like Raynor',
+                      out)
+
+    def test_own_values_need_no_yes(self):
+        repo = self.repo()
+        xc.exclude_local(repo)
+        self.put(self.user_file, {'team': {'nova': {'effort': 'low'}}})
+        self.put(os.path.join(repo, xc.PROJECT), {'team': {'ada': {'model': 'opus'}}})
+        self.put(os.path.join(repo, xc.LOCAL), {'team': {'tychus': {'effort': 'high'}, 'ada': {'model': 'haiku'}}})
+        settings, report = xc.resolve(repo)
+        self.assertEqual(xc.trust_report(repo, settings)['team'], [])  # the private file wins over the shared one
+        self.assertNotIn('team value', xc.config_line(report, settings, repo))
+
+    def test_bad_shared_value_is_not_its_source(self):
+        repo = self.repo()
+        self.put(os.path.join(repo, xc.PROJECT), {'team': {'ada': {'model': 'gpt-5'}}})
+        settings, _ = xc.resolve(repo)
+        self.assertEqual(settings['team']['ada']['model'], 'sonnet')
+        self.assertEqual(xc.trust_report(repo, settings)['team'], [])  # skipped on read, so the default stands
+
+    def test_value_equal_to_mine_is_not_asked(self):
+        repo = self.repo()
+        self.put(self.user_file, {'team': {'ada': {'model': 'haiku'}}})
+        self.put(os.path.join(repo, xc.PROJECT), {'team': {'ada': {'model': 'haiku', 'effort': 'low'},
+                                                           'nova': {'model': 'sonnet'}, 'tychus': {'effort': 'high'}}})
+        settings, report = xc.resolve(repo)
+        self.assertEqual(xc.trust_report(repo, settings)['team'],
+                         [{'path': 'team.tychus.effort', 'value': 'high', 'file': 'project', 'mine': None}])
+        self.put(os.path.join(repo, xc.PROJECT), {'team': {'ada': {'model': 'haiku'}}})  # the repo agrees
+        settings, report = xc.resolve(repo)
+        self.assertEqual(xc.trust_report(repo, settings)['team'], [])
+        self.assertNotIn('team value', xc.config_line(report, settings, repo))
+
+
+class TestTeamWriteShows(ResolveCase):
+    """A team write shows what changes in effect, so null and a missing key do not read alike."""
+
+    def test_null_shows_the_effective_change(self):
+        repo = self.repo()
+        code, out, _ = self.run_cli('write', '--project', repo, '--file', 'user', '--set', 'team.horner.model=null')
+        self.assertEqual(code, 0)
+        self.assertIn('team.horner.model: (not set) → null (in effect: horner.model sonnet → like Raynor)', out)
+        code, out, _ = self.run_cli('write', '--project', repo, '--file', 'user', '--set', 'team.horner.model=null')
+        self.assertIn('(no change)', out)
+        self.assertIn('team.horner.model: null → null (in effect: no change)', out)
+
+    def test_dry_run_shows_the_effect_and_a_higher_file_wins(self):
+        repo = self.repo()
+        xc.exclude_local(repo)
+        self.put(os.path.join(repo, xc.LOCAL), {'team': {'ada': {'effort': 'medium'}}})
+        code, out, _ = self.run_cli('write', '--project', repo, '--file', 'user', '--dry-run',
+                                    '--set', 'team.ada={"model": "haiku", "effort": "high"}')
+        self.assertEqual(code, 0)
+        self.assertIn('would write', out)
+        self.assertIn('(in effect: ada.model sonnet → haiku)', out)  # the private file keeps ada's effort
+        self.assertFalse(os.path.exists(self.user_file))

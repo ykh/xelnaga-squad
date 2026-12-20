@@ -65,6 +65,18 @@ class TempCase(unittest.TestCase):
             git(path, 'remote', 'add', 'origin', origin)
         return path
 
+    def old_git(self):
+        """Put a `git` first on PATH that echoes `--path-format=…` back, as git before 2.31 does."""
+        bin_dir = self.folder('oldgit')
+        real = shutil.which('git')
+        with open(os.path.join(bin_dir, 'git'), 'w', encoding='utf-8') as f:
+            f.write('#!/bin/sh\nfor a in "$@"; do case "$a" in --path-format=*) echo "$a";; esac; done\n'
+                    f'exec "{real}" "$@"\n')
+        os.chmod(os.path.join(bin_dir, 'git'), 0o755)
+        old = os.environ['PATH']
+        os.environ['PATH'] = bin_dir + os.pathsep + old
+        self.addCleanup(os.environ.__setitem__, 'PATH', old)
+
     def put(self, path, data):
         """Write JSON (a dict) or raw text (a str) to `path`, creating folders."""
         os.makedirs(os.path.dirname(path), exist_ok=True)

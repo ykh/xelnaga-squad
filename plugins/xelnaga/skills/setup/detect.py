@@ -59,7 +59,9 @@ def detect_git(project):
         why = 'not a git repository'
         return {'repo': ask(why), 'remote': ask(why), 'base_branch': ask(why), 'commit_style': ask(why)}, None
     top = git(project, 'rev-parse', '--show-toplevel')
-    common = git(project, 'rev-parse', '--path-format=absolute', '--git-common-dir')
+    common = git(project, 'rev-parse', '--git-common-dir')  # may be relative to the project folder; no
+    # --path-format, which git before 2.31 echoes back as a line of its own
+    common = os.path.realpath(os.path.join(project, common)) if common and '\n' not in common else None
     main = os.path.dirname(common) if common and os.path.basename(common) == '.git' else top
     items = {'repo': found(top)}
 
