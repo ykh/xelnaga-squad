@@ -1,154 +1,180 @@
-# Xelnaga Squad
+<p align="center">
+  <img src="assets/banner.svg" width="960" alt="Xelnaga Squad: you lead an expert agent team for Claude Code">
+</p>
 
-**Xel** (short for Xelnaga) is an agent team for [Claude Code](https://claude.com/claude-code), installed as the `xelnaga` plugin. You give it one ticket — from Jira, GitHub Issues, Linear, or pasted text — and it takes the ticket to an **opened pull request**: brief, questions, plan, build, tests, review, and a final cleanup, in loops until a clear Definition of Done is met. You stay in charge: you approve the plan, the commits and the PR, and every write to your tracker.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.2.1-5b4bc4" alt="Version 0.2.1">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f5c542" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-8b7cf6" alt="Claude Code plugin">
+  <img src="https://img.shields.io/badge/python-3.9%2B-3b5bdb" alt="Python 3.9+">
+</p>
 
-You follow the work on a few **private pages** (claude.ai Artifacts): a ticket overview, the plan, your open actions, a code review page, Team Status, and test reports. Optional extras run through your project's own commands: an **eval on real cases** before release, and a **deploy check** after the merge.
+<h1 align="center">Your expert agent team, led by you</h1>
+
+<p align="center">
+  <b>Xel</b> is a team of AI agents for <a href="https://claude.com/claude-code">Claude Code</a>, each an expert in one job:<br>
+  product, development, QA, code review and delivery. Give them a ticket, and they take it to an opened pull request.
+</p>
+
+<p align="center">
+  You lead them like your own team: set the direction, answer their questions, add context,<br>
+  give feedback, approve the plan and the code, and yes, try your worst jokes on them<br>
+  (maybe not on Nova, the QA: Nova will find a bug in the punchline).<br>
+  <b>They do the work. You make the calls.</b>
+</p>
+
+<p align="center">
+  <b>They adapt to how your team works:</b> your tracker, your estimate scale, your branch and commit style,<br>
+  even what they call you. A short setup learns it once, and a correction in plain words is remembered.
+</p>
+
+## Meet Xel
+
+Xel is short for Xelnaga. Raynor runs in your session and starts the others.
+
+<table align="center">
+<tbody>
+  <tr>
+    <td align="center" width="25%"><img src="assets/avatar-raynor.svg" width="72" height="72" alt=""><br><b>Raynor</b><br><sub>Tech Lead · plans, owns the gates, the only one who commits</sub></td>
+    <td align="center" width="25%"><img src="assets/avatar-horner.svg" width="72" height="72" alt=""><br><b>Horner</b><br><sub>Product Owner · brief and acceptance criteria</sub></td>
+    <td align="center" width="25%"><img src="assets/avatar-tychus.svg" width="72" height="72" alt=""><br><b>Tychus</b><br><sub>Developer · the only one who edits code</sub></td>
+    <td align="center" width="25%"><img src="assets/avatar-nova.svg" width="72" height="72" alt=""><br><b>Nova</b><br><sub>QA · test design, test runs, test reports</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/avatar-zeratul.svg" width="72" height="72" alt=""><br><b>Zeratul</b><br><sub>Code Reviewer · read-only review, six scores</sub></td>
+    <td align="center"><img src="assets/avatar-ada.svg" width="72" height="72" alt=""><br><b>Ada</b><br><sub>Delivery Manager · Raynor's right hand: digests every loop and keeps the status pages, so Raynor stays focused</sub></td>
+    <td align="center"><img src="assets/avatar-artanis.svg" width="72" height="72" alt=""><br><b>Artanis</b><br><sub>Evaluator (optional) · old vs new build on real cases</sub></td>
+    <td align="center"><img src="assets/avatar-izsha.svg" width="72" height="72" alt=""><br><b>Izsha</b><br><sub>Your assistant · one report across all tickets</sub></td>
+  </tr>
+</tbody>
+</table>
+
+## What Xel does
+
+The main jobs, and there is more.
+
+**Before any code**
+
+| | Job | What you get |
+|---|---|---|
+| <img src="assets/avatar-horner.svg" width="32" height="32" alt="Horner"> | **Refine** | Gaps found, acceptance criteria proposed, a brief you can trust |
+| <img src="assets/avatar-horner.svg" width="32" height="32" alt="Horner"> | **Estimate** | Dev and QA size on your scale, with a confidence score; sent to your tracker on your yes |
+| <img src="assets/avatar-zeratul.svg" width="32" height="32" alt="Zeratul"> | **Spot risks** | Technical, security and testing risks, and unreleased work on the same code |
+| <img src="assets/avatar-raynor.svg" width="32" height="32" alt="Raynor"> | **Plan** | One page with the approach, steps, tests and assumptions, for you to approve or change |
+
+**While building**
+
+| | Job | What you get |
+|---|---|---|
+| <img src="assets/avatar-tychus.svg" width="32" height="32" alt="Tychus"> | **Build** | Clean, simple code that fits your project's conventions, with unit tests |
+| <img src="assets/avatar-nova.svg" width="32" height="32" alt="Nova"> | **Test** | Unit runs and your E2E suite, with a test report each loop |
+| <img src="assets/avatar-zeratul.svg" width="32" height="32" alt="Zeratul"> | **Review** | Six scores and every changed line explained; one cleanup pass over the whole diff |
+| <img src="assets/avatar-raynor.svg" width="32" height="32" alt="Raynor"> | **Save tokens** | Each member's model and effort fitted to the task, with your yes, so you spend tokens where they matter |
+| <img src="assets/avatar-ada.svg" width="32" height="32" alt="Ada"> | **Keep you posted** | Status pages, quick answers to "status?", and one digest per loop, so Raynor's context stays lean |
+
+**Shipping**
+
+| | Job | What you get |
+|---|---|---|
+| <img src="assets/avatar-raynor.svg" width="32" height="32" alt="Raynor"> | **Ship** | Commit messages and PR text you approve before anything leaves your machine |
+| <img src="assets/avatar-artanis.svg" width="32" height="32" alt="Artanis"> | **Eval (optional)** | Old vs new build on real cases, before release |
+| <img src="assets/avatar-nova.svg" width="32" height="32" alt="Nova"> | **Deploy check (optional)** | A check after the merge, and a test report for your QA team |
+
+**Across all your tickets**
+
+| | Job | What you get |
+|---|---|---|
+| <img src="assets/avatar-izsha.svg" width="32" height="32" alt="Izsha"> | **Overview** | One page with what waits for you, where each ticket stands, and what is out of sync |
+
+## From ticket to PR
+
+| Step | What happens | Your part |
+|------|--------------|-----------|
+| Start | Raynor starts the members in linked side-sessions (you see them in the sidebar) | — |
+| Brief | Horner writes the brief and checks every source can be read; the members raise their questions | Answer them on the **Open Actions** page |
+| Plan | Raynor writes the plan and shows it on the **Plan** page | **Gate 1:** approve or change it |
+| Loops | Tychus builds, Nova tests, Zeratul reviews, Horner checks every acceptance criterion | Follow **Team Status** and **Code Changes** |
+| Cleanup | One cleanup pass over the whole diff, then a regression run | — |
+| PR | Raynor shows every commit message and the PR text | **Gate 2:** approve the commit and PR |
+
+You follow the work on a few **private pages** (claude.ai Artifacts): Ticket Overview, Plan, Open Actions, Code Changes, Team Status, and test reports.
+
+## Quick start
+
+1. **Install** the plugin, then start a new session:
+
+   ```bash
+   git clone https://github.com/ykh/xelnaga-squad.git ~/xelnaga-squad
+   claude plugin marketplace add ~/xelnaga-squad
+   claude plugin install xelnaga@xelnaga-squad
+   ```
+
+2. **Set up** each project once (up to 7 questions, each can be skipped):
+
+   ```text
+   /xelnaga:setup
+   ```
+
+3. **Start Raynor** in the desktop app, from your project folder. Give it a ticket in plain words, in any language:
+
+   ```text
+   /xelnaga:raynor PROJ-123
+   /xelnaga:raynor #42
+   /xelnaga:raynor the search page times out on long queries, please fix it
+   ```
+
+   From there, just talk to Raynor as you would to your tech lead.
+
+<details>
+<summary><b>More commands</b></summary>
+
+```text
+# A short readiness report, or a ticket briefing before work
+/xelnaga:raynor explain
+
+# An eval on real cases (needs the eval_data hook)
+/xelnaga:raynor eval PROJ-123
+
+# Deploy and check (needs the deploy hook; never production)
+/xelnaga:raynor deploy PROJ-123
+
+# One overview report across all your tickets
+/xelnaga:izsha
+```
+
+Ask Raynor "pages?", "status?", "actions?", or "changes?" at any time.
+
+</details>
+
+<details>
+<summary><b>Configuration</b></summary>
+
+`/xelnaga:setup` writes up to three JSON files: private to this project, shared with the repo, and for all your projects. With no config, Xel works on pasted tickets with no hooks. Your project's own commands plug in as **hooks** (E2E tests, deploy, eval data); a hook left empty means that step is skipped, never improvised.
+
+</details>
+
+Keys, file order, merge rules, and how to run the tests: **[docs/configuration.md](docs/configuration.md)**.
+
+## Safety
+
+- Nothing is committed, pushed, posted, or written to your tracker without your yes on the exact content.
+- Commands from a repo's shared config file run only after you approve their exact text (an approved command runs as written), and Xel never fills `${VAR}` values from that file.
+- Shared environments are read-only; deploys run only through your `deploy` hook, never to production.
+- No secrets, tokens, or customer data on pages, in reports, or in chat; secret-looking config values are hidden.
+- Xel builds and tests the repo's own code, which runs it: use it on repos you would run yourself.
 
 ## Requirements
 
-- **The Claude desktop app** (Code tab). The members run in linked side-sessions, which only the desktop app has today. A plain CLI fallback is planned for a later release.
+- **The Claude desktop app** (Code tab): the members run in linked side-sessions, which only the desktop app has today.
 - **claude.ai Artifacts** turned on for your account (the private pages).
-- **git** and the **GitHub CLI** (`gh`), logged in, for branches, PRs, and GitHub Issues.
-- For Jira: the Atlassian connector in Claude, connected to your site.
-- For Linear: a Linear connector in Claude. Xel reads tickets through it; a write the connector does not clearly offer is drafted for you to paste.
-- Python 3.9+ (the page builders and the access check use the standard library only).
-
-## Install
-
-```bash
-git clone https://github.com/ykh/xelnaga-squad.git ~/xelnaga-squad
-claude plugin marketplace add ~/xelnaga-squad
-claude plugin install xelnaga@xelnaga-squad
-```
-
-Start a new session after installing. To turn the plugin on or off per project, use the plugin settings of that project.
-
-## Configure
-
-Run the setup once per project:
-
-```text
-/xelnaga:setup
-```
-
-It detects what it can (git remote and branch, `gh` login, tracker tools, commit style, test and lint commands, existing config), asks up to 7 main questions (plus short follow-ups, such as the tracker's site and key) — each with the current or detected value recommended, and each can be skipped — shows the keys per file, and writes only after your yes. Run it again any time; it keeps what you do not change. When Raynor offers it on a new project, it asks only what that project is missing. Later, tell Raynor a correction in plain words ("call me Founder", "we prefer small PRs") and it asks where to save it.
-
-The config is three JSON files, read in this order; a key missing in one falls through to the next:
-
-1. `.claude/xelnaga.local.json` — this project, private to you, kept out of git through the clone's exclude file
-2. `.claude/xelnaga.json` — this project, shared with the repo once you commit it
-3. `~/.claude/xelnaga.json` — all your projects
-
-With no config at all, the plugin works on pasted tickets with no hooks, as before. [`plugins/xelnaga/config/xelnaga.example.json`](plugins/xelnaga/config/xelnaga.example.json) shows every key; you can also write the files by hand.
-
-| Key | What it sets |
-|-----|--------------|
-| `title` | What Xel calls you in chat, reports, and pages (default `CTO`) |
-| `language` | The language and style of Xel's own text (default plain English); commits, PRs, and tracker text follow the project |
-| `principles` | Up to 10 short working preferences, such as "keep pull requests small" |
-| `projects_dir` | Where your projects sit |
-| `setup` | `defaults` when you chose to skip setup in this project, `done` when setup had nothing else to save here; either way setup is not offered again in this project |
-| `workspace` | Xel's folder at the project root (default `ai_workspace`, kept out of git) |
-| `tracker.type` | `jira`, `github`, `linear`, or `text` |
-| `tracker.jira` | `site`, `projects`, and field **names** (`story_points`, `qa_story_points`, `tests_sample`, `product_owner`, `quality_owner`), the Ready for QA status, estimate labels |
-| `tracker.github` | `repo`, and labels for Ready for QA and story points |
-| `tracker.linear` | `team`, the Linear team key (for example `ENG`) |
-| `tracker.description` | Your own words about another tracker (one line); tickets then come as pasted text |
-| `estimates` | `who` (`dev+qa` by default, `one`, or `none`), `scale` (default `[1, 2, 3, 5, 8]`, labels such as `["XS", "S", "M", "L", "XL"]`, or `days`), `split_at` (default the top of the scale) |
-| `git` | `base_branch`, `branch_pattern`, `commit_style` (`auto`, `conventional`, `plain`), `ai_attribution` (default `false`) |
-| `environments` | `default`, and per environment: `settings_file` (for env parity), `health` (URLs or a command), `logs` (a read-only command for error counts) |
-| `hooks.e2e` | How to run your E2E tests: `{"command": "…"}` or `{"skill": "plugin:skill"}` |
-| `hooks.deploy` | How to deploy a merged commit (`{env}`, `{ref}`) |
-| `hooks.eval_data` | How to export real cases for an eval, read-only (`{since}`, `{limit}`, `{out}`) |
-| `access_checks` | Per environment, targets to check before remote work: `url`, `tcp`, or `command` |
-
-**A hook left empty means that step is skipped** — never improvised — and the pages say so. Values like `${STAGING_URL}` come from your own environment; the config never holds secrets. The full key list, with defaults, where each key is saved, and how the files merge, is in [`plugins/xelnaga/playbooks/config.md`](plugins/xelnaga/playbooks/config.md).
-
-### Tests
-
-The config resolver and setup's detect script have stdlib tests in `tests/` at the repo root (they do not ship with the plugin):
-
-```bash
-python3 -B -m unittest discover -s tests -v
-```
-
-They use temporary folders and set `XELNAGA_USER_CONFIG`, so they never touch your real `~/.claude/xelnaga.json`.
-
-## Run
-
-Open a session in the desktop app, in your project folder (or with no folder: Raynor then suggests one), and type one of:
-
-```
-/xelnaga:raynor PROJ-123
-/xelnaga:raynor #42
-/xelnaga:raynor <paste the ticket text>
-```
-
-Raynor then:
-
-1. starts the members in linked side-sessions (you see them in the sidebar);
-2. gets a **brief** from Horner, with a check that every source can be read, then a **questions round** — every question lands on your **Open Actions** page, and no plan is approved while a blocking question is open;
-3. writes the **plan**, shows it on the **Plan** page, and asks you to approve it (**gate 1**);
-4. **loops** — Tychus builds, Nova tests and Zeratul reviews in parallel, Horner checks every acceptance criterion, Raynor triages — until the Definition of Done is met;
-5. runs **one cleanup pass** over the whole diff;
-6. asks you before **commit + PR** (**gate 2**), and shows you every commit message and the PR text first.
-
-Other commands:
-
-```
-/xelnaga:raynor explain            # a short readiness report, or a ticket briefing before work
-/xelnaga:raynor eval PROJ-123      # eval on real cases (needs the eval_data hook)
-/xelnaga:raynor deploy PROJ-123    # deploy and check (needs the deploy hook; never production)
-/xelnaga:izsha                     # the Overview Report across all your tickets
-```
-
-## Xel's members
-
-Each member has a StarCraft name, so nobody confuses a member with real people on your team. Session titles add a one-letter role tag, for example `Q-Nova · PROJ-123`, so you recall the role at a glance.
-
-| Member | Role |
-|--------|------|
-| **Raynor** (T) | Tech Lead — runs in your main session: plans, routes work, triages, owns the gates and the Definition of Done. The only one who commits, opens PRs, or writes to the tracker, and only after your yes |
-| **Horner** (P) | Product Owner — brief, sources, acceptance criteria, estimate, acceptance check each loop |
-| **Tychus** (D) | Developer — the only member who edits code; unit tests; never commits |
-| **Nova** (Q) | QA — test design, unit and E2E runs, the deploy check, test reports |
-| **Zeratul** (C) | Code Reviewer — read-only review with six 1–10 scores; your **Code Changes** page |
-| **Ada** (M) | Delivery Manager — your Ticket Overview and Team Status pages, loop digests, a status desk you can ask |
-| **Artanis** (E) | Evaluator (optional) — compares the old and new build on real cases, locally, with Claude as judge |
-| **Izsha** (A) | Your assistant, outside any one ticket — one **Overview Report** across all tickets on this machine |
-
-Only Raynor and Izsha are commands. The other members are started by Raynor and read their role files by path. Their shared know-how lives in **playbooks** — plain files under `plugins/xelnaga/playbooks/` and `skills/<member>/playbooks/` (planning, git, PRs, engineering, code docs, review, test design, test reports, estimates, evals, pages, gates). Playbooks never run on their own.
-
-## Your pages
-
-Each page is private, has one owner, and keeps one link that never changes. Raynor shows each new page in its chat; ask "pages?", "status?", "actions?", or "changes?" at any time.
-
-| Page | What it shows |
-|------|---------------|
-| **Ticket Overview** | the whole ticket, quickly: problem, acceptance criteria and gaps, scope, risks |
-| **Plan** | the current plan with its version stamp, what you approve, a change map, and the plain plan file |
-| **Open Actions** | everything a person must answer, check, do, follow, or run — answer with Approve · Skip · Comment and send all answers back to Raynor at once; copy questions for others in your own voice |
-| **Code Changes** | why each change is needed, examples of each changed function, who calls it, and every changed line with a note |
-| **Team Status** | the stage, what waits for you, one card per member, decisions, issues |
-| **Test Report (Nova)** | a section per loop, newest first |
-| **Test Report (Artanis)** | the eval on real cases, a section per run |
-| **Test Report (QA)** | for your QA team and product owner after a deploy (no member names); you share it |
-| **Readiness Report** | a short readiness page, on request |
-
-Xel's working files live in `<workspace>/xelnaga/<KEY>/` (`board.md`, `brief.md`, member reports per loop, `actions.md`, …).
-
-## Safety rules Xel keeps
-
-- Nothing is committed, pushed, posted, or written to your tracker without your approval of the exact content.
-- Shared environments are read-only; deploys run only through your `deploy` hook, never to production.
-- Production data is read only by Artanis, only through your `eval_data` hook, after you approve the eval plan; replays run locally.
-- No secrets, tokens, or customer personal data on pages, in reports, or in chat. Env values are never printed.
-- A remote tool that cannot be reached stops that step at once — no workaround — and Raynor asks you to fix the access.
+- **git** and the **GitHub CLI** (`gh`), logged in.
+- For Jira: the Atlassian connector. For Linear: a Linear connector (writes it does not clearly offer are drafted for you to paste).
+- **Python 3.9+**, standard library only, for Xel's own helper scripts (setup, config, page builders). Your project can use any language.
 
 ## Limits
 
 - One ticket per Raynor session; run several sessions for several tickets.
-- Not supported yet: the plain CLI (no linked sessions), Cursor, production releases.
+- Not supported yet: the plain CLI (no linked sessions), other editors, production releases.
 
 ## License
 
