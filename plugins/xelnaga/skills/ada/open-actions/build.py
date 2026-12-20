@@ -25,7 +25,7 @@ VERSION = re.compile(r'^v\d+\.\d+-\d{8}-\d{4}$')
 ID = re.compile(r'^[QA]\d{1,3}$')
 KINDS = {'code', 'prompt', 'config'}
 FROM = {'sketch', 'branch'}
-TEAM_WORDS = re.compile(r'\b(Xelnaga|[TPDQCMEA]-(Raynor|Horner|Tychus|Nova|Zeratul|Ada|Artanis|Izsha)|Raynor|Horner|Tychus|Nova|Zeratul|Artanis|Izsha)\b'
+TEAM_WORDS = re.compile(r'\b(Xelnaga|Xel|[TPDQCMEA]-(Raynor|Horner|Tychus|Nova|Zeratul|Ada|Artanis|Izsha)|Raynor|Horner|Tychus|Nova|Zeratul|Artanis|Izsha)\b'
                         r'|\b(we|our team|the team)\b', re.I)
 # Long text (context, why, example) knows paragraphs, "- " bullets, one sub-bullet level, and `code`.
 RICH_FIELDS = ('context', 'why', 'example')
@@ -208,11 +208,17 @@ def check(d):
         err.append(f'page: version "{d["version"]}" is not v<major>.<minor>-<yyyymmdd>-<hhmm>')
 
     people = d.get('people') or {}
-    if 'CTO' not in people:
-        err.append('people: the "CTO" entry is missing')
+    # pages written before the "user" key: one hint to rename, not an alias, so the build still fails
+    old_key = 'CTO' in people and 'user' not in people
+    if old_key:
+        err.append('people: rename "CTO" to "user" (the key, its group, and every who)')
+    elif 'user' not in people:
+        err.append('people: the "user" entry is missing (the user, labelled "<title> (you)")')
     for k, p in people.items():
         need(p, ['label', 'short', 'group'], f'people.{k}')
-        if p.get('group') not in ('CTO', 'Team') and not p.get('at'):
+        if old_key and k == 'CTO':
+            continue
+        if p.get('group') not in ('user', 'Team') and not p.get('at'):
             err.append(f'people.{k}: a person outside the team needs "at" (the @mention)')
 
     sections = d.get('sections') or []
@@ -266,7 +272,7 @@ def check(d):
             check_explain(a['explain'], where, err, warn)
         live = a.get('status') in LIVE
         if live:
-            # the CTO sees what each choice changes in the code, prompts and config
+            # the user sees what each choice changes in the code, prompts and config
             if opts and a.get('type') in ('ask', 'check'):
                 if not all(isinstance(o, list) and len(o) == 4 for o in opts):
                     err.append(f'{where}: every option of an open {a.get("type")} needs its change preview (4th item)')
@@ -348,10 +354,10 @@ def main():
     acts = d['actions']
     count = lambda s: sum(1 for a in acts if a['status'] == s)
     blocking = [a['id'] for a in acts if a['status'] in LIVE and a.get('blocks')]
-    you = [a['id'] for a in acts if a['status'] in LIVE and a['who'] == 'CTO']
+    you = [a['id'] for a in acts if a['status'] in LIVE and a['who'] == 'user']
     print(f'wrote {args.out}: {len(acts)} actions · open {count("open")} · waiting {count("waiting")} · '
           f'watching {count("watching")} · done {count("done")} · dropped {count("dropped")}')
-    print(f'needs the CTO: {", ".join(you) or "none"} · blocking: {", ".join(blocking) or "none"}')
+    print(f'needs you: {", ".join(you) or "none"} · blocking: {", ".join(blocking) or "none"}')
 
 
 if __name__ == '__main__':
