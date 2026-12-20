@@ -9,24 +9,14 @@
   <img src="https://img.shields.io/badge/python-3.9%2B-3b5bdb" alt="Python 3.9+">
 </p>
 
-<h1 align="center">Your expert agent team, led by you</h1>
+# Your expert agent team, led by you
 
-<p align="center">
-  <b>Xel</b> is a team of AI agents for <a href="https://claude.com/claude-code">Claude Code</a>, each an expert in one job:<br>
-  product, development, QA, code review and delivery. Give them a ticket, and they take it to an opened pull request.
-</p>
+**Xel** is a team of AI agents for [Claude Code](https://claude.com/claude-code), each an expert in one job: product, development, QA, code review and delivery. Give them a ticket, and they take it to an opened pull request.
 
-<p align="center">
-  You lead them like your own team: set the direction, answer their questions, add context,<br>
-  give feedback, approve the plan and the code, and yes, try your worst jokes on them<br>
-  (maybe not on Nova, the QA: Nova will find a bug in the punchline).<br>
-  <b>They do the work. You make the calls.</b>
-</p>
+You lead them like your own team: set the direction, answer their questions, add context, give feedback, approve the plan and the code, and yes, try your worst jokes on them (maybe not on Nova, the QA: Nova will find a bug in the punchline).<br>
+**They do the work. You make the calls.**
 
-<p align="center">
-  <b>They adapt to how your team works:</b> your tracker, your estimate scale, your branch and commit style,<br>
-  even what they call you. A short setup learns it once, and a correction in plain words is remembered.
-</p>
+**They adapt to how your team works:** your tracker, your estimate scale, your branch and commit style, even what they call you. A short setup learns it once, and a correction in plain words is remembered.
 
 ## Meet Xel
 
@@ -35,16 +25,16 @@ Xel is short for Xelnaga. Raynor runs in your session and starts the others.
 <table align="center">
 <tbody>
   <tr>
-    <td align="center" width="25%"><img src="assets/avatar-raynor.svg" width="72" height="72" alt=""><br><b>Raynor</b><br><sub>Tech Lead · plans, owns the gates, the only one who commits</sub></td>
-    <td align="center" width="25%"><img src="assets/avatar-horner.svg" width="72" height="72" alt=""><br><b>Horner</b><br><sub>Product Owner · brief and acceptance criteria</sub></td>
-    <td align="center" width="25%"><img src="assets/avatar-tychus.svg" width="72" height="72" alt=""><br><b>Tychus</b><br><sub>Developer · the only one who edits code</sub></td>
-    <td align="center" width="25%"><img src="assets/avatar-nova.svg" width="72" height="72" alt=""><br><b>Nova</b><br><sub>QA · test design, test runs, test reports</sub></td>
+    <td align="center" valign="top" width="25%"><img src="assets/avatar-raynor.svg" width="72" height="72" alt=""><br><b>Raynor</b><br><sub>Tech Lead · plans, owns the gates, the only one who commits</sub></td>
+    <td align="center" valign="top" width="25%"><img src="assets/avatar-horner.svg" width="72" height="72" alt=""><br><b>Horner</b><br><sub>Product Owner · brief and acceptance criteria</sub></td>
+    <td align="center" valign="top" width="25%"><img src="assets/avatar-tychus.svg" width="72" height="72" alt=""><br><b>Tychus</b><br><sub>Developer · the only one who edits code</sub></td>
+    <td align="center" valign="top" width="25%"><img src="assets/avatar-nova.svg" width="72" height="72" alt=""><br><b>Nova</b><br><sub>QA · test design, test runs, test reports</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/avatar-zeratul.svg" width="72" height="72" alt=""><br><b>Zeratul</b><br><sub>Code Reviewer · read-only review, six scores</sub></td>
-    <td align="center"><img src="assets/avatar-ada.svg" width="72" height="72" alt=""><br><b>Ada</b><br><sub>Delivery Manager · Raynor's right hand: digests every loop and keeps the status pages, so Raynor stays focused</sub></td>
-    <td align="center"><img src="assets/avatar-artanis.svg" width="72" height="72" alt=""><br><b>Artanis</b><br><sub>Evaluator (optional) · old vs new build on real cases</sub></td>
-    <td align="center"><img src="assets/avatar-izsha.svg" width="72" height="72" alt=""><br><b>Izsha</b><br><sub>Your assistant · one report across all tickets</sub></td>
+    <td align="center" valign="top"><img src="assets/avatar-zeratul.svg" width="72" height="72" alt=""><br><b>Zeratul</b><br><sub>Code Reviewer · read-only review, six scores</sub></td>
+    <td align="center" valign="top"><img src="assets/avatar-ada.svg" width="72" height="72" alt=""><br><b>Ada</b><br><sub>Delivery Manager · Raynor's right hand: digests every loop and keeps the status pages, so Raynor stays focused</sub></td>
+    <td align="center" valign="top"><img src="assets/avatar-artanis.svg" width="72" height="72" alt=""><br><b>Artanis</b><br><sub>Evaluator (optional) · old vs new build on real cases</sub></td>
+    <td align="center" valign="top"><img src="assets/avatar-izsha.svg" width="72" height="72" alt=""><br><b>Izsha</b><br><sub>Your assistant · one report across all tickets</sub></td>
   </tr>
 </tbody>
 </table>
@@ -59,7 +49,7 @@ The main jobs, and there is more.
 |---|---|---|
 | <img src="assets/avatar-horner.svg" width="32" height="32" alt="Horner"> | **Refine** | Gaps found, acceptance criteria proposed, a brief you can trust |
 | <img src="assets/avatar-horner.svg" width="32" height="32" alt="Horner"> | **Estimate** | Dev and QA size on your scale, with a confidence score; sent to your tracker on your yes |
-| <img src="assets/avatar-zeratul.svg" width="32" height="32" alt="Zeratul"> | **Spot risks** | Technical, security and testing risks, and unreleased work on the same code |
+| <img src="assets/avatar-zeratul.svg" width="32" height="32" alt="Zeratul"> | **Spot&nbsp;risks** | Technical, security and testing risks, and unreleased work on the same code |
 | <img src="assets/avatar-raynor.svg" width="32" height="32" alt="Raynor"> | **Plan** | One page with the approach, steps, tests and assumptions, for you to approve or change |
 
 **While building**
@@ -69,16 +59,16 @@ The main jobs, and there is more.
 | <img src="assets/avatar-tychus.svg" width="32" height="32" alt="Tychus"> | **Build** | Clean, simple code that fits your project's conventions, with unit tests |
 | <img src="assets/avatar-nova.svg" width="32" height="32" alt="Nova"> | **Test** | Unit runs and your E2E suite, with a test report each loop |
 | <img src="assets/avatar-zeratul.svg" width="32" height="32" alt="Zeratul"> | **Review** | Six scores and every changed line explained; one cleanup pass over the whole diff |
-| <img src="assets/avatar-raynor.svg" width="32" height="32" alt="Raynor"> | **Save tokens** | Each member's model and effort fitted to the task, with your yes, so you spend tokens where they matter |
-| <img src="assets/avatar-ada.svg" width="32" height="32" alt="Ada"> | **Keep you posted** | Status pages, quick answers to "status?", and one digest per loop, so Raynor's context stays lean |
+| <img src="assets/avatar-raynor.svg" width="32" height="32" alt="Raynor"> | **Save&nbsp;tokens** | Each member's model and effort fitted to the task, with your yes, so you spend tokens where they matter |
+| <img src="assets/avatar-ada.svg" width="32" height="32" alt="Ada"> | **Keep&nbsp;you&nbsp;posted** | Status pages, quick answers to "status?", and one digest per loop, so Raynor's context stays lean |
 
 **Shipping**
 
 | | Job | What you get |
 |---|---|---|
 | <img src="assets/avatar-raynor.svg" width="32" height="32" alt="Raynor"> | **Ship** | Commit messages and PR text you approve before anything leaves your machine |
-| <img src="assets/avatar-artanis.svg" width="32" height="32" alt="Artanis"> | **Eval (optional)** | Old vs new build on real cases, before release |
-| <img src="assets/avatar-nova.svg" width="32" height="32" alt="Nova"> | **Deploy check (optional)** | A check after the merge, and a test report for your QA team |
+| <img src="assets/avatar-artanis.svg" width="32" height="32" alt="Artanis"> | **Eval&nbsp;(optional)** | Old vs new build on real cases, before release |
+| <img src="assets/avatar-nova.svg" width="32" height="32" alt="Nova"> | **Deploy&nbsp;check&nbsp;(optional)** | A check after the merge, and a test report for your QA team |
 
 **Across all your tickets**
 
