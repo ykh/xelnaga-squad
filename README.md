@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/python-3.9%2B-3b5bdb" alt="Python 3.9+">
 </p>
 
-# Your expert agent team, led by you
+# Lead it like your own team
 
 **Xel** is a team of AI agents for [Claude Code](https://claude.com/claude-code), each an expert in one job: product, development, QA, code review and delivery. Give them a ticket, and they take it to an opened pull request.
 
@@ -77,6 +77,10 @@ The main jobs, and there is more.
 | <img src="assets/avatar-izsha.svg" width="32" height="32" alt="Izsha"> | **Overview** | One page with what waits for you, where each ticket stands, and what is out of sync |
 
 ## From ticket to PR
+
+<p align="center">
+  <img src="assets/flow.svg" width="960" alt="How Xel works on a ticket: you give Raynor a ticket, approve the plan at Gate 1, the team builds, tests and reviews in loops, and you approve the commit and PR at Gate 2. Ada keeps your status pages; Izsha gives you one overview across all tickets.">
+</p>
 
 | Step | What happens | Your part |
 |------|--------------|-----------|
