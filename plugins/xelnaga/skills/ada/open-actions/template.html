@@ -1,14 +1,15 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Open Actions - {{KEY}}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="artifact-version" content="{{VERSION}}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Open Actions, v3: one status line, then one list of open items grouped by who must act (messages for people outside the team inside their cards), then folded history.
+/* Open Actions, v3: one status line, then one list of open items grouped by who must act (messages for people outside the team inside their cards), then History, open, below a labelled break.
    Colour means status only: red = blocks a gate, amber = waiting on someone, blue = open or planned, green = done. */
 :root{
   --bg:#f5f6f4; --surface:#ffffff; --surface-2:#eef0ed;
-  --fg:#1a1d1b; --fg-2:#4a514d; --fg-3:#6f7873;
+  --fg:#1a1d1b; --fg-2:#4a514d; --fg-3:#6f7873; --fg-3-panel:#646d68; --fg-3-accent:#5f6863;
   --line:#d9ddd8; --line-2:#c3c9c3;
   --accent:#2c5f8a; --accent-soft:#e2ecf5;
   --ok:#2f7a4a; --ok-soft:#e3f2e8;
@@ -22,7 +23,7 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#141716; --surface:#1b1f1d; --surface-2:#232825;
-  --fg:#e7ebe8; --fg-2:#b2bab5; --fg-3:#8b948f;
+  --fg:#e7ebe8; --fg-2:#b2bab5; --fg-3:#8b948f; --fg-3-panel:#8b948f; --fg-3-accent:#8b948f;
   --line:#2e3431; --line-2:#424a46;
   --accent:#86b6e0; --accent-soft:#1d2a36;
   --ok:#7cc795; --ok-soft:#1b2c21;
@@ -34,7 +35,7 @@
 }}
 :root[data-theme="dark"]{
   --bg:#141716; --surface:#1b1f1d; --surface-2:#232825;
-  --fg:#e7ebe8; --fg-2:#b2bab5; --fg-3:#8b948f;
+  --fg:#e7ebe8; --fg-2:#b2bab5; --fg-3:#8b948f; --fg-3-panel:#8b948f; --fg-3-accent:#8b948f;
   --line:#2e3431; --line-2:#424a46;
   --accent:#86b6e0; --accent-soft:#1d2a36;
   --ok:#7cc795; --ok-soft:#1b2c21;
@@ -172,9 +173,6 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
 .opts{display:grid;gap:6px}
 .opt{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.88rem}
 .opt.rec{border-color:var(--ok);background:var(--ok-soft)}
-.hist{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:.84rem}
-.hist .t{font-family:var(--f-mono);font-size:.76rem;color:var(--fg-3)}
-.hist .e{color:var(--fg-2)}
 textarea{width:100%;min-height:14rem;font-family:var(--f-mono);font-size:.78rem;background:var(--surface-2);color:var(--fg);border:1px solid var(--line-2);border-radius:8px;padding:9px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:.86rem;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 .toast.on{opacity:1}
@@ -337,6 +335,36 @@ pre.diff .dh{color:var(--fg-3)}
   .xp-ar{align-self:flex-start;margin-left:16px;transform:rotate(90deg)}
   .xp-brk{align-self:flex-start;max-width:none;grid-auto-flow:column;gap:6px;margin-left:12px;text-align:left}
 }
+/* History open by default, but set apart from the open actions: a labelled break, then a muted, dashed panel */
+.hist-sep{display:flex;align-items:center;gap:12px;margin-top:18px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-3)}
+.hist-sep::before,.hist-sep::after{content:"";flex:1;border-top:2px dashed var(--line-2)}
+.hist-sep span{white-space:nowrap}
+details.hist-all{background:var(--surface-2);border:1px dashed var(--line-2)}
+details.hist-all>summary h2{color:var(--fg-2)}
+details.hist-all{--fg-3:var(--fg-3-panel);--drop:var(--fg-3-panel)}
+@media (max-width:560px){.hist-sep span{white-space:normal;text-align:center}}
+/* the card's background block: even spacing, Why it matters as a callout, the record (facts and a history timeline) set apart */
+.mbody{display:grid;gap:14px;min-width:0}
+.mbody .k{margin-bottom:3px}
+.mb-why{border-left:3px solid var(--line-2);background:var(--surface-2);border-radius:8px;padding:8px 12px}
+.mb-why .rich{color:var(--fg)}
+.mb-meta{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:12px;font-size:.84rem;min-width:0}
+.mfacts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0}
+.mfacts dt{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-3);padding-top:2px}
+.mfacts dd{margin:0;color:var(--fg-2);min-width:0;overflow-wrap:anywhere}
+ol.tl{list-style:none;margin:2px 0 0 4px;padding:0 0 0 14px;border-left:2px solid var(--line);display:grid;gap:5px}
+ol.tl li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:2px 10px;position:relative}
+ol.tl li::before{content:"";position:absolute;left:-19px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--line-2);box-shadow:0 0 0 2px var(--surface)}
+ol.tl .t{font-family:var(--f-mono);font-size:.74rem;color:var(--fg-3);padding-top:2px}
+ol.tl .e{color:var(--fg-2);min-width:0}
+details.hist-all ol.tl li::before{box-shadow:0 0 0 2px var(--surface-2)}
+@media (max-width:560px){ol.tl li{grid-template-columns:minmax(0,1fr);gap:0}}
+details.hist-all :is(.rich code,.xp code,.xp-why,.mb-why,.xp-tbl th,.chg-s){background:var(--surface)}
+/* labels on a tinted fill use a darker grey (4.5:1 in light mode), and code keeps its chip */
+.mb-why{--fg-3:var(--fg-3-panel)}
+.mb-why .rich code{background:var(--surface)}
+details.hist-all .mb-why .rich code{background:var(--surface-2)}
+.example{--fg-3:var(--fg-3-accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -354,7 +382,7 @@ pre.diff .dh{color:var(--fg-3)}
     <button class="sbtn" type="button" data-show-group="all" aria-pressed="true">All open</button>
     <button class="sbtn" type="button" data-show-group="you" aria-pressed="false">You</button>
     <button class="sbtn" type="button" data-show-group="others" aria-pressed="false">Others</button>
-    <button class="sbtn" type="button" data-show-group="team" aria-pressed="false">Team</button>
+    <button class="sbtn" type="button" data-show-group="team" aria-pressed="false">Xel</button>
     <span class="fold"><button type="button" id="open-all">Open all</button><button type="button" id="close-all">Close all</button></span>
     <button class="primary" type="button" id="send-top" disabled>Send all my answers</button>
   </div>
@@ -363,10 +391,11 @@ pre.diff .dh{color:var(--fg-3)}
   <section class="group" data-group="others" aria-labelledby="g-others"></section>
   <section class="group" data-group="team" aria-labelledby="g-team"></section>
 
-  <details class="hist-all" id="history"></details>
+  <div class="hist-sep" role="separator" aria-label="Open actions end here; history follows"><span>Open actions end here · history below</span></div>
+  <details class="hist-all" id="history" open></details>
 
   <footer class="foot">
-    <span>Internal team page. Built from the ticket's action list (actions.md). Routine team work, like each loop's tests and reviews, is on Team Status.</span>
+    <span>Internal page. Built from the ticket's action list (actions.md). Xel's routine work, like each loop's tests and reviews, is on Team Status.</span>
     <span class="mono" id="stamp2">{{VERSION}}</span>
   </footer>
 </div>
@@ -458,7 +487,7 @@ el('stages').innerHTML=SECTIONS.slice().reverse().map(function(s,i){
   return (i?'<span class="sep" aria-hidden="true">→</span>':'')+'<span class="stg '+cls+'"><i aria-hidden="true"></i>'+esc(s.rail)+(s.current?' · now':(n?' · '+n+' open':''))+'</span>';
 }).join('');
 
-/* messages: the CTO's voice, no team names */
+/* messages: the user's voice, no team names */
 /* the first sentence of context's first paragraph, markup removed: the only part of context that is copied */
 function oneLine(a){
   var p=a.context.split(/\n[ \t]*\n/)[0].split('\n').map(function(l){return l.replace(/^\s*- /,'').trim();}).filter(Boolean).join(' ').replace(/`/g,'');
@@ -569,24 +598,28 @@ function moreBody(a){
   if(a.explain&&!isLive(a)) h+=explainHTML(a);
   h+='<div><span class="k">Context</span>'+rich(a.context)+'</div>';
   if(a.example) h+='<div class="example"><span class="k">Example</span>'+rich(a.example)+'</div>';
-  if(!a.explain) h+='<div><span class="k">Why it matters</span>'+rich(a.why)+'</div>';
+  if(!a.explain) h+='<div class="mb-why"><span class="k">Why it matters</span>'+rich(a.why)+'</div>';
   if(a.status==='done'||a.status==='dropped') h+='<div><span class="k">'+(a.status==='dropped'?'Dropped':(a.type==='ask'?'Answer':(a.type==='run'?'Result':'Outcome')))+'</span><p>'+refs(a.outcome)+' · '+esc(a.decided)+', '+esc(a.when)+'</p></div>';
   if(a.change&&!isLive(a)) h+='<div class="whatchg"><span class="k">What changed</span>'+chgHTML(a.change)+'</div>';
   if(a.options&&!(isLive(a)&&(a.type==='ask'||a.type==='check'))){
     var sn=sharedNote(a.options);
     h+='<div><span class="k">Options</span><div class="opts">'+a.options.map(function(o){return '<div class="opt'+(o[2]?' rec':'')+'"><b>'+esc(o[0])+(o[2]?' (recommended)':'')+'</b>: '+esc(o[1])+(sn===null?chgHTML(o[3]):'')+'</div>';}).join('')+(sn===null?'':'<p class="chg-none">'+refs(sn)+'</p>')+'</div></div>';
   }
-  if(a.last) h+='<div><span class="k">Last seen</span><p>'+refs(a.last)+'</p></div>';
-  if(a.waitsOn) h+='<div><span class="k">Waits on</span><p>'+refs(a.waitsOn)+'</p></div>';
-  if(a.waitedOn) h+='<div><span class="k">Waited on</span><p>'+refs(a.waitedOn)+'</p></div>';
-  if(a.by) h+='<div><span class="k">Run by</span><p>'+esc(a.by)+'</p></div>';
-  h+='<div><span class="k">Raised · stage</span><p>'+esc(a.raised)+' · '+esc(secById[a.sec].title)+'</p></div>';
-  h+='<div><span class="k">History</span><div class="hist">'+a.history.map(function(x){return '<span class="t">'+esc(x[0])+'</span><span class="e">'+refs(x[1])+'</span>';}).join('')+'</div></div>';
+  /* the record: small facts, then the history as a timeline, set apart below a dashed line */
+  var f=[];
+  if(a.last) f.push(['Last seen',refs(a.last)]);
+  if(a.waitsOn) f.push(['Waits on',refs(a.waitsOn)]);
+  if(a.waitedOn) f.push(['Waited on',refs(a.waitedOn)]);
+  if(a.by) f.push(['Run by',esc(a.by)]);
+  f.push(['Raised',esc(a.raised)]);
+  f.push(['Stage',esc(secById[a.sec].title)]);
+  h+='<div class="mb-meta"><dl class="mfacts">'+f.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>';}).join('')+'</dl>';
+  h+='<div><span class="k">History</span><ol class="tl">'+a.history.map(function(x){return '<li><span class="t">'+esc(x[0])+'</span><span class="e">'+refs(x[1])+'</span></li>';}).join('')+'</ol></div></div>';
   return h+'</div>';
 }
 
 /* open rows */
-function groupOf(a){return a.who==='CTO'?'you':(PEOPLE[a.who].group==='Team'?'team':'others');}
+function groupOf(a){return a.who==='user'?'you':(PEOPLE[a.who].group==='Team'?'team':'others');}
 function row(a){
   var o=OPEN[a.id], cls=isBlocking(a)?'blocking':(groupOf(a)==='others'?'waiting':'');
   var h='<article class="row '+cls+'" id="r-'+a.id+'"><details class="rfold"><summary>';
@@ -607,7 +640,7 @@ function row(a){
 var GROUPS={
   you:{title:'Needs you',sub:'Approve, skip or comment on each, then press Send all at the bottom. Open a card for its details.'},
   others:{title:'Waiting on others',sub:'By person, blocking first. Open a card to copy its message, or use Copy all to send a person one message with everything. You can also answer here for Raynor.'},
-  team:{title:'The team follows up',sub:'Nothing you must do; approve or comment if you want to change the plan.'}
+  team:{title:'Xel follows up',sub:'Nothing you must do; approve or comment if you want to change the plan.'}
 };
 function order(a,b){return (isBlocking(b)?1:0)-(isBlocking(a)?1:0)||(OPEN[a.id].planned?1:0)-(OPEN[b.id].planned?1:0);}
 /* Waiting on others: one block per person, in the order of their most urgent card, with one combined message */
@@ -635,7 +668,7 @@ el('open-all').addEventListener('click',function(){document.querySelectorAll('de
 el('close-all').addEventListener('click',function(){document.querySelectorAll('details.rfold').forEach(function(d){d.open=false;});});
 /* history: every closed item folds open in place */
 var closed=A.filter(function(a){return !isLive(a);});
-var hh='<summary><h2>History</h2><span>'+closed.length+' closed: done, answered or dropped · by stage, newest first</span></summary><div class="hbody">';
+var hh='<summary><h2>History</h2><span>'+closed.length+' closed: done, answered or dropped · nothing to do here · by stage, newest first</span></summary><div class="hbody">';
 SECTIONS.forEach(function(s){
   var items=closed.filter(function(a){return a.sec===s.id;});
   if(!items.length) return;

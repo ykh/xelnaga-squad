@@ -27,15 +27,15 @@ The JSON mirrors `actions.md` (Raynor's register, the source of truth). Copy its
 
 ## People
 
-A key per person, used by `who` in the actions. `CTO` is required.
+A key per person, used by `who` in the actions. `user` (the user) is required: its `label` is the user's title (the `title` setting, `config.md`) plus " (you)", and its `short` is the title.
 
 ```json
-"CTO":  {"label": "CTO (you)", "short": "CTO", "group": "CTO"},
+"user": {"label": "<title> (you)", "short": "<title>", "group": "user"},
 "Sam":  {"label": "Sam · Product owner", "short": "Sam (PO)", "at": "@Sam", "group": "Sam"},
 "Lead": {"label": "Raynor · Tech lead", "short": "Raynor", "group": "Team"}
 ```
 
-- `group`: `CTO`, `Team` (a team member), or the person's own key (anyone outside the team).
+- `group`: `user`, `Team` (a team member), or the person's own key (anyone outside the team).
 - `at`: the @mention, required for people outside the team. Their open Ask and Check items get a message in the card, and their group gets **Copy all**.
 
 ## Sections (stages)
@@ -75,11 +75,11 @@ Use the stages the ticket has reached: **Before loop 1**, **Loop 1 … n**, **Fi
 | `last`, `again` | `watching` | The last state seen (with its source and date) and the next check time |
 | `by`, `waitsOn`, `waitedOn` | optional | Who runs it; what it waits on (`A21 release PR merged`); what it waited on, for a closed run |
 | `row` | open actions | The card header, below |
-| `outcome`, `decided`, `when`, `topic` | closed actions | The answer or result in one sentence; who decided; when; a 2–6 word topic for its History line |
+| `outcome`, `decided`, `when`, `topic` | closed actions | The answer or result in one sentence; who decided (`<title>` for the user's decisions); when; a 2–6 word topic for its History line |
 
 ### `change` — what an action or option changes
 
-The CTO sees, before deciding, what each choice does to the code, prompts, and config. A short diff per file, or one line when nothing changes:
+The user sees, before deciding, what each choice does to the code, prompts, and config. A short diff per file, or one line when nothing changes:
 
 ```json
 "change": {
@@ -96,9 +96,9 @@ The CTO sees, before deciding, what each choice does to the code, prompts, and c
 - `note`: one sentence on what changes, or why nothing does.
 - `from`: `sketch` (not written yet: what the code would look like) or `branch` (the real diff, already in the branch). Required when there are files.
 - `files`: at most 3, the ones that show the change; `kind` is `code`, `prompt`, or `config` (env files, flags, deploy values). `diff` lines start with `+`, `-`, a space (context), or `@@ <function>`; keep each to the lines that show the change (the builder warns over 20). The full diff stays on the Code Changes page.
-- Never in copied messages: the previews are for the CTO only. No secrets or real env values: write the key and a placeholder.
+- Never in copied messages: the previews are for the user only. No secrets or real env values: write the key and a placeholder.
 
-### `explain` — help the CTO understand an item in seconds
+### `explain` — help the user understand an item in seconds
 
 Optional on any action. It is the quick layer; the long background stays in `context` and `example` (§ Long text), so do not repeat one in the other. When present, an open card's body starts with it (above the question and options), and `why` shows as the "Why it matters" callout under it instead of further down; Context and Example follow under the question. A closed action shows it in its History row, before Context. Actions without it render as before.
 
@@ -128,7 +128,7 @@ Optional on any action. It is the quick layer; the long background stays in `con
 | `note` | `tone`: info\|warn, `text` | One line to remember |
 
 - Text in every field: one line, escaped; `Q<n>`/`A<n>` get tooltips; `` `backticks` `` show as code. Paragraphs and bullets belong in `context`, `why`, and `example`.
-- Facts only, from `actions.md`, like every other field. `explain` is never copied into messages, but keep the CTO's plain voice.
+- Facts only, from `actions.md`, like every other field. `explain` is never copied into messages, but keep the user's plain voice.
 
 ### Long text: `context`, `why`, `example`
 
@@ -161,24 +161,24 @@ When every option of an action has no files and the same `note`, the card shows 
 
 - `verb` + `line` read as one plain sentence; the type is in the words ("Ask Sam:", "Check with Dana:", "Follow", "Run", "Share", "Approve").
 - `meta`: one muted line, for example the waiting date, the last result, or the next check.
-- `approve`: what **Approve** means for this action, written as the CTO would say it. **Skip** always means "leave it as it is".
+- `approve`: what **Approve** means for this action, written as the user would say it. **Skip** always means "leave it as it is".
 
 ## Writing rules
 
 - **Short, nothing lost:** each sentence says one thing; dates, options, and history go in their fields, so the folded card stays short.
 - **IDs get tooltips:** write other actions by their ID (`Starts when A18, A19 and Q13 are closed`); every `Q<n>`/`A<n>` that is on the page gets a tooltip. The builder warns about an ID that is not on the page.
-- **Copied text leaves the team:** for Ask and Check to a person outside the team, `text`, the first sentence of `context`, `rec`, `need`, and `options` are copied into the message. They use the CTO's voice: no team or member names, no team "we". The builder checks all of `context` (not only the first sentence) and stops on them. `why` and `example` are never copied.
+- **Copied text leaves the team:** for Ask and Check to a person outside the team, `text`, the first sentence of `context`, `rec`, `need`, and `options` are copied into the message. They use the user's voice: no team or member names, no team "we". The builder checks all of `context` (not only the first sentence) and stops on them. `why` and `example` are never copied.
 - **No secrets, tokens, or customer personal data** in any field.
 
 ## What the page does
 
-- One status line, a stage line, and a **Show** switch: All open · You · Others · Team; **Open all** / **Close all**.
-- One list of open actions in three groups: **Needs you**, **Waiting on others**, **The team follows up**; one card per open action, blocking first. The header folds the details (the question preview, context, example, history). Under it, always visible: **Approve · Skip · Comment**, the saved answer, and what Approve means.
+- One status line, a stage line, and a **Show** switch: All open · You · Others · Xel; **Open all** / **Close all**.
+- One list of open actions in three groups: **Needs you**, **Waiting on others**, **Xel follows up**; one card per open action, blocking first. The header folds the details (the question preview, context, example, history). Under it, always visible: **Approve · Skip · Comment**, the saved answer, and what Approve means.
 - **Waiting on others** is grouped by person. Each person's header has **Copy all for @name**: one combined message with all their open Ask and Check items, so a person gets one message instead of several.
-- An open Ask or Check for a person outside the team (with `at`) shows **Message to @name** in its card: a tab per format (Slack · Jira / GitHub · Plain), each showing the text as it will be pasted, with its own Copy button. Slack and Jira / GitHub copy formatted text; Plain copies plain text. Type the @mention again after you paste. The CTO's own cards (Needs you) and the team's cards have no message.
+- An open Ask or Check for a person outside the team (with `at`) shows **Message to @name** in its card: a tab per format (Slack · Jira / GitHub · Plain), each showing the text as it will be pasted, with its own Copy button. Slack and Jira / GitHub copy formatted text; Plain copies plain text. Type the @mention again after you paste. The user's own cards (Needs you) and the team's cards have no message.
 - Opening a card shows **what each option changes** (Ask and Check) or **What changes** (other actions): the diff per file, marked **sketch, not written yet** or **in the branch**, or one line when nothing changes. Closed actions show **What changed** when they have a `change`.
 - **Send all my answers** (top) and the bottom bar's **Send all as one batch** post every saved answer as one comment sent to Claude. It reaches the session that **published** the page, so Raynor publishes it. Where sending is not possible, the page copies the same text for Raynor's chat.
 - An action with `explain` opens on its **In short** layer (TL;DR, up to 3 small blocks, Why it matters); the rest of the card follows under it.
 - On a phone (under 560px) a message grows with the page instead of scrolling inside its own box, and the explain blocks stack.
-- **History**: every closed action, folded, by stage, newest first.
+- **History**: every closed action, open by default below a labelled break, each row folded, by stage, newest first.
 - The page declares the `comments` capability (`capabilities: {"comments": {}}` on the first publish).
