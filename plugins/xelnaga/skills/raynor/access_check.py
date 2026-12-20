@@ -11,12 +11,15 @@ The targets come from the Xelnaga config (`access_checks.<env>`):
     { "name": "db",      "tcp": "${DB_HOST}:5432" }
     { "name": "cluster", "command": "kubectl get namespace staging" }
 
-`${VAR}` is read from the environment. The config is `.claude/xelnaga.json` in the project,
-else `~/.claude/xelnaga.json`.
+The config is resolved the way every member reads it (`scripts/xelnaga_config.py`).
+`${VAR}` is read from the environment, but only in targets from the user's own files
+(the user file, or the private file when it did not come with the repo). A target from
+the shared project file that holds a `${…}` is not checked, so a cloned repo cannot
+send an environment value anywhere; its `command`, and a `url` or `tcp` that is not
+plain, runs only after the user approved that exact text (`xelnaga_config.py trust`).
 
 Usage:
-    python3 access_check.py --env staging [--project DIR] [--config FILE]
-                            [--timeout 5] [--json] [NAME ...]
+    python3 access_check.py --env staging [--project DIR] [--timeout 5] [--json] [NAME ...]
 
 With no NAME, every target of the environment is checked.
 
@@ -42,6 +45,10 @@ import sys
 import urllib.error
 import urllib.request
 
+sys.dont_write_bytecode = True  # never write __pycache__ into the plugin folder (set before the import below)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'scripts'))
+import xelnaga_config  # noqa: E402  (the plugin's own resolver, found next to this skill)
+
 USER_AGENT = 'xelnaga-access-check/1.0'
 NETWORK_HINTS = ('no such host', 'i/o timeout', 'connection refused', 'timed out',
                  'unable to connect', 'network is unreachable', 'no route to host',
@@ -62,25 +69,6 @@ class Result:
 
     def __init__(self, name, status, detail=''):
         self.name, self.status, self.detail = name, status, detail
-
-
-def find_config(project, explicit):
-    """Return the path of the config file to use, or None.
-
-    Args:
-        project: The project folder.
-        explicit: A path given with --config, or None.
-
-    Returns:
-        The first existing path of: explicit, <project>/.claude/xelnaga.json,
-        ~/.claude/xelnaga.json; None when none exists.
-    """
-    for path in (explicit,
-                 os.path.join(project, '.claude', 'xelnaga.json'),
-                 os.path.expanduser('~/.claude/xelnaga.json')):
-        if path and os.path.isfile(path):
-            return path
-    return None
 
 
 def expand(value):
@@ -164,12 +152,44 @@ def check_command(name, command, timeout):
     return Result(name, classify(done.stdout + done.stderr), f'exit {done.returncode}')
 
 
-def run_target(target, timeout):
-    """Check one target from the config."""
+def cannot_note(command, trust):
+    """Return the resolver's note for a shared command that can never be approved as things stand."""
+    if command['cannot'] == 'here':
+        why = trust['save_why']
+        return (f'cannot be approved here: your private file counts as shared ({xelnaga_config.LOCAL_WHY[why]}); '
+                f'{xelnaga_config.local_fix(why)}')
+    return f'{xelnaga_config.CANNOT[command["cannot"]]}; {xelnaga_config.FIX[command["file"]]}'
+
+
+def run_target(target, timeout, source=None, approved=(), blocked=None):
+    """Check one target from the config.
+
+    Args:
+        target: One entry of `access_checks.<env>`.
+        timeout: Seconds per check.
+        source: The file the target comes from, when it is not the user's own (see
+            `xelnaga_config.shared_files`); None for the user's own files. Then a
+            `${…}` in it is never filled and the target is not checked, and a
+            command, or a url or tcp that is not plain, needs the user's yes.
+        approved: The kinds (`command`, `url`, `tcp`) of this target the user approved.
+        blocked: {kind: note} for kinds that can never be approved as things stand
+            (the resolver's `cannot`); the note says why and what to do.
+    """
     name = target.get('name') or '(unnamed)'
     for kind, check in (('url', check_url), ('tcp', check_tcp), ('command', check_command)):
         if kind in target:
-            value, missing = expand(str(target[kind]))
+            if not isinstance(target[kind], str):
+                return Result(name, 'not-set-up', f'{kind} must be text')
+            if source and '${' in target[kind]:
+                return Result(name, 'not-set-up', f'{xelnaga_config.WHERE[source]}, so ${{…}} is not filled; '
+                                                  f'{xelnaga_config.FIX[source]}')
+            plain = {'url': xelnaga_config.PLAIN_URL, 'tcp': xelnaga_config.PLAIN_TCP}.get(kind)
+            if source and kind not in approved and not (plain and plain.fullmatch(target[kind])):
+                if blocked and kind in blocked:
+                    return Result(name, 'not-set-up', f'{kind} {xelnaga_config.WHERE[source]} {blocked[kind]}')
+                return Result(name, 'not-set-up', f'{kind} {xelnaga_config.WHERE[source]} needs your yes first '
+                                                  '(Raynor asks)')
+            value, missing = expand(target[kind])
             if missing:
                 return Result(name, 'not-set-up', 'missing env: ' + ', '.join(missing))
             return check(name, value, timeout)
@@ -181,24 +201,27 @@ def main():
     parser = argparse.ArgumentParser(description='Read-only access check for Xelnaga.')
     parser.add_argument('--env', required=True, help='environment name in access_checks')
     parser.add_argument('--project', default=os.getcwd(), help='project folder')
-    parser.add_argument('--config', help='config file (default: project, then user)')
     parser.add_argument('--timeout', type=float, default=5.0)
     parser.add_argument('--json', action='store_true')
     parser.add_argument('names', nargs='*', help='target names (default: all)')
     args = parser.parse_args()
+    if not xelnaga_config.NAME.fullmatch(args.env):
+        parser.error('--env takes a name of letters, digits, _ and -')
 
-    path = find_config(args.project, args.config)
-    if not path:
-        print('not-set-up: no Xelnaga config found')
-        return 2
-    try:
-        with open(path, encoding='utf-8') as handle:
-            config = json.load(handle)
-    except (OSError, json.JSONDecodeError) as err:
-        print(f'error: cannot read the config ({type(err).__name__})')
-        return 2
+    project = xelnaga_config.project_root(args.project)
+    settings, _ = xelnaga_config.resolve(project)
+    trust = xelnaga_config.trust_report(project, settings)
+    # The list comes whole from one file (a WHOLE path), so its source is every target's source.
+    source = xelnaga_config.source_of(project, f'access_checks.{args.env}')
+    source = source if source in trust['shared'] else None
+    approved = {c['path'] for c in trust['commands'] if c['trusted']}
+    blocked = {c['path']: cannot_note(c, trust) for c in trust['commands'] if c['cannot']}
 
-    targets = (config.get('access_checks') or {}).get(args.env) or []
+    targets = (settings.get('access_checks') or {}).get(args.env) or []
+    if not isinstance(targets, list):
+        print(f'error: access_checks.{args.env} is not a list')
+        return 2
+    targets = [dict(t, _index=i) for i, t in enumerate(targets) if isinstance(t, dict)]
     if args.names:
         known = {t.get('name') for t in targets}
         results = [Result(n, 'not-set-up', 'not in access_checks') for n in args.names
@@ -209,7 +232,13 @@ def main():
     if not targets and not results:
         print(f'nothing to check: no access_checks for {args.env}')
         return 0
-    results += [run_target(t, args.timeout) for t in targets]
+    prefix = f'access_checks.{args.env}.'
+    kinds = ('command', 'url', 'tcp')
+    results += [run_target(t, args.timeout, source,
+                           {k for k in kinds if f'{prefix}{t["_index"]}.{k}' in approved},
+                           {k: blocked[f'{prefix}{t["_index"]}.{k}'] for k in kinds
+                            if f'{prefix}{t["_index"]}.{k}' in blocked})
+                for t in targets]
 
     if args.json:
         print(json.dumps([vars(r) for r in results], indent=2))

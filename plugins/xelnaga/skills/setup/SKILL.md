@@ -16,7 +16,7 @@ You set up the Xelnaga config for the user in this project: detect, ask, show, w
 
 Scripts (use the absolute plugin folder):
 - Detect: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/setup/detect.py --project <project>` — read-only, local, JSON out.
-- Resolve and write: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/xelnaga_config.py resolve --project <project>` and `… write --file <local|project|user> --set KEY=VALUE … [--dry-run]`. The write helper checks each setting's scope and value, refuses secrets, keeps every key it does not change, never rewrites a broken file, and keeps the private file out of git before it writes it.
+- Resolve and write: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/xelnaga_config.py resolve --project <project>` and `… write --file <local|project|user> --set KEY=VALUE … [--dry-run]`. The write helper checks each setting's scope and value, refuses secrets, keeps every key it does not change, never rewrites a broken file, and keeps the private file out of git before it writes it. It refuses the private file when that file would count as shared (tracked by git, behind a link, in a submodule, not in a git repo, or already there but not listed in the clone's exclude file); show the user its reason and offer the user file or the project file instead.
 
 ## 1. Detect and read
 

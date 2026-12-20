@@ -12,10 +12,23 @@ the highest file that has them; everything else merges key by key; lists replace
 a present key wins even when its value is empty. A file that is not valid JSON is
 named with its parse error and skipped, never rewritten.
 
+The shared project file comes with the repo, so it is not trusted the way the
+user's own files are: a `${VAR}` in a value from it is never filled, and a command
+from it runs only after the user approved that exact command once. The approval is
+saved in the private file as a hash per command (`trust`). A `team` value from it is
+listed with the user's own value, for Raynor to ask before members start. A private file that came
+with the repo too (git tracks it, a folder on its path is a link, it sits in a
+submodule, git cannot tell, or the clone's exclude file does not list it) counts as shared, and so does a value no file can be
+traced to. A command from a shared file that holds a `${…}` or secret-shaped text
+cannot be approved. Names of
+environments, hooks and access checks may hold only letters, digits, `_` and `-`;
+another name is skipped when a file is read, with a note.
+
 Usage:
   xelnaga_config.py resolve [--project DIR] [--key KEY] [--json]
   xelnaga_config.py write --file local|project|user --set KEY=VALUE ... [--project DIR] [--dry-run]
   xelnaga_config.py write --file local|project|user --add-principle TEXT [--project DIR] [--dry-run]
+  xelnaga_config.py trust --command PATH=SHA256 [PATH=SHA256 ...] [--project DIR]
 
 `XELNAGA_USER_CONFIG` overrides the user-file path (tests set it, so they never
 touch the real ~/.claude/xelnaga.json). Values such as `${VAR}` are never expanded.
@@ -25,17 +38,20 @@ Exit status: 0 done (a broken file is reported, not fatal); 1 the write was refu
 """
 import argparse
 import copy
+import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 
 LOCAL = os.path.join('.claude', 'xelnaga.local.json')
 PROJECT = os.path.join('.claude', 'xelnaga.json')
 USER_ENV = 'XELNAGA_USER_CONFIG'
+READ_MAX = 1024 * 1024  # a config file over 1 MB is refused, like a broken one
 
-# Built-in defaults: with no config file at all, the team behaves as 0.1.0.
+# Built-in defaults: what Xel uses with no config file at all.
 DEFAULTS = {
     'workspace': 'ai_workspace',
     'title': 'CTO',
@@ -48,6 +64,10 @@ DEFAULTS = {
     'principles': [],
     # split_at unset means the top of an ordered scale (8 here); a time scale needs one.
     'estimates': {'who': 'dev+qa', 'scale': [1, 2, 3, 5, 8]},
+    # Each member's model and effort at team start. A member or field not listed runs
+    # like Raynor; Raynor never starts one above its own (team.md § Model and effort).
+    'team': {'horner': {'model': 'sonnet', 'effort': 'medium'}, 'nova': {'model': 'sonnet', 'effort': 'medium'},
+             'artanis': {'model': 'sonnet', 'effort': 'medium'}, 'ada': {'model': 'sonnet', 'effort': 'low'}},
 }
 
 # Paths whose value comes whole from one file. `*` matches any one name.
@@ -60,7 +80,7 @@ TRACKER_DESCRIPTION_LEN = 200  # the user's own words about their tracker
 # the file, however it was written: the key itself, a parent object, or a deeper key.
 CHECKED = ('title', 'language', 'git.commit_style', 'git.ai_attribution', 'setup', 'projects_dir', 'workspace',
            'git.base_branch', 'git.branch_pattern', 'principles', 'tracker.type', 'tracker.linear.team',
-           'tracker.description', 'tracker.jira.site', 'tracker.jira.projects', 'estimates')
+           'tracker.description', 'tracker.jira.site', 'tracker.jira.projects', 'estimates', 'team')
 KEY = re.compile(r'[A-Za-z][A-Za-z0-9_]{0,19}')  # a Jira project or Linear team key, not a ticket key: no dash
 ESTIMATE_WHO = ('none', 'one', 'dev+qa')
 ESTIMATE_KEYS = ('who', 'scale', 'split_at')
@@ -68,6 +88,13 @@ TIME_UNITS = ('hours', 'days', 'weeks')  # a time scale: an amount in this unit,
 SCALE_MAX = 12
 SCALE_LABEL_LEN = 10
 PRINCIPLE_LEN = 200
+TEAM_MEMBERS = ('horner', 'tychus', 'nova', 'zeratul', 'ada', 'artanis')  # the members Raynor starts
+EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max')
+# A family name or a full model id (at most 31 characters, so it never reads as a secret), with an optional [1m].
+MODEL = re.compile(r'(?:opus|sonnet|haiku|fable|claude-[a-z0-9][a-z0-9.-]{0,23})(?:\[1m\])?')
+TEAM_RULE = (f'team holds, per member ({", ".join(TEAM_MEMBERS)}), a model (opus, sonnet, haiku, fable, or a full '
+             f'claude-… model id, each with an optional [1m]) and an effort ({", ".join(EFFORTS)}); '
+             'null means like Raynor')
 
 # What setup and corrections may write: the allowed files (the scope column in
 # config.md) and a check for the value. Reading accepts any key from any file.
@@ -82,6 +109,7 @@ SCOPES = {
     'workspace': ('project', 'local'),
     'tracker': ('user', 'project', 'local'),
     'estimates': ('user', 'project', 'local'),
+    'team': ('user', 'project', 'local'),
     'git.base_branch': ('project', 'local'),
     'git.branch_pattern': ('project', 'local'),
     'environments': ('project', 'local'),
@@ -101,7 +129,14 @@ SECRET = re.compile(
     re.I)
 SECRET_KEY = re.compile(r'(token|secret|password|passwd|api_?key)$', re.I)
 SETUP_VALUES = ('defaults', 'done')  # continue with defaults; setup finished with nothing else to save
+NAME = re.compile(r'[A-Za-z0-9_-]+')  # an environment, hook or access-check name: safe in a path and a shell
+NAMED = ('environments.list', 'hooks', 'access_checks')  # objects whose keys are such names
+PLAIN_URL = re.compile(r'(?i)https?://(?:[^\s$`\'"\\;|<>(){}&]|&(?![./~]))+')  # no shell can read more into it
+PLAIN_TCP = re.compile(r'[A-Za-z0-9._:\[\]-]+')  # host:port
+UNKNOWN = 'unknown'  # the source of a value no file can be traced to: counts as shared
 REF = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')  # a plain `${NAME}` reference, read from the environment at run time
+ANY_REF = re.compile(r'\$\{')  # any `${…}`: never filled when it comes from a shared file
+TRUST_KEY = 'trusted_commands'  # in the private file only: {command path: "sha256:<hex>"}
 
 
 def _without_refs(value):
@@ -161,10 +196,19 @@ def files(project):
 
 
 def read(path):
-    """Return (data, error) for one file: ({}, None) when missing, (None, message) when broken."""
+    """Return (data, error) for one file: ({}, None) when missing, (None, message) when broken.
+
+    Only a regular file (links followed) of at most READ_MAX bytes is read, so a
+    repo cannot point a config file at a device, a pipe, or an endless file.
+    """
     try:
+        if not stat.S_ISREG(os.stat(path).st_mode):
+            return None, 'not a regular file'
         with open(path, encoding='utf-8') as f:
-            data = json.load(f)
+            text = f.read(READ_MAX + 1)
+        if len(text.encode('utf-8')) > READ_MAX:
+            return None, 'too large (over 1 MB)'
+        data = json.loads(text)
     except FileNotFoundError:
         return {}, None
     except (OSError, ValueError) as e:
@@ -185,7 +229,7 @@ def below(project, target):
     for name, path in reversed(files(project)[names.index(target) + 1:]):  # lowest first
         data, error = read(path)
         if not error:
-            settings = merge(settings, data)
+            settings = merge(settings, checked_names(data)[0])
     return settings
 
 
@@ -194,7 +238,9 @@ def resolve(project):
 
     `report` lists each file as {name, path, state}, where state is `used`,
     `missing`, or `broken: <parse error>`. The file the principles come from also
-    gets `principles: {kept, dropped}` (the read cap).
+    gets `principles: {kept, dropped}` (the read cap); a file with names or team
+    the rules do not allow gets `skipped: [paths]` (see `checked_names`), and one
+    with `team` values they do not allow `team_skipped: [paths]` (see `checked_team`).
     """
     settings, report = copy.deepcopy(DEFAULTS), []
     layers = []
@@ -204,10 +250,16 @@ def resolve(project):
             state = f'broken: {error}'
         elif os.path.exists(path):
             state = 'used'
+            data, skipped = checked_names(data)
+            data, team_skipped = checked_team(data)
             layers.append(data)
         else:
             state = 'missing'
         report.append({'name': name, 'path': path, 'state': state})
+        if state == 'used' and skipped:
+            report[-1]['skipped'] = skipped
+        if state == 'used' and team_skipped:
+            report[-1]['team_skipped'] = team_skipped
     for data in reversed(layers):  # lowest first, so higher files win
         settings = merge(settings, data)
     source = next((r for r, data in zip([r for r in report if r['state'] == 'used'], layers)
@@ -216,6 +268,70 @@ def resolve(project):
     if source is not None:
         source['principles'] = {'kept': len(settings['principles']), 'dropped': dropped}
     return settings, report
+
+
+def checked_names(data):
+    """Return (data, skipped) with every name the rules do not allow taken out of a file's data.
+
+    An environment, hook or access-check name, and `environments.default`, must
+    match NAME; any other key must not hold a dot. A dotted name would read as a
+    different path, so the trust rules could not tell which file it came from, and
+    a name reaches shell commands through `{env}`. `skipped` lists the dotted paths.
+    """
+    out, skipped = copy.deepcopy(data), []
+
+    def walk(obj, path):
+        if isinstance(obj, list):
+            for item in obj:
+                walk(item, path)
+            return
+        if not isinstance(obj, dict):
+            return
+        for k in list(obj):
+            sub = f'{path}.{k}' if path else k
+            if not (NAME.fullmatch(k) if path in NAMED else '.' not in k):
+                del obj[k]
+                skipped.append(sub)
+            elif sub != TRUST_KEY:  # its keys are command paths, with dots
+                walk(obj[k], sub)
+    walk(out, '')
+    default = get_path(out, 'environments.default')
+    if default is not None and not (isinstance(default, str) and NAME.fullmatch(default)):
+        del out['environments']['default']
+        skipped.append('environments.default')
+    return out, sorted(skipped)
+
+
+def team_faults(team):
+    """Return the dotted paths in a `team` object that TEAM_RULE does not allow, sorted."""
+    if not isinstance(team, dict):
+        return ['team']
+    faults = []
+    for member, choice in team.items():
+        if member not in TEAM_MEMBERS or not isinstance(choice, dict):
+            faults.append(f'team.{member}')
+            continue
+        for field, value in choice.items():
+            if not (field in ('model', 'effort') and value is None  # like Raynor
+                    or field == 'model' and isinstance(value, str) and MODEL.fullmatch(value)
+                    or field == 'effort' and isinstance(value, str) and value in EFFORTS):
+                faults.append(f'team.{member}.{field}')
+    return sorted(faults)
+
+
+def checked_team(data):
+    """Return (data, skipped) with every `team` value TEAM_RULE does not allow taken out of a file's data.
+
+    The values go straight into the session tools, so a file written by hand or
+    committed by anyone on the repo cannot pass anything else to them.
+    """
+    if 'team' not in data:
+        return data, []
+    out, faults = copy.deepcopy(data), team_faults(data['team'])
+    for path in faults:
+        parent, _, last = path.rpartition('.')
+        del (out if parent == '' else get_path(out, parent))[last]
+    return out, faults
 
 
 def capped_principles(items):
@@ -264,6 +380,26 @@ def config_line(report, settings, project):
     unset = [h for h in ('e2e', 'deploy', 'eval_data') if not hooks.get(h)]
     line = (f'Config: {", ".join(shown) or "defaults (no config file)"} · tracker {settings["tracker"].get("type", "text")}'
             f' · hooks: {", ".join(set_) or "none"} set; {", ".join(unset) or "none"} not set')
+    trust = trust_report(project, settings)
+    if trust['local_why'] and any(r['name'] == 'local' and r['state'] != 'missing' for r in report):
+        line += f' · your private file counts as shared ({LOCAL_WHY[trust["local_why"]]})'
+    for what, field in (('name', 'skipped'), ('team value', 'team_skipped')):
+        n = sum(len(r.get(field, ())) for r in report)
+        if n:
+            line += f' · {n} bad {what}{"s" if n > 1 else ""} skipped'
+    if trust['team']:
+        n = len(trust['team'])
+        line += f' · {n} team value{"s" if n > 1 else ""} from a shared file need{"" if n > 1 else "s"} your yes'
+    waiting = [c for c in trust['commands'] if not c['trusted'] and not c['cannot']]
+    if waiting:
+        line += (f' · {len(waiting)} shared command{"s need" if len(waiting) > 1 else " needs"} your yes')
+    groups = {}  # (here?, what to do) -> count, in the order first seen
+    for c in trust['commands']:
+        if c['cannot']:
+            key = (True, 'your private file counts as shared') if c['cannot'] == 'here' else (False, HINT[c['file']])
+            groups[key] = groups.get(key, 0) + 1
+    for (here, hint), n in groups.items():
+        line += f' · {n} shared command{"s" if n > 1 else ""} cannot be approved{" here" if here else ""} ({hint})'
     source = next((r for r in report if 'principles' in r), None)
     if source:
         p = source['principles']
@@ -271,6 +407,376 @@ def config_line(report, settings, project):
         line += (f' · principles: {p["kept"]} ({where}' +
                  (f'; {p["kept"] + p["dropped"]}, {p["dropped"]} dropped)' if p['dropped'] else ')'))
     return line
+
+
+# ---- trust: values and commands from the shared project file ----
+
+def _git(folder, *args):
+    """Return (exit status, stdout) of one git command in `folder`; (None, '') when git cannot run."""
+    try:
+        done = subprocess.run(['git', '-C', folder, *args], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None, ''
+    return done.returncode, done.stdout.strip()
+
+
+# Why the private file counts as shared, as the notes say it.
+LOCAL_WHY = {'link': 'it is reached through a link',
+             'submodule': 'it sits in another git repo, such as a submodule',
+             'tracked': 'git tracks it, which means it came with the repo',
+             'no-git': 'git cannot tell whether it came with the repo',
+             'not-excluded': "this clone's exclude file does not list it"}
+
+
+def local_fix(why):
+    """Return what the user can do so the private file counts as their own again."""
+    if why == 'not-excluded':
+        return (f"if you made it, add the line /{LOCAL.replace(os.sep, '/')} to .git/info/exclude; "
+                'otherwise delete it and run setup')
+    return 'make .claude a plain folder in this git repo, with the file untracked'
+
+
+def private_risk(project):
+    """Return why the private file is not the user's own (a LOCAL_WHY key), or None when it is.
+
+    A link on its path (folder or file) or another git repo around it (a submodule)
+    means the repo, or some other place, chose where it lives. git tracking it means
+    it came with the repo; git is asked from the project root, ignoring case, since
+    a case-insensitive disk opens `.Claude/XELNAGA.LOCAL.JSON` as the private file.
+    When git cannot answer (not a repo, git missing or failing, or a `.git` file that
+    points at another clone's git folder), it counts as shared.
+    Last, the clone's own exclude file must list it (the writer adds the line before
+    its first write): an untracked file can also arrive in an archive or a copied
+    folder, and the user's own `git init` would hide where it came from.
+    """
+    part = project
+    for piece in LOCAL.split(os.sep):
+        part = os.path.join(part, piece)
+        if os.path.islink(part):
+            return 'link'
+    code, top = _git(project, 'rev-parse', '--show-toplevel')
+    if code != 0 or not _own_git_folder(project, top):
+        return 'no-git'
+    folder = os.path.realpath(os.path.dirname(os.path.join(project, LOCAL)))
+    if os.path.isdir(folder) and _git(folder, 'rev-parse', '--show-toplevel') != (0, top):
+        return 'submodule'
+    code, _ = _git(project, 'ls-files', '--error-unmatch', ':(icase)' + LOCAL.replace(os.sep, '/'))
+    if code not in (0, 1):
+        return 'no-git'
+    if code == 0:
+        return 'tracked'
+    return None if _excluded(project) else 'not-excluded'
+
+
+def _exclude_file(project):
+    """Return the clone's exclude file (shared by all its worktrees), or None when git cannot tell.
+
+    `--git-common-dir` may answer with a path relative to the project folder (the
+    `-C` folder); it is resolved against that folder, not the process's own, so
+    this works on any git 2.x (no `--path-format`, which needs git 2.31).
+    """
+    code, common = _git(project, 'rev-parse', '--git-common-dir')
+    if code != 0 or not common or '\n' in common:
+        return None
+    common = os.path.realpath(os.path.join(project, common))
+    return os.path.join(common, 'info', 'exclude') if os.path.isdir(common) else None
+
+
+def _excluded(project):
+    """Return True when the clone's exclude file lists the private file."""
+    path, rel = _exclude_file(project), LOCAL.replace(os.sep, '/')
+    data, error = read_text(path) if path else (None, 'no git')
+    return not error and any(line.strip() in (rel, '/' + rel) for line in data.splitlines())
+
+
+def read_text(path):
+    """Return (text, error) for a small regular text file: ('', None) when missing."""
+    try:
+        if not stat.S_ISREG(os.stat(path).st_mode):
+            return None, 'not a regular file'
+        with open(path, encoding='utf-8') as f:
+            text = f.read(READ_MAX + 1)
+    except FileNotFoundError:
+        return '', None
+    except (OSError, ValueError) as e:
+        return None, str(e)
+    return (None, 'too large') if len(text) > READ_MAX else (text, None)
+
+
+def save_risk(project):
+    """Return why Xel may not save to the private file (a LOCAL_WHY key), or None.
+
+    The same reasons as `private_risk`, but a private file that does not exist yet
+    may be created even when the exclude file lacks its line: the writer adds the
+    line first, so the file is the user's own from the start.
+    """
+    why = private_risk(project)
+    if why == 'not-excluded' and not os.path.lexists(os.path.join(project, LOCAL)):
+        return None
+    return why
+
+
+def _own_git_folder(project, top):
+    """Return True when the repo's git data belongs to this checkout.
+
+    A main checkout keeps it in `<top>/.git`; a linked worktree has its own git
+    folder inside the clone's common one. A `.git` file that points at another
+    clone (git folder and common folder the same, but not `<top>/.git`) would
+    borrow that clone's exclude file, so it does not count.
+    """
+    found = []
+    for flag in ('--git-dir', '--git-common-dir'):
+        code, out = _git(project, 'rev-parse', flag)
+        if code != 0 or not out or '\n' in out:
+            return False
+        found.append(os.path.realpath(os.path.join(project, out)))
+    git_dir, common = found
+    return git_dir != common or git_dir == os.path.realpath(os.path.join(top, '.git'))
+
+
+def local_tracked(project):
+    """Return True when the private file counts as shared (see `private_risk`)."""
+    return private_risk(project) is not None
+
+
+def shared_files(project):
+    """Return the sources not trusted as the user's own: the project file, UNKNOWN, and a private file from the repo."""
+    return {'project', UNKNOWN} | ({'local'} if local_tracked(project) else set())
+
+
+# How a value's source is named in a note, and what the user can do about it.
+WHERE = {'project': 'from the shared project file',
+         'local': 'from your private file (it counts as shared)',
+         UNKNOWN: 'from a place the resolver cannot trace'}
+FIX = {'project': 'move it to your private file to use it',
+       'local': 'make the private file your own (in this git repo, not tracked, not behind a link, '
+                'listed in .git/info/exclude) to use it',
+       UNKNOWN: 'check the names in your config files'}
+
+
+# Why a shared command can never be approved.
+CANNOT = {'secret': 'holds secret-shaped text, which cannot be shown whole',
+          'ref': 'holds a ${…}, which is never filled from a shared file',
+          'here': 'cannot be approved while your private file counts as shared'}
+
+
+# What to do about a command that cannot be approved, in the Config: line.
+HINT = {'project': 'move to your private file', 'local': 'make your private file your own',
+        UNKNOWN: 'check the names in your config files'}
+
+
+def _layers(project):
+    """Return [(name, data)] for each readable file, highest first, with bad names taken out."""
+    out = []
+    for name, path in files(project):
+        data, error = read(path)
+        if not error:
+            out.append((name, checked_team(checked_names(data)[0])[0]))
+    return out
+
+
+def source_of(project, key, layers=None):
+    """Return the file a resolved value comes from: `local`, `project`, `user`, `default`, or UNKNOWN.
+
+    A key inside a whole object comes from the highest file holding that object;
+    any other key from the highest file holding the key itself. A key no file holds
+    is `default` only when the defaults hold it; otherwise it is UNKNOWN, which
+    counts as shared. A key set to null is held: it wins the merge. `layers` (from `_layers`) saves reading the files again.
+    """
+    key = whole_prefix(key) or key
+    for name, data in layers if layers is not None else _layers(project):
+        if _holds(data, key):
+            return name
+    return 'default' if _holds(DEFAULTS, key) else UNKNOWN
+
+
+def _holds(data, key):
+    """Return True when a dotted key is present in `data`, even with a null value (it wins a merge)."""
+    parent, _, last = key.rpartition('.')
+    obj = get_path(data, parent) if parent else data
+    return isinstance(obj, dict) and last in obj
+
+
+def _given(value):
+    """Return True when a config slot holds something: not None, not empty, not only spaces."""
+    return value not in (None, '', [], {}) and not (isinstance(value, str) and not value.strip())
+
+
+def command_text(value):
+    """Return a command as the user sees it: the text itself, or the JSON of a list or object."""
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+
+
+def commands(settings):
+    """Return [(path, command)] for every value Xel would run or hand to a shell.
+
+    That is a hook's `command`, an access check's `command`, an environment's `logs`,
+    and an access check's `url` or `tcp` or a `health` entry that is not plain (a
+    PLAIN_URL or PLAIN_TCP string). A command written as a list or an object is
+    listed as its JSON, and so is a hook that is not an object. Paths are dotted,
+    with a list index where the value sits in a list (`access_checks.staging.0.command`).
+    """
+    found = []
+    for name, hook in sorted((settings.get('hooks') or {}).items()):
+        if isinstance(hook, dict):
+            if _given(hook.get('command')):
+                found.append((f'hooks.{name}.command', command_text(hook['command'])))
+        elif _given(hook):
+            found.append((f'hooks.{name}', command_text(hook)))
+    for env, targets in sorted((settings.get('access_checks') or {}).items()):
+        for i, target in enumerate(targets if isinstance(targets, list) else []):
+            if not isinstance(target, dict):
+                continue
+            for kind, plain in (('command', None), ('url', PLAIN_URL), ('tcp', PLAIN_TCP)):
+                value = target.get(kind)
+                if _given(value) and not (plain and isinstance(value, str) and plain.fullmatch(value)):
+                    found.append((f'access_checks.{env}.{i}.{kind}', command_text(value)))
+    for env, conf in sorted(((settings.get('environments') or {}).get('list') or {}).items()):
+        if not isinstance(conf, dict):
+            continue
+        if _given(conf.get('logs')):
+            found.append((f'environments.list.{env}.logs', command_text(conf['logs'])))
+        health = conf.get('health')
+        for i, entry in enumerate(health if isinstance(health, list) else [health]):
+            if _given(entry) and not (isinstance(entry, str) and PLAIN_URL.fullmatch(entry)):
+                found.append((f'environments.list.{env}.health.{i}', command_text(entry)))
+    return found
+
+
+def command_hash(command):
+    """Return the hash a trust record keeps for one exact command."""
+    return 'sha256:' + hashlib.sha256(command.encode('utf-8')).hexdigest()
+
+
+def _trust_record(project):
+    """Return the saved approvals from the private file, or {} when it is tracked, missing, or broken."""
+    if local_tracked(project):
+        return {}
+    data, error = read(dict(files(project))['local'])
+    record = None if error else data.get(TRUST_KEY)
+    return record if isinstance(record, dict) else {}
+
+
+def trust_report(project, settings=None):
+    """Return what Xel may not use from the shared files as they are.
+
+    Returns:
+        {'shared': the shared file names, 'local_tracked': bool, 'local_why': a LOCAL_WHY key or None,
+         'commands': [{path, command, file, hash, cannot, trusted}] for each command from a shared file,
+         'unfilled': [{path, file}] for each value from a shared file that holds a `${…}`,
+         'not_read': [{path, file}] for each shared `settings_file` outside the project,
+         'team': [{path, value, file, mine}] for each `team` value from a shared file, where
+         `mine` is the value the user's own files and the defaults give (None: like Raynor)}.
+        `cannot` says why a command can never be approved, else None: `secret` (it
+        holds secret-shaped text, so it cannot be shown whole) or `ref` (it holds a
+        `${…}`, which is never filled from a shared file), or `here` (the private file
+        counts as shared, so no yes can be saved; see `save_risk`). Such a command is
+        never trusted.
+    """
+    settings = settings if settings is not None else resolve(project)[0]
+    why, unsaved = private_risk(project), save_risk(project)
+    shared = {'project', UNKNOWN} | ({'local'} if why else set())
+    record, layers = _trust_record(project), _layers(project)
+    found = []
+    for path, command in commands(settings):
+        file = source_of(project, path, layers)
+        if file in shared:
+            digest = command_hash(command)
+            cannot = ('secret' if looks_secret(command) else 'ref' if ANY_REF.search(command)
+                      else 'here' if unsaved else None)
+            found.append({'path': path, 'command': command, 'file': file, 'hash': digest, 'cannot': cannot,
+                          'trusted': cannot is None and record.get(path) == digest})
+    unfilled = []
+    for path in sorted(_leaves(settings)):
+        value = get_path(settings, path)
+        file = source_of(project, path, layers)
+        if file in shared and ANY_REF.search(json.dumps(value, ensure_ascii=False)):
+            unfilled.append({'path': path, 'file': file})
+    not_read = []
+    for env, conf in sorted(((settings.get('environments') or {}).get('list') or {}).items()):
+        path = f'environments.list.{env}.settings_file'
+        value = conf.get('settings_file') if isinstance(conf, dict) else None
+        file = source_of(project, path, layers)
+        if value is not None and file in shared and not _inside(project, value):
+            not_read.append({'path': path, 'file': file})
+    return {'shared': sorted(shared), 'local_tracked': bool(why), 'local_why': why, 'save_why': unsaved,
+            'commands': found,
+            'unfilled': unfilled, 'not_read': not_read, 'team': _shared_team(project, settings, shared, layers)}
+
+
+def _shared_team(project, settings, shared, layers):
+    """Return [{path, value, file, mine}] for each resolved `team` value that comes from a shared file.
+
+    The shared file only suggests a line-up: Raynor shows these and asks the user
+    once whether to use them or `mine`, the value from the user's own files and the
+    defaults (None means like Raynor). A value equal to `mine` changes nothing, so
+    it is left out, and a repo that agrees with the user raises no question.
+    """
+    own = DEFAULTS['team']
+    for name, data in reversed(layers):  # lowest first, so higher own files win
+        if name not in shared and isinstance(data.get('team'), dict):
+            own = merge(own, data['team'])
+    out = []
+    for member, choice in sorted((settings.get('team') or {}).items()):
+        for field, value in sorted(choice.items() if isinstance(choice, dict) else ()):
+            path = f'team.{member}.{field}'
+            file = source_of(project, path, layers)
+            mine = get_path(own, f'{member}.{field}')
+            if file in shared and value != mine:
+                out.append({'path': path, 'value': value, 'file': file, 'mine': mine})
+    return out
+
+
+def _inside(project, value):
+    """Return True when `value` is a path that stays inside the project, links followed."""
+    if not isinstance(value, str) or not value.strip() or '$' in value or value.startswith('~'):
+        return False
+    root = os.path.realpath(project)
+    return os.path.realpath(os.path.join(root, value)).startswith(root + os.sep)
+
+
+def trust(project, approvals):
+    """Save the user's yes for shared commands in the private file; return the private file's path.
+
+    Args:
+        approvals: [(path, hash)] exactly as `resolve` showed them. A command that
+            changed since it was shown (another hash), or a path that is not a shared
+            command, is refused, so the yes covers only what the user saw.
+    """
+    why = save_risk(project)
+    if why:
+        raise Refused(f'{LOCAL} counts as shared ({LOCAL_WHY[why]}); {local_fix(why)}')
+    current = {c['path']: c for c in trust_report(project)['commands']}
+    for path, digest in approvals:
+        if path not in current:
+            raise Refused(f'{path} is not a command from the shared project file')
+        if current[path]['cannot']:
+            raise Refused(f'{path} {CANNOT[current[path]["cannot"]]}, so it cannot be approved; '
+                          f'{FIX[current[path]["file"]]}')
+        if current[path]['hash'] != digest:
+            raise Refused(f'{path} changed since it was shown; show it again and ask again')
+    path = dict(files(project))['local']
+    before, error = read(path)
+    if error:
+        raise Refused(f'{path} is not valid JSON ({error}); fix it by hand, it is never rewritten')
+    after = copy.deepcopy(before)
+    record = after.get(TRUST_KEY) if isinstance(after.get(TRUST_KEY), dict) else {}
+    record.update(dict(approvals))
+    after[TRUST_KEY] = record
+    _save(project, 'local', path, after)
+    return path
+
+
+def _save(project, target, path, after):
+    """Write `after` to one file atomically; the private file is git-ignored first. Return a note."""
+    note = 'git: ' + exclude_local(project) if target == 'local' else ''
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(after, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+    os.replace(tmp, path)
+    return note
 
 
 # ---- writing ----
@@ -325,6 +831,8 @@ def check_value(key, value):
                       '(ABC-1 is a ticket key; its project key is ABC)')
     elif key == 'estimates':
         check_estimates(value)
+    elif key == 'team' and team_faults(value):
+        raise Refused(f'{team_faults(value)[0]}: {TEAM_RULE}')
     elif key == 'estimates.who' and value not in ESTIMATE_WHO:
         raise Refused('estimates.who is none, one, or dev+qa')
     elif key == 'estimates.scale':
@@ -389,7 +897,7 @@ def scope_of(key):
     if key in SCOPES:
         return SCOPES[key]
     head = key.split('.')[0]
-    if head in SCOPES and head in ('tracker', 'estimates', 'environments', 'hooks', 'access_checks'):
+    if head in SCOPES and head in ('tracker', 'estimates', 'team', 'environments', 'hooks', 'access_checks'):
         return SCOPES[head]
     raise Refused(f'{key} is not a setting Xel can save; anything else goes to the principles list')
 
@@ -414,18 +922,18 @@ def get_path(data, key):
 
 
 def exclude_local(project):
-    """Make sure the private file is git-ignored, through the clone's exclude file.
+    """Make sure the clone's exclude file lists the private file, even when a `.gitignore` covers it.
 
+    That line is what makes the private file the user's own (see `private_risk`).
     Returns a short note of what was done. Outside git there is nothing to do.
     """
     rel = LOCAL.replace(os.sep, '/')
     git = ['git', '-C', project]
-    if subprocess.run(git + ['rev-parse', '--git-dir'], capture_output=True).returncode != 0:
+    path = _exclude_file(project)
+    if path is None:
         return 'not a git repo; nothing to ignore'
-    if subprocess.run(git + ['check-ignore', '-q', rel], capture_output=True).returncode == 0:
+    if _excluded(project):
         return 'already ignored'
-    path = subprocess.run(git + ['rev-parse', '--path-format=absolute', '--git-path', 'info/exclude'],
-                          capture_output=True, text=True, check=True).stdout.strip()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'a', encoding='utf-8') as f:
         f.write(f'/{rel}\n')
@@ -494,6 +1002,9 @@ def write(project, target, sets=(), principle=None, dry_run=False):
     """
     path = dict(files(project))[target]
     note = ''
+    why = save_risk(project) if target == 'local' else None
+    if why:  # a value saved there would count as shared, or land where the user did not choose
+        raise Refused(f'{LOCAL} is not saved: {LOCAL_WHY[why]}, so it counts as shared; {local_fix(why)}')
     before, error = read(path)
     if error:
         raise Refused(f'{path} is not valid JSON ({error}); fix it by hand, it is never rewritten')
@@ -517,6 +1028,9 @@ def write(project, target, sets=(), principle=None, dry_run=False):
             if isinstance(base, dict):
                 set_path(after, prefix, copy.deepcopy(base))
         set_path(after, key, value)
+    new_bad = set(checked_names(after)[1]) - set(checked_names(before)[1])
+    if new_bad:
+        raise Refused(f'{sorted(new_bad)[0]}: a name may hold only letters, digits, _ and -')
     if rescaled and isinstance(after.get('estimates'), dict):
         after['estimates'].pop('split_at', None)
     for key in CHECKED:
@@ -540,14 +1054,7 @@ def write(project, target, sets=(), principle=None, dry_run=False):
             _check_secret(principle)
             after['principles'] = items
     if not dry_run and after != before:
-        if target == 'local':
-            note = 'git: ' + exclude_local(project)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = path + '.tmp'
-        with open(tmp, 'w', encoding='utf-8') as f:
-            json.dump(after, f, indent=2, ensure_ascii=False)
-            f.write('\n')
-        os.replace(tmp, path)
+        note = _save(project, target, path, after) or note
     return before, after, note
 
 
@@ -563,6 +1070,36 @@ def _drops_a_key(before, after):
     if not isinstance(before, dict):
         return False
     return any(get_path(after, leaf) is None for leaf in _leaves(before))
+
+
+def _parse_approval(item):
+    """Parse PATH=SHA256 as `resolve` prints it (the hash keeps its `sha256:` prefix)."""
+    if '=' not in item:
+        raise argparse.ArgumentTypeError(f'expected PATH=SHA256, got {item!r}')
+    path, digest = item.split('=', 1)
+    return path.strip(), digest.strip()
+
+
+def _shown(data, key):
+    """Return a file's value at `key` as JSON with secrets hidden, or `(not set)` when the key is absent."""
+    if not _holds(data, key):
+        return '(not set)'
+    return json.dumps(masked(get_path(data, key), key.split('.')[-1]), ensure_ascii=False)
+
+
+def _settings_with(project, target, data):
+    """Return the merged settings as `resolve` gives them, with `data` in place of the `target` file."""
+    settings = copy.deepcopy(DEFAULTS)
+    for name, path in reversed(files(project)):  # lowest first, so higher files win
+        layer = data if name == target else read(path)[0]
+        if layer:
+            settings = merge(settings, checked_team(checked_names(layer)[0])[0])
+    return settings
+
+
+def _team_word(value):
+    """Return a `team` value as the user reads it: the value, or "like Raynor" for None."""
+    return 'like Raynor' if value is None else value
 
 
 def _parse_set(item):
@@ -591,13 +1128,19 @@ def main(argv=None):
     w.add_argument('--set', action='append', default=[], type=_parse_set, metavar='KEY=VALUE')
     w.add_argument('--add-principle')
     w.add_argument('--dry-run', action='store_true')
+    t = sub.add_parser('trust', help="save the user's yes for shared commands, as resolve showed them")
+    t.add_argument('--project', default='.')
+    t.add_argument('--command', action='extend', nargs='+', required=True, type=_parse_approval, metavar='PATH=SHA256')
     args = ap.parse_args(argv)
     project = project_root(args.project)
 
     if args.cmd == 'resolve':
         settings, report = resolve(project)
+        trust_out = trust_report(project, settings)
+        for c in trust_out['commands']:
+            c['command'] = masked(c['command'])  # one changed by masking has cannot='secret', so it is never trusted
         out = {'project': project, 'files': report, 'config_line': config_line(report, settings, project),
-               'settings': masked(settings)}
+               'trust': trust_out, 'settings': masked(settings)}
         if args.key:
             out['ticket_folder'] = ticket_folder(project, settings, args.key)
         if args.json:
@@ -606,10 +1149,45 @@ def main(argv=None):
             for f in report:
                 print(f'{f["name"]:8} {f["state"]:8} {f["path"]}' if f['state'] in ('used', 'missing')
                       else f'{f["name"]:8} {f["path"]} — {f["state"]}, skipped')
+                for bad in f.get('skipped', ()):
+                    print(f'skipped: {bad} in the {f["name"]} file (a name may hold only letters, digits, _ and -)')
+                for bad in f.get('team_skipped', ()):
+                    print(f'skipped: {bad} in the {f["name"]} file ({TEAM_RULE})')
             print(out['config_line'])
+            for c in trust_out['commands']:
+                if c['cannot'] == 'ref':
+                    continue  # listed once, under "not filled", with what to do
+                if c['cannot'] == 'here':
+                    print(f'cannot approve here: {c["path"]} ({WHERE[c["file"]]}): your private file counts as '
+                          f'shared ({LOCAL_WHY[trust_out["save_why"]]}); {local_fix(trust_out["save_why"])}')
+                    continue
+                if c['cannot']:
+                    print(f'cannot approve: {c["path"]} ({WHERE[c["file"]]}) {CANNOT[c["cannot"]]}; {FIX[c["file"]]}')
+                    continue
+                state = 'approved' if c['trusted'] else 'needs your yes'
+                print(f'{state}: {c["path"]} ({WHERE[c["file"]]}) {c["hash"]}\n    {c["command"]}')
+            for t in trust_out['team']:
+                print(f'shared team value: {t["path"]} = {_team_word(t["value"])} ({WHERE[t["file"]]}); '
+                      f'yours: {_team_word(t["mine"])}')
+            for u in trust_out['unfilled']:
+                print(f'not filled: {u["path"]} ({WHERE[u["file"]]}, holds a ${{…}}; {FIX[u["file"]]})')
+            for n in trust_out['not_read']:
+                print(f'not read: {n["path"]} ({WHERE[n["file"]]}, points outside the repo)')
             if args.key:
                 print(f'ticket folder: {out["ticket_folder"]}')
             print(json.dumps(out['settings'], indent=2, ensure_ascii=False))
+        return 0
+
+    if args.cmd == 'trust':
+        try:
+            path = trust(project, args.command)
+        except Refused as e:
+            print(f'refused: {e}', file=sys.stderr)
+            return 1
+        print(f'approved in {path}: ' + ', '.join(p for p, _ in args.command))
+        waiting = [c['path'] for c in trust_report(project)['commands'] if not c['trusted'] and not c['cannot']]
+        if waiting:
+            print('still not approved: ' + ', '.join(waiting))
         return 0
 
     if not args.set and args.add_principle is None:
@@ -630,9 +1208,15 @@ def main(argv=None):
         keys += [] if k in keys else [k]
     keys += ['principles'] if args.add_principle is not None else []
     print(f'{"would write" if args.dry_run else "wrote"} {path}' + ('' if after != before else ' (no change)'))
+    now, then = _settings_with(project, args.file, before), _settings_with(project, args.file, after)
     for k in keys:
-        print(f'  {k}: {json.dumps(masked(get_path(before, k), k.split(".")[-1]), ensure_ascii=False)}'
-              f' → {json.dumps(masked(get_path(after, k), k.split(".")[-1]), ensure_ascii=False)}')
+        line = f'  {k}: {_shown(before, k)} → {_shown(after, k)}'
+        if k == 'team' or k.startswith('team.'):  # null and a missing field read alike in the file; say what runs
+            effect = [f'{m}.{f} {_team_word(get_path(now, f"team.{m}.{f}"))} → {_team_word(get_path(then, f"team.{m}.{f}"))}'
+                      for m in TEAM_MEMBERS for f in ('model', 'effort')
+                      if get_path(now, f'team.{m}.{f}') != get_path(then, f'team.{m}.{f}')]
+            line += f' (in effect: {"; ".join(effect) or "no change"})'
+        print(line)
     if note:
         print(f'  {note}')
     return 0

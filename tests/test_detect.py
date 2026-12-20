@@ -80,6 +80,20 @@ class TestDetect(TempCase):
         git(main, 'worktree', 'add', '-q', '-b', 'side', wt)
         self.assertEqual(self.items(wt)['projects_dir']['value'], os.path.join(self.tmp, 'code'))
 
+    def test_main_folder_on_any_git(self):
+        main = self.repo('code/app', subjects=['chore: start'])
+        wt = os.path.join(self.tmp, 'trees', 'app-side')
+        git(main, 'worktree', 'add', '-q', '-b', 'side', wt)
+        work = self.folder('elsewhere')  # the process's own folder, never written to
+        self.old_git()
+        old_cwd = os.getcwd()
+        os.chdir(work)
+        self.addCleanup(os.chdir, old_cwd)
+        for project in (main, wt):
+            self.assertEqual(detect.detect_git(project)[1], os.path.realpath(main))
+        self.assertEqual(self.items(wt)['projects_dir']['value'], os.path.join(self.tmp, 'code'))
+        self.assertEqual(os.listdir(work), [])
+
 
 class TestReadOnly(TempCase):
     """`detect.py` changes no file in the project and prints valid JSON as a script."""
