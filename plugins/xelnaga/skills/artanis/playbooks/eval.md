@@ -135,7 +135,7 @@ Then the run gate: **Run the canary / Stop**, with the preflight table in the me
 | **Not yet** | a threshold missed, a new hard-check failure, or any worse case on a safety path |
 | **Not run** | no eval_data hook, not supported, or stopped before the replay — with the reason |
 
-The Markdown eval report may leave the team (Raynor posts it to the tracker only when the user asks): plain B2 English, "I" or a neutral voice, no transcripts, no code, no raw production text.
+The Markdown eval report may leave the team (Raynor posts it to the tracker only when the user asks): plain English, "I" or a neutral voice, no transcripts, no code, no raw production text.
 
 ```markdown
 # Eval Report - <KEY> - <YYYYMMDD-HHMM> - <short change name>

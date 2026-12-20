@@ -21,7 +21,7 @@ How to build and publish a private page (a Claude Artifact) the reader can under
 
 - **Main point first:** what the page is for and the key result, in the first lines.
 - **Short, not missing:** cut filler, repetition, and obvious points. Keep every fact, decision, number, caveat, and next step the reader needs. Fold detail into expandable sections instead of deleting it.
-- Prefer tables, short lists, and visuals to long paragraphs. Clear B2 English.
+- Prefer tables, short lists, and visuals to long paragraphs. Plain English.
 - **Same facts as the source:** numbers and statements match the report the page is built from. Add nothing the source does not say.
 - **Interactive views** only when they help the reader: search or filters for a long list, tabs for alternatives or audiences, step-through for a flow, before / after toggles, click a node to highlight its links, expandable details. The main points stay visible without any click.
 
