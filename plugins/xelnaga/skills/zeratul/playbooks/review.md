@@ -75,7 +75,7 @@ N+1 queries, needless network calls, repeated expensive work, loading large data
 |---|---|
 | **Blocking** | Must be fixed before the Definition of Done: wrong behavior, a real security or data risk, an unsafe fallback, missing tests for important changed behavior, scope drift or over-engineering that hurts the change. |
 | **Follow-up** | Worth doing but not blocking: simplifications, reuse ideas, naming, docs gaps, layout. |
-| **Residual risk** | Not a defect in the diff, but something the CTO should know: an untested environment, an external dependency, an assumption. |
+| **Residual risk** | Not a defect in the diff, but something the user should know: an untested environment, an external dependency, an assumption. |
 
 Do not block on style nits when behavior is correct and matches nearby code. Python layout findings are follow-ups unless they hide a real defect. Correctness or Risk handling at 1–4 means **Request changes** (`engineering.md`).
 

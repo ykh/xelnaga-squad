@@ -14,7 +14,7 @@ The user sees only the reply text. They do not see your reasoning, tool output, 
 
 1. **Put the full content in the same message**, right before the question. Use fenced blocks for messages, bodies, and drafts; tables for field, label, or status changes.
 2. **Paste it; never point to it.** Do not write "above", "the draft", or "see the file" unless the content is in visible reply text in this message or the previous one.
-3. **Put it in the `preview`** of the approve option too, so the user sees it inside the question card. For long content, use the first ~40 lines and end with "full text in the reply above".
+3. **A `preview` is optional.** Where the question tool shows an option's `preview`, put the content in the approve option's preview too (for long content, the first ~40 lines, ending with "full text in the reply above"). Some clients refuse previews; then the reply text alone carries the content, so nothing is lost. When a question is refused because of a preview, ask it again at once with label and description only.
 4. **One approval per question card.** Do not mix a content approval with unrelated questions in the same card. Several independent questions may go in one call, one card each.
 5. **After an edit, show the full content again** before you ask again, never only the changed part.
 6. **The user says they cannot see it:** stop, paste it, and ask again.

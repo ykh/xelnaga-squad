@@ -17,7 +17,7 @@ How Raynor opens the task PR at gate 2, after the commits (`git.md`). Only Rayno
 
 ## Title
 
-Use the repository's rule when it has one (a CI title check, `CONTRIBUTING.md`, the style of recent merged PRs: `gh pr list --state merged --limit 10`). Otherwise use a Conventional Commits subject (`git.md`), ≤ 72 characters:
+Use the repository's rule when it has one (a CI title check, `CONTRIBUTING.md`, the style of recent merged PRs: `gh pr list --state merged --limit 10`). Otherwise write the title in the commit style of `git.md` § 3 (the `git.commit_style` setting; Conventional Commits by default), ≤ 72 characters:
 
 | Tracker | Title |
 |---------|-------|
@@ -83,9 +83,9 @@ No template → use this default body:
 
 ## No team names
 
-The PR leaves the team. Its title and body never mention Xelnaga, a member's name, the team's files, loops, pages, or gates, and never use a team "we" (team.md § Outside the team, no team names). Write "This PR …" or plain statements. Check this before the gate.
+The PR leaves the team. Its title and body never mention Xelnaga or Xel, a member's name, the team's files, loops, pages, or gates, and never use a team "we" (team.md § Outside the team, no team names). Write "This PR …" or plain statements. Check this before the gate.
 
-**No AI attribution:** no "Generated with Claude Code" line, no `Co-Authored-By: Claude …`, and no mention of Claude or another AI tool in the title or body — even when the tool's own defaults add one. Add it only when the user asks for it.
+**No AI attribution:** no "Generated with Claude Code" line, no `Co-Authored-By: Claude …`, and no mention of Claude or another AI tool in the title or body — even when the tool's own defaults add one. Add it only when the `git.ai_attribution` setting is `true` (`config.md`).
 
 ## The PR gate
 

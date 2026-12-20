@@ -68,7 +68,9 @@ Nothing to commit → say so and stop. Untracked files left → handle them as i
 - Every task path in `git status` is in exactly one commit.
 - Leave out noise: IDE files, local dumps, the workspace.
 
-### 3. Write each message (Conventional Commits)
+### 3. Write each message (commit style)
+
+The `git.commit_style` setting (`config.md`) picks the style: **`auto`** (default) — the repository's own style when `git log` shows a clear one, else Conventional Commits; **`conventional`** — always Conventional Commits, as below; **`plain`** — the same rules with a plain imperative subject and no `<type>(<scope>):` prefix.
 
 ```text
 <type>(<scope>): <summary>
@@ -81,9 +83,8 @@ Refs: <KEY>
 - **Subject:** ≤ 72 characters, imperative, lower case after the colon, no period. Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`, `style`, `revert`. `<scope>` is optional and names the area (`export`, `checkout`). Add `!` after the type for a breaking change and a `BREAKING CHANGE:` line in the footer.
 - **Body:** only when the subject is not enough. Explain why, not a file list. Leave it out for small commits.
 - **Footer:** `Refs: PROJ-123` for Jira; `Refs: #42` for GitHub Issues (add `owner/repo` before `#` when the issues live in another repository). No footer for pasted text.
-- Follow the repository's own style when `git log` shows a clear one.
 - No team names, no member names, no team "we", no workspace paths (team.md § Outside the team, no team names).
-- No AI attribution: no `Co-Authored-By: Claude …` trailer, no "Generated with Claude Code" line, and no mention of Claude or another AI tool — even when the tool's own defaults add one. Add it only when the user asks for it.
+- No AI attribution: no `Co-Authored-By: Claude …` trailer, no "Generated with Claude Code" line, and no mention of Claude or another AI tool — even when the tool's own defaults add one. Add it only when the `git.ai_attribution` setting is `true` (`config.md`).
 - No generic subjects: "update code", "fix issue", "changes".
 
 ### 4. Commit gate

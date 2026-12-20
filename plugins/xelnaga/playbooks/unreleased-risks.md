@@ -1,6 +1,6 @@
 # Playbook: unreleased work risks
 
-A read-only check: does this ticket **depend on** work that is not released yet, or would it **overwrite or break** it? Read by Raynor (while planning, in a ticket briefing, in the CTO report) and by Artanis (affected work for an eval).
+A read-only check: does this ticket **depend on** work that is not released yet, or would it **overwrite or break** it? Read by Raynor (while planning, in a ticket briefing, in the Readiness Report) and by Artanis (affected work for an eval).
 
 **Warn only.** The result is advice. It never blocks planning or implementation. Do not check out other branches, merge, cherry-pick, or review or approve other PRs.
 
@@ -79,7 +79,7 @@ Then: **Confidence: n/5** — one-line reason. **Risk: n/5** — one-line reason
 |--------|-----|
 | Raynor, planning | The table in chat, the plan section, the Follow actions. Shown on the Plan page under **Risks**. |
 | Raynor, briefing | "Related work" on the Ticket Overview page. No plan section. |
-| Raynor, CTO report | The **Risks and rollout** row. |
+| Raynor, Readiness Report | The **Risks and rollout** row. |
 | Artanis | Affected work: the key behaviours of overlapping work become regression cases in the eval. |
 
 Never paste secrets or env values from PR bodies or commits.

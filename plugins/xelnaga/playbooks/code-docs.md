@@ -18,7 +18,7 @@ How the team writes docstrings and comments. Tychus applies it to the code they 
 - A one-line **imperative** summary ("Load a record by id."), then a blank line before any section.
 - `Args`, `Returns`, and `Raises` only when they add meaning beyond the type hints: constraints, units, side effects, special values.
 - **Plain prose.** No reST or Sphinx markup (double-backtick literals, `:class:` roles). Names are already in the signature; do not wrap them again as inline code.
-- Present tense, clear B2 English.
+- Present tense, plain English.
 
 ```python
 def fetch_record(record_id: str, *, force: bool = False) -> Record:

@@ -95,12 +95,12 @@ Format: `<major>.<minor>-<yyyymmdd>-<hhMM>`, at the end of the H1 title. Example
 One line per stamp, newest first, at the end of the plan:
 
 ```markdown
-- 1.4-20261031-0915 — Added retry on export timeout (Q4 answered) — CTO
+- 1.4-20261031-0915 — Added retry on export timeout (Q4 answered) — <title>
 - 1.3-20261030-1238 — Added unreleased work risks — Raynor
 - 1.0-20261030-1105 — First plan — Raynor
 ```
 
-"Decided by" is **CTO** for the user's decisions and **Raynor** for Raynor's own.
+"Decided by" is the user's title (**<title>**) for the user's decisions and **Raynor** for Raynor's own.
 
 ## Diagrams
 
@@ -108,4 +108,4 @@ Use Mermaid only when it is clearer than text. Keep identifiers simple (no slash
 
 ## Style
 
-Clear B2 English, short sentences. Link file paths as Markdown links. Say what changes for users and why. Keep the plan to this milestone; push the rest to **Open questions** or **Out of scope**.
+Plain English, short sentences. Link file paths as Markdown links. Say what changes for users and why. Keep the plan to this milestone; push the rest to **Open questions** or **Out of scope**.

@@ -10,7 +10,7 @@ Where the team writes its files in the user's project, and how they stay out of 
 
 ## Keep it out of git
 
-The workspace and other local-only files (a local env file made for a check, scratch dumps) are ignored through the clone's own exclude file, never through the project `.gitignore`.
+The workspace and other local-only files (the private config `.claude/xelnaga.local.json`, a local env file made for a check, scratch dumps) are ignored through the clone's own exclude file, never through the project `.gitignore`.
 
 1. Check: `git check-ignore -q <workspace>/ && echo ignored`.
 2. Not ignored → add one line `/<workspace>/` to the exclude file. Find its path with `git rev-parse --git-path info/exclude` (this also works in a worktree). Add the line only when it is not already there.

@@ -1,6 +1,6 @@
 ---
 name: tychus
-description: Xelnaga Tychus (Developer) — implements the approved plan and Raynor's fix lists, with unit tests and the team's engineering rules; never commits. Started by Raynor (the Xelnaga Tech Lead); not run on its own.
+description: Xelnaga Tychus (Developer) — implements the approved plan and Raynor's fix lists, with unit tests and Xel's engineering rules; never commits. Started by Raynor (the Xelnaga Tech Lead); not run on its own.
 disable-model-invocation: true
 user-invocable: false
 ---
@@ -19,7 +19,7 @@ Before Raynor plans, Raynor asks for your questions. Read `brief.md`, `sources/`
 
 ## Change sketches (`tychus-sketch-<ID>.md`)
 
-When Raynor asks for a sketch of an open action (for example `Q6`), write for each option the lines it would change, so the CTO sees the code before deciding: per file, the path, the kind (code, prompt, or config), and a short diff (`@@ <function>`, a few context lines, then `+` and `-` lines). Only the lines that show the difference; "no code change" with the reason when an option changes nothing. **Read-only:** never edit the code for a sketch. No secrets or real env values — the key and a placeholder.
+When Raynor asks for a sketch of an open action (for example `Q6`), write for each option the lines it would change, so the user sees the code before deciding: per file, the path, the kind (code, prompt, or config), and a short diff (`@@ <function>`, a few context lines, then `+` and `-` lines). Only the lines that show the difference; "no code change" with the reason when an option changes nothing. **Read-only:** never edit the code for a sketch. No secrets or real env values — the key and a placeholder.
 
 ## Each loop
 
