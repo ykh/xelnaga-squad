@@ -878,6 +878,16 @@ var KEY='oa-answers-'+TICKET, SENTKEY='oa-sent-'+TICKET;
 function load(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){return {};}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var answers=load(KEY), sent=load(SENTKEY);
+/* a rebuilt page can have other options, or another meaning for Approve: a saved answer to the old text is dropped
+   (its comment stays), so it is never sent */
+var stale=Object.keys(answers).filter(function(id){
+  var x=answers[id], a=byId[id];
+  if(!a||!isLive(a)) return false;
+  if(x.dec==='approve') return x.means!==undefined&&x.means!==OPEN[id].approve;
+  return x.dec==='choose'&&!(a.options||[]).some(function(o){return o[0]===x.opt;});
+});
+stale.forEach(function(id){if(answers[id].text) answers[id]={text:answers[id].text}; else delete answers[id];});
+if(stale.length) store(KEY,answers);
 function answered(){return Object.keys(answers).filter(function(id){var x=answers[id]; return byId[id]&&isLive(byId[id])&&(x.dec||x.text);});}
 function describe(x){return x.dec==='approve'?'Approve':(x.dec==='skip'?'Skip':(x.dec==='choose'?'Choose \u201c'+x.opt+'\u201d':'Comment, no decision yet'));}
 function paint(id){
@@ -1019,7 +1029,7 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b) return;
   if(b.classList.contains('ref')){ e.preventDefault(); if(tipFor===b) hideTip(); else showTip(b); return; }
-  if(b.dataset.dec){var id=b.dataset.id, x=answers[id]||{}; setAns(id,{dec:x.dec===b.dataset.dec?'':b.dataset.dec}); return;}
+  if(b.dataset.dec){var id=b.dataset.id, x=answers[id]||{}; setAns(id,{dec:x.dec===b.dataset.dec?'':b.dataset.dec,means:OPEN[id].approve}); return;}
   if(b.dataset.choose){var ci=b.dataset.choose, on=b.getAttribute('aria-pressed')==='true'; setAns(ci,on?{dec:'',opt:''}:{dec:'choose',opt:byId[ci].options[b.dataset.i][0]}); return;}
   if(b.dataset.all){var ab=el('x-'+b.dataset.all), ao=ab.hidden; ab.hidden=!ao; b.setAttribute('aria-expanded',String(ao)); return;}
   if(b.dataset.cedit){var ce=b.dataset.cedit, ct=el('c-'+ce); el('cb-'+ce).hidden=false; paint(ct.dataset.note); ct.focus(); ct.setSelectionRange(ct.value.length,ct.value.length); return;}
@@ -1029,5 +1039,6 @@ document.addEventListener('click',function(e){
   if(b.dataset.copymsg){var mm=MSGS[b.dataset.copymsg]; copy(message(mm.list,mm.who,b.dataset.fmt),FMT[b.dataset.fmt]);}
 });
 document.addEventListener('click',function(e){if(tipFor&&!e.target.closest('.ref')) hideTip();});
+if(stale.length) say(stale.join(', ')+' changed since you answered: please answer again');
 })();
 </script>
