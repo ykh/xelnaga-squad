@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.1-5b4bc4" alt="Version 0.4.1">
+  <img src="https://img.shields.io/badge/version-0.4.2-5b4bc4" alt="Version 0.4.2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f5c542" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-8b7cf6" alt="Claude Code plugin">
   <img src="https://img.shields.io/badge/python-3.9%2B-3b5bdb" alt="Python 3.9+">
