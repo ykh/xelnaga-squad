@@ -11,7 +11,7 @@
       "name": "xelnaga",
       "source": "./plugins/xelnaga",
       "description": "Xelnaga — an agent team for Claude Code: Raynor (Tech Lead), Horner (PO), Tychus (Developer), Nova (QA), Zeratul (Code Reviewer), Ada (Delivery Manager), and optional Artanis (Evaluator) take one ticket (Jira, GitHub Issues, Linear, or pasted text) to an opened PR, with private pages for you (overview, plan, open actions, code changes, team status, test reports). Optional eval on real cases and deploy check through your project's own hooks. Plus Izsha, your assistant, with one Overview Report across all tickets. Needs the Claude desktop app.",
-      "version": "0.5.0"
+      "version": "0.5.1"
     }
   ]
 }
