@@ -62,9 +62,9 @@ Use the stages the ticket has reached: **Before loop 1**, **Loop 1 … n**, **Fi
 | `planned` | optional | `true` on an open action that has not started yet (shows **Planned**) |
 | `blocks` | optional | `Blocks plan` · `Blocks loop <n>` · `Blocks PR` · `Blocks deploy` · `Blocks release` · `Blocks eval` |
 | `text` | always | The action in one sentence. For Ask and Check it is the question as sent |
-| `context`, `why` | always | Shown when the card opens. Short is best; longer text may use the light markup below. The **first sentence of `context`** is its one-line summary: copied messages use only that sentence |
+| `context`, `why` | always | Shown in the item's dialog. Short is best; longer text may use the light markup below. The **first sentence of `context`** is its one-line summary: copied messages use only that sentence |
 | `example` | optional | A worked example in words, with the same light markup; shown in an **Example** box under Context. Never copied into messages |
-| `explain` | optional | The **In short** layer at the top of an open card: a TL;DR and up to 3 small visual blocks (below). It sums up; `context` and `example` keep the background |
+| `explain` | optional | The **In short** layer at the top of an open item: a TL;DR and up to 3 small visual blocks (below). It sums up; `context` and `example` keep the background |
 | `raised` | always | `<time> · <who and where>`, for example `12 Nov 09:55 · Tychus, loop 3 build` |
 | `history` | always | `[["12 Nov 09:55", "Raised while building"], …]` |
 | `options` | optional | `[["label", "trade-off", true/false recommended, change], …]` — on an open Ask or Check, every option has its `change` (below) |
@@ -100,7 +100,7 @@ The user sees, before deciding, what each choice does to the code, prompts, and 
 
 ### `explain` — help the user understand an item in seconds
 
-Optional on any action. It is the quick layer; the long background stays in `context` and `example` (§ Long text), so do not repeat one in the other. When present, an open card's body starts with it (above the question and options), and `why` shows as the "Why it matters" callout under it instead of further down; Context and Example follow under the question. A closed action shows it in its History row, before Context. Actions without it render as before.
+Optional on any action. It is the quick layer; the long background stays in `context` and `example` (§ Long text), so do not repeat one in the other. When present, the item's Details start with it (above the question and options), and `why` shows as the "Why it matters" callout under it; Context and Example stay on Background. A closed action shows it before Context. Actions without it render as before.
 
 ```json
 "explain": {
@@ -159,26 +159,29 @@ When every option of an action has no files and the same `note`, the card shows 
 }
 ```
 
-- `verb` + `line` read as one plain sentence; the type is in the words ("Ask Sam:", "Check with Dana:", "Follow", "Run", "Share", "Approve").
+- `verb` + `line` read as one plain sentence that fits the type ("Ask Sam:", "Check with Dana:", "Follow", "Run", "Share", "Approve").
 - `meta`: one muted line, for example the waiting date, the last result, or the next check.
 - `approve`: what **Approve** means for this action, written as the user would say it. **Skip** always means "leave it as it is".
 
 ## Writing rules
 
-- **Short, nothing lost:** each sentence says one thing; dates, options, and history go in their fields, so the folded card stays short.
+- **Short, nothing lost:** each sentence says one thing; dates, options, and history go in their fields, so the card stays short.
 - **IDs get tooltips:** write other actions by their ID (`Starts when A18, A19 and Q13 are closed`); every `Q<n>`/`A<n>` that is on the page gets a tooltip. The builder warns about an ID that is not on the page.
 - **Copied text leaves the team:** for Ask and Check to a person outside the team, `text`, the first sentence of `context`, `rec`, `need`, and `options` are copied into the message. They use the user's voice: no team or member names, no team "we". The builder checks all of `context` (not only the first sentence) and stops on them. `why` and `example` are never copied.
 - **No secrets, tokens, or customer personal data** in any field.
 
 ## What the page does
 
-- One status line, a stage line, and a **Show** switch: All open · You · Others · Xel; **Open all** / **Close all**.
-- One list of open actions in three groups: **Needs you**, **Waiting on others**, **Xel follows up**; one card per open action, blocking first. The header folds the details (the question preview, context, example, history). Under it, always visible: **Approve · Skip · Comment**, the saved answer, and what Approve means.
-- **Waiting on others** is grouped by person. Each person's header has **Copy all for @name**: one combined message with all their open Ask and Check items, so a person gets one message instead of several.
-- An open Ask or Check for a person outside the team (with `at`) shows **Message to @name** in its card: a tab per format (Slack · Jira / GitHub · Plain), each showing the text as it will be pasted, with its own Copy button. Slack and Jira / GitHub copy formatted text; Plain copies plain text. Type the @mention again after you paste. The user's own cards (Needs you) and the team's cards have no message.
-- Opening a card shows **what each option changes** (Ask and Check) or **What changes** (other actions): the diff per file, marked **sketch, not written yet** or **in the branch**, or one line when nothing changes. Closed actions show **What changed** when they have a `change`.
-- **Send all my answers** (top) and the bottom bar's **Send all as one batch** post every saved answer as one comment sent to Claude. It reaches the session that **published** the page, so Raynor publishes it. Where sending is not possible, the page copies the same text for Raynor's chat.
-- An action with `explain` opens on its **In short** layer (TL;DR, up to 3 small blocks, Why it matters); the rest of the card follows under it.
-- On a phone (under 560px) a message grows with the page instead of scrolling inside its own box, and the explain blocks stack.
-- **History**: every closed action, open by default below a labelled break, each row folded, by stage, newest first.
+- One status line, what each gate waits on (a button per blocking action), and a stage line.
+- **One list of open actions**, one card each: the user's own first, then what blocks a gate, then the rest, then Xel's follow-ups.
+- **Each card shows its type first** (an icon and a word from `type`, always grey, because colour means status) **and who must act** (from `who`: initial, name, and role), each in a fixed spot.
+- **Filter:** All, You, each person with an open item, and Xel, with counts. On a person with several open Ask and Check items it offers **One message for all**: one combined message, so a person gets one message instead of several.
+- **The answer strip**, on the card and in the dialog: what Approve means, **Approve · Skip**, and an optional comment that goes with either. A written comment shows on the card; a click on it edits it. Answers are kept on the device until they are sent.
+- **A click on a card opens the item in a dialog**, with previous and next (they follow the filter). An open Ask or Check has the tabs **Details**, **Message to @name** (a person outside the team, with `at`), and **Background** (context, example, history); other items show what they have.
+  - **Details** starts with the **In short** layer when the action has `explain` (TL;DR, up to 3 small blocks, Why it matters).
+  - It shows **what each option changes**, with a **Choose** button per option, or **What changes** for other actions: the diff per file, marked **sketch, not written yet** or **in the branch**, or one line when nothing changes. Closed actions show **What changed** when they have a `change`.
+  - **Message to @name** has a tab per format (Slack · Jira / GitHub · Plain), each showing the text as it will be pasted, with its own Copy button. Slack and Jira / GitHub copy formatted text; Plain copies plain text. Type the @mention again after you paste.
+- **Send to Raynor**, in the bar that appears once there is an answer, posts every saved answer as one comment sent to Claude. It reaches the session that **published** the page, so Raynor publishes it. Where sending is not possible, the page copies the same text for Raynor's chat.
+- On a phone (under 560px) the dialog fills the screen and the explain blocks stack.
+- **History**: every closed action with its result, always visible, by stage, newest first; a click opens the item. It is a separate zone that never looks like open work: its own background and title, a state on every line, no cards and no answer buttons.
 - The page declares the `comments` capability (`capabilities: {"comments": {}}` on the first publish).

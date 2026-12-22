@@ -77,7 +77,7 @@ Draw diagrams as inline SVG (`artifact-diagramming`) and charts per `dataviz`. A
 
 ## Ready to post
 
-When a page has open questions for people, give each person a ready message with a **Copy** button. On the **Open Actions** page the builder does it inside the one list: each open question for a person outside the team shows its message in its card, and **Waiting on others** has **Copy all for @name** per person, so a person gets one message with everything. Other pages add a **Ready to post** section: one message per person. The format follows `tracker.type`:
+When a page has open questions for people, give each person a ready message with a **Copy** button. On the **Open Actions** page the builder does it inside the one list: each open question for a person outside the team has its message in its card, and the filter on a person offers **One message for all** their items, so a person gets one message with everything. Other pages add a **Ready to post** section: one message per person. The format follows `tracker.type`:
 
 | `tracker.type` | Message |
 |----------------|---------|

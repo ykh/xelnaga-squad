@@ -1,7 +1,8 @@
-"""Tests for the Open Actions builder's "Xel" rule: the label reads "Xel follows up",
-and copied text that says "Xel" stops the build."""
+"""Tests for the Open Actions builder: the "Xel" rule (the page calls the members "Xel", and
+copied text that says "Xel" stops the build), the label each item type shows, and the template's own wiring."""
 import json
 import os
+import re
 import subprocess
 
 from helpers import PLUGIN, TempCase
@@ -31,13 +32,33 @@ class TestXelInOpenActions(TempCase):
         return next(a for a in data['actions'] if a['status'] == 'open' and a['type'] in ('ask', 'check')
                     and data['people'][a['who']].get('at'))
 
-    def test_sample_says_xel_follows_up(self):
+    def test_page_calls_the_members_xel(self):
         r, out = self.build(self.sample())
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         with open(out, encoding='utf-8') as f:
             page = f.read()
-        self.assertIn("Xel follows up", page)
+        self.assertRegex(page, r"'team'\?'Xel'")
         self.assertNotIn("The team follows up", page)
+
+    def test_every_fixed_id_the_script_reads_is_on_the_page(self):
+        with open(os.path.join(OPEN_ACTIONS, 'template.html'), encoding='utf-8') as f:
+            page = f.read()
+        ids = set(re.findall(r"\bel\('([\w-]+)'\)", page))
+        self.assertTrue(ids)
+        for name in ids:
+            self.assertIn(f'id="{name}"', page)
+
+    def test_every_type_has_a_visible_label(self):
+        r, out = self.build(self.sample())
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        with open(out, encoding='utf-8') as f:
+            page = f.read()
+        kinds = page.split('var KINDS={', 1)[1].split('};', 1)[0]
+        with open(BUILD, encoding='utf-8') as f:
+            types = re.findall(r"'(\w+)'", re.search(r'^TYPES = \{(.*)\}$', f.read(), re.M).group(1))
+        self.assertTrue(types)
+        for key in types:
+            self.assertRegex(kinds, rf"\b{key}:\['[^']+','<")
 
     def test_copied_text_with_xel_stops_the_build(self):
         data = self.sample()
