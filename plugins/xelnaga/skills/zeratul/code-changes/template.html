@@ -50,7 +50,9 @@ html{scroll-padding-top:64px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg,#ffffff)}
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+/* a long path or name wraps, so the page never scrolls sideways; tables and the comment bar keep whole words */
+table,.cm-bar{overflow-wrap:break-word}
 .wrap{max-width:66rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:1.6rem 4rem}
 h1,h2,h3,h4{font-family:var(--f-display);margin:0;line-height:1.25;text-wrap:balance}
 h1{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:700;letter-spacing:-.015em}
@@ -76,7 +78,7 @@ section{margin-top:2.6rem}
 .tile .k{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)}
 .tile .v{margin-top:.2rem;font-size:.92rem;color:var(--fg-2)}
 .tile .v b{color:var(--fg)}
-.chip{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:.1rem .5rem;border:1px solid var(--line-2);color:var(--fg-2);background:var(--surface-2);white-space:nowrap;vertical-align:middle}
+.chip{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:.1rem .5rem;border:1px solid var(--line-2);color:var(--fg-2);background:var(--surface-2);vertical-align:middle}
 .chip.c{color:var(--add);border-color:var(--add);background:var(--add-soft)}
 .chip.u{color:var(--un);border-color:var(--un);background:var(--un-soft)}
 .chip.new{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}

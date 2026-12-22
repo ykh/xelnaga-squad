@@ -453,6 +453,24 @@ const steps = {
     check('an untouched form goes with its comment', !$('#cmGone textarea'));
   },
 
+  /* On a real phone a page that is too wide also moves the bar off the screen. An iframe keeps its width,
+     so here the side scroll is what shows it. */
+  async 'long names on a phone'() {
+    await size(375, 812); await fresh('long');
+    add('c1', 'Why?');
+    $$('details').forEach(d => { d.open = true; });
+    const root = doc.documentElement, bar = $('#cmBar').getBoundingClientRect();
+    const path = $$('.prompt-box li a').map(a => a.getBoundingClientRect().right);
+    check('phone: a long prompt path stays in its box', path.length === 1 && path[0] <= $('.prompt-box').getBoundingClientRect().right, path);
+    check('phone: no side scroll with long names', root.scrollWidth <= root.clientWidth, root.scrollWidth + ' > ' + root.clientWidth);
+    check('phone: the bar is on the screen', bar.height > 0 && bar.left >= 0 && bar.right <= 375 && bar.top >= 0 && bar.bottom <= 812,
+      [bar.left, bar.right, bar.top, bar.bottom].join(' '));
+    const lines = node => { const r = doc.createRange(); r.selectNodeContents(node); return r.getClientRects().length; };
+    check('phone: tables keep whole words', lines($('#word')) === 1, lines($('#word')));
+    check('phone: the count stays on one line', lines($('#cmCount')) === 1, lines($('#cmCount')));
+    await size(1200, 850);
+  },
+
   async 'TST-CMT-024: the bar on a phone'() {
     const lost = {}, one = i => ({t: 'Lost ' + i, l: 'Change ' + i, v: V1});
     for (let i = 20; i < 26; i++) lost['c' + i] = {c: [one(i)], s: ''};

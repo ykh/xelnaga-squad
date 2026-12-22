@@ -341,6 +341,32 @@ class TestInBrowser(RenderCase):
         self.put(self.path('worst', 'page.json'), {**data, 'key': '\u4e2d' * 200, 'version': '\u4e2d' * 200})
         self.edit('worst/content.html', '<h3>Quiet hours in one place</h3>', f'<h3>{"\u4e2d" * 500}</h3>')
 
+    def long_names(self):
+        """Make a version with a changed prompt file and long unbroken names in every kind of text."""
+        shutil.copytree(self.path('l1'), self.path('long'))
+        name = 'hold_customer_texts_in_quiet_hours_until_the_store_opens_again'
+        prompt = 'services/notify/app/prompts/skills/explain_quiet_hours_to_customer.md'
+        data, page = (json.loads(read(self.path('long', f'{n}.json'))) for n in ('chunks', 'page'))
+        for chunk in data['chunks']:
+            if chunk['file'] == 'README.md':
+                chunk.update(file=prompt, path=prompt, old_path=prompt, kind='prompt')
+            for scope in chunk['scope']:
+                scope['name'] = name
+        self.put(self.path('long', 'chunks.json'), data)
+        page.update(prompt_summary=f'<p>{name}</p>', sets={'committed': name, 'uncommitted': name})
+        page['requirements'][0].update(short=name, text=name)
+        self.put(self.path('long', 'page.json'), page)
+        self.note('long', 'bac502e53d', title=name, why=name, does=[name],
+                  examples=[{'given': name, 'call': name, 'returns': name, 'src': 'reading', 'note': name}],
+                  used_by=[{'in': name, 'where': prompt + ':15', 'impact': 'new', 'line': name}])
+        for text in ('notify-service · feat', 'No Texts at Night', 'Customer texts wait', 'The Changes, One by One',
+                     'Quiet hours in one place', 'One function answers', 'Time zones', 'The rule uses'):
+            self.edit('long/content.html', text, name)
+        self.edit('long/content.html', '<!--CODE-SECTION-->',
+                  '<div class="tbl"><table><tr><th>Priority</th><th>What happens</th><th>Where</th></tr>'
+                  '<tr><td id="word">emergency</td><td>The text goes out at once, also at night, and the store sees it in its log.</td>'
+                  f'<td>{name}</td></tr></table></div>\n<!--CODE-SECTION-->')
+
     def merged(self):
         """Make a next version of l1: its first two blocks are one block, and card c2 went into card c1."""
         shutil.copytree(self.path('l1'), self.path('merged'))
@@ -369,9 +395,10 @@ class TestInBrowser(RenderCase):
     def test_comments(self):
         site = self.folder('site')
         self.worst_case()
+        self.long_names()
         self.merged()
         self.planted()
-        for version in ('l1', 'l2', 'worst', 'merged', 'planted'):
+        for version in ('l1', 'l2', 'worst', 'long', 'merged', 'planted'):
             page, _ = self.page(version, previous=version in ('l2', 'merged'))
             self.put(os.path.join(site, f'{version}.html'), '<!DOCTYPE html><script>window.claude = parent.fakeClaude</script>' + page)
         shutil.copy(self.path('browser-check.js'), site)
