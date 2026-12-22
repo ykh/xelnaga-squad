@@ -3,8 +3,8 @@
  "title": "Hold customer texts at night",
  "topic": "holding customer texts at night",
  "headline": "On testing, release next.",
- "updated": "7 Dec 2026, 19:41",
- "version": "v2.9-20261207-1941",
+ "updated": "22 Nov 2026, 18:00",
+ "version": "v3.7-20261222-1541",
  "sample": true,
  "people": {
   "user": {
@@ -202,7 +202,7 @@
    "status": "open",
    "text": "Can the SMS account send up to 2,000 held texts at 07:00 without hitting its rate limit?",
    "need": "The per-minute limit of the production SMS account, or a yes that 2,000 at once is fine.",
-   "raised": "2 Dec 17:50 · Raynor, release prep",
+   "raised": "22 Nov 17:50 · Raynor, release prep",
    "context": "All texts held overnight go out at 07:00, so the busiest stores send them in one burst.\n\n- Testing peaked at 1,400 texts in a minute (A15).\n- Production may have a lower limit than the test account.",
    "why": "If the limit is hit, some held texts fail at 07:00 and customers do not get them.",
    "options": [
@@ -227,14 +227,14 @@
    ],
    "history": [
     [
-     "2 Dec 17:50",
+     "22 Nov 17:50",
      "Raised while preparing the release"
     ]
    ],
    "row": {
     "verb": "Check with Dana:",
     "line": "can the SMS account send 2,000 held texts at 07:00?",
-    "meta": "Open since 2 Dec · not sent yet",
+    "meta": "Open since 22 Nov · not sent yet",
     "approve": "Send it to Dana together with A19 in one message."
    },
    "explain": {
@@ -960,7 +960,7 @@
    "sec": "L1",
    "who": "Sam",
    "status": "waiting",
-   "since": "10 Nov 10:40",
+   "since": "11 Nov 10:40",
    "text": "Should a held text show in the store manager’s chat history as \"Scheduled for 07:00\"?",
    "rec": "Yes, with the send time, so managers do not send it again.",
    "raised": "11 Nov 10:30 · Nova’s test run, loop 1",
@@ -1015,7 +1015,7 @@
    "row": {
     "verb": "Ask Sam:",
     "line": "show a held text in the manager’s chat as “Scheduled for 07:00”?",
-    "meta": "Waiting since 10 Nov · reminder sent 17 Nov · not blocking",
+    "meta": "Waiting since 11 Nov · reminder sent 17 Nov · not blocking",
     "approve": "Go with the recommendation and add it to the follow-up ticket SAMPLE-8."
    },
    "explain": {

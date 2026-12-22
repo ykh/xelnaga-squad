@@ -5,24 +5,12 @@
 <meta name="artifact-version" content="{{VERSION}}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Open Actions, v3: one status line, then one list of open items grouped by who must act (messages for people outside the team inside their cards), then History, open, below a labelled break.
-   Colour means status only: red = blocks a gate, amber = waiting on someone, blue = open or planned, green = done. */
-:root{
-  --bg:#f5f6f4; --surface:#ffffff; --surface-2:#eef0ed;
-  --fg:#1a1d1b; --fg-2:#4a514d; --fg-3:#6f7873; --fg-3-panel:#646d68; --fg-3-accent:#5f6863;
-  --line:#d9ddd8; --line-2:#c3c9c3;
-  --accent:#2c5f8a; --accent-soft:#e2ecf5;
-  --ok:#2f7a4a; --ok-soft:#e3f2e8;
-  --wait:#9a5c0c; --wait-soft:#fbefdc;
-  --block:#a33a3a; --block-soft:#f8e4e4;
-  --drop:#6f7873;
-  --flash:#fff3c4;
-  --f-display:"Space Grotesk",system-ui,sans-serif;
-  --f-body:"Inter",system-ui,-apple-system,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#141716; --surface:#1b1f1d; --surface-2:#232825;
+/* Open Actions: one status line, then one list of open items (each card names who must act and opens in a dialog),
+   then History, always visible, in its own zone.
+   Colour means status only: red = blocks a gate, blue = you, open or planned, green = done. */
+:root{--bg:#f5f6f4;--surface:#ffffff;--surface-2:#eef0ed;--fg:#1a1d1b;--fg-2:#4a514d;--fg-3:#6f7873;--fg-3-panel:#646d68;--fg-3-accent:#5f6863;--line:#d9ddd8;--line-2:#c3c9c3;--accent:#2c5f8a;--accent-soft:#e2ecf5;--ok:#2f7a4a;--ok-soft:#e3f2e8;--wait:#9a5c0c;--wait-soft:#fbefdc;--block:#a33a3a;--block-soft:#f8e4e4;--drop:#6f7873;--flash:#fff3c4;--f-display:"Space Grotesk",system-ui,sans-serif;--f-body:"Inter",system-ui,-apple-system,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#141716; --surface:#1b1f1d; --surface-2:#232825;
   --fg:#e7ebe8; --fg-2:#b2bab5; --fg-3:#8b948f; --fg-3-panel:#8b948f; --fg-3-accent:#8b948f;
   --line:#2e3431; --line-2:#424a46;
   --accent:#86b6e0; --accent-soft:#1d2a36;
@@ -31,26 +19,14 @@
   --block:#e69191; --block-soft:#352021;
   --drop:#8b948f;
   --flash:#3a3420;
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#141716; --surface:#1b1f1d; --surface-2:#232825;
-  --fg:#e7ebe8; --fg-2:#b2bab5; --fg-3:#8b948f; --fg-3-panel:#8b948f; --fg-3-accent:#8b948f;
-  --line:#2e3431; --line-2:#424a46;
-  --accent:#86b6e0; --accent-soft:#1d2a36;
-  --ok:#7cc795; --ok-soft:#1b2c21;
-  --wait:#e8b062; --wait-soft:#33281a;
-  --block:#e69191; --block-soft:#352021;
-  --drop:#8b948f;
-  --flash:#3a3420;
-  color-scheme:dark;
+  color-scheme:dark;}
 }
+:root[data-theme="dark"]{--bg:#141716;--surface:#1b1f1d;--surface-2:#232825;--fg:#e7ebe8;--fg-2:#b2bab5;--fg-3:#8b948f;--fg-3-panel:#8b948f;--fg-3-accent:#8b948f;--line:#2e3431;--line-2:#424a46;--accent:#86b6e0;--accent-soft:#1d2a36;--ok:#7cc795;--ok-soft:#1b2c21;--wait:#e8b062;--wait-soft:#33281a;--block:#e69191;--block-soft:#352021;--drop:#8b948f;--flash:#3a3420;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-padding-top:24px}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.wrap{max-width:820px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:26px}
+.wrap{max-width:820px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(1.7rem,4.5vw,2.2rem);font-weight:700}
 h2{font-size:1.1rem;font-weight:600}
@@ -58,13 +34,11 @@ p{margin:0}
 code,.mono{font-family:var(--f-mono);font-size:.86em}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-
 /* header */
 .head{display:grid;gap:10px}
 .eyebrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;font-family:var(--f-mono);font-size:.74rem;color:var(--fg-3)}
 .stamp{font-family:var(--f-mono);font-size:.72rem;color:var(--fg-3);background:var(--surface-2);border-radius:5px;padding:1px 6px}
 .status{font-size:1.05rem;max-width:62ch}
-.status b.red{color:var(--block)}
 .stages{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:.8rem;color:var(--fg-3)}
 .stg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .stg i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
@@ -74,40 +48,27 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .stages .sep{color:var(--line-2)}
 .note{font-size:.8rem;color:var(--fg-3)}
 .sample{font-size:.8rem;color:var(--wait);background:var(--wait-soft);border-radius:6px;padding:3px 9px;justify-self:start}
-
 /* who switch */
-.switch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.switch .fl{font-size:.78rem;color:var(--fg-3);margin-right:4px}
-.sbtn{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:4px 13px;font-size:.84rem;color:var(--fg-2)}
+.switch{display:flex;align-items:center}
+.sbtn{color:var(--fg-2)}
 .sbtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
-
 /* groups and rows */
-.group{display:grid;gap:8px}
-.gh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.gh .gn{font-family:var(--f-mono);font-size:.8rem;color:var(--fg-3)}
-.gh p{font-size:.84rem;color:var(--fg-3);width:100%}
-.row{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start;transition:background .6s}
+.group{display:grid}
+.row{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;display:grid;gap:6px 14px;align-items:start;transition:background .6s}
 .row.waiting{border-left-color:var(--wait)}
 .row.blocking{border-left-color:var(--block)}
-.row.flash{background:var(--flash)}
-.rmain{min-width:0;display:grid;gap:4px}
-.rline{font-size:.97rem}
 .rline .verb{font-weight:600}
 .rline .rid{font-family:var(--f-mono);font-size:.76rem;color:var(--fg-3);margin-right:6px}
 .rmeta{font-size:.84rem;color:var(--fg-2);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .chip{display:inline-flex;align-items:center;font-size:.72rem;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap;line-height:1.6}
 .chip.blk{background:var(--block);color:var(--surface)}
 .chip.plan{background:var(--accent-soft);color:var(--accent)}
-.ract{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .reply{font-size:.78rem;color:var(--fg-3);white-space:nowrap}
 .reply code{background:var(--surface-2);color:var(--fg);padding:1px 6px;border-radius:4px}
 .btn{border:1px solid var(--line-2);background:var(--surface);border-radius:7px;padding:3px 11px;font-size:.8rem;color:var(--fg)}
 .btn:hover{border-color:var(--accent)}
 .empty{font-size:.88rem;color:var(--fg-3);padding:6px 2px}
-
 /* messages for people outside the team: one tab per format, each with its own Copy button */
-.msgwrap{display:grid;gap:4px;min-width:0}
-.msgwrap>.k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3)}
 .msg{border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0}
 .tabs{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);padding:4px 8px 0}
 .tab{border:0;border-bottom:2px solid transparent;background:none;margin-bottom:-1px;padding:5px 10px;font-size:.8rem;color:var(--fg-3)}
@@ -118,14 +79,10 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .mtext ul{margin:0 0 6px;padding-left:1.1rem}
 pre.mtext{white-space:pre-wrap;font-family:var(--f-mono);font-size:.74rem;margin:0}
 .tpanel .btn{justify-self:start}
-/* Waiting on others: one block per person, with one combined message */
-.pgroup{display:grid;gap:8px}
-.pgroup+.pgroup{margin-top:8px}
-.ph{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4px}
+/* a person's header, with one combined message */
+.ph{display:flex;flex-wrap:wrap}
 .ph b{font-family:var(--f-display);font-size:.98rem}
 .ph span{font-size:.8rem;color:var(--fg-3)}
-details.copyall>summary{cursor:pointer;color:var(--accent);font-size:.84rem;font-weight:500}
-details.copyall[open]>summary{margin-bottom:6px}
 /* long text: paragraphs, bullets, sub-bullets, code */
 .rich{display:grid;gap:6px;color:var(--fg-2);min-width:0}
 .rich p{margin:0}
@@ -136,28 +93,6 @@ details.copyall[open]>summary{margin-bottom:6px}
 .example{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:6px;padding:8px 11px;display:grid;gap:4px}
 .example .rich code{background:var(--surface)}
 .mbody .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);display:block}
-
-/* history */
-details.hist-all{background:var(--surface);border:1px solid var(--line);border-radius:12px}
-details.hist-all>summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-details.hist-all>summary::-webkit-details-marker{display:none}
-details.hist-all>summary h2::before{content:"▸ ";color:var(--fg-3)}
-details.hist-all[open]>summary h2::before{content:"▾ "}
-details.hist-all>summary span{font-size:.84rem;color:var(--fg-3)}
-.hbody{padding:0 16px 14px;display:grid;gap:4px}
-.hstage{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-top:12px;padding-bottom:4px;border-bottom:1px solid var(--line)}
-.hstage b{font-family:var(--f-display);font-size:.95rem}
-.hstage span{font-family:var(--f-mono);font-size:.74rem;color:var(--fg-3)}
-.hrow{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.88rem;transition:background .6s}
-.hrow:last-child{border-bottom:0}
-.hrow.flash{background:var(--flash)}
-.hrow .hid{font-family:var(--f-mono);font-size:.76rem;color:var(--fg-3);padding-top:2px}
-.hrow .htxt{min-width:0}
-.hrow .htxt b{font-weight:600}
-.hrow .hout{color:var(--ok)}
-.hrow.dropped .hout{color:var(--drop)}
-.hrow .hby{font-size:.78rem;color:var(--fg-3)}
-
 /* dialogs */
 dialog{border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--fg);padding:0;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 48px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(10,15,12,.45)}
@@ -174,11 +109,11 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
 .opt{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.88rem}
 .opt.rec{border-color:var(--ok);background:var(--ok-soft)}
 textarea{width:100%;min-height:14rem;font-family:var(--f-mono);font-size:.78rem;background:var(--surface-2);color:var(--fg);border:1px solid var(--line-2);border-radius:8px;padding:9px}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:.86rem;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast{position:fixed;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:.86rem;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 .toast.on{opacity:1}
-/* v2.1: decisions, previews, collapsibles, reference tooltips, send bar */
+/* questions, answers, reference tooltips, send bar */
 .row{grid-template-columns:minmax(0,1fr)}
-.preview{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:8px 11px;display:grid;gap:4px}
+.preview{border-radius:8px;display:grid}
 .preview .pl{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-3)}
 .preview p{font-size:.88rem;color:var(--fg-2)}
 .preview ul{margin:0;padding-left:1.1rem;font-size:.86rem;color:var(--fg-2)}
@@ -187,34 +122,16 @@ textarea{width:100%;min-height:14rem;font-family:var(--f-mono);font-size:.78rem;
 .means{font-size:.8rem;color:var(--fg-3)}
 .means b{color:var(--fg-2);font-weight:600}
 .dbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.dbtn{border:1px solid var(--line-2);background:var(--surface);border-radius:7px;padding:4px 12px;font-size:.84rem;color:var(--fg)}
+.dbtn{border:1px solid var(--line-2);background:var(--surface);color:var(--fg)}
 .dbtn:hover{border-color:var(--accent)}
 .dbtn[data-dec="approve"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--surface)}
 .dbtn[data-dec="skip"][aria-pressed="true"]{background:var(--fg-3);border-color:var(--fg-3);color:var(--surface)}
-.dbtn[data-ctoggle][aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .cbox{display:grid;gap:6px}
-.cbox textarea{min-height:4.5rem;font-family:var(--f-body);font-size:.88rem}
+.cbox textarea{min-height:4.5rem;font-family:var(--f-body)}
 .cbox .crow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .cbox .crow span{font-size:.76rem;color:var(--fg-3)}
-.mine{font-size:.8rem;color:var(--accent);font-weight:500}
+.mine{color:var(--accent);font-weight:500}
 .mine.sent{color:var(--ok)}
-details.more>summary,details.hrow>summary{cursor:pointer;color:var(--accent);font-size:.82rem}
-details.more{font-size:.88rem}
-details.more .mbody{display:grid;gap:8px;padding-top:8px}
-details.more .mbody p,details.hrow .mbody p{color:var(--fg-2)}
-details.more .k,details.hrow .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);display:block}
-/* block, not the .hrow grid above: an opened row stacks its summary and body instead of squeezing them into columns */
-details.hrow{display:block;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.88rem;transition:background .6s}
-details.hrow .hby::before{content:" · "}
-details.hrow:last-child{border-bottom:0}
-details.hrow>summary{list-style:none;color:var(--fg);font-size:.88rem;display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:2px 10px}
-details.hrow>summary::-webkit-details-marker{display:none}
-details.hrow>summary .htxt{min-width:0}
-details.hrow>summary .htxt b{font-weight:600}
-details.hrow>summary .htxt b::after{content:" ▸";color:var(--fg-3);font-weight:400}
-details.hrow[open]>summary .htxt b::after{content:" ▾"}
-details.hrow .mbody{display:grid;gap:8px;padding:8px 0 4px 3.2rem}
-@media (max-width:560px){details.hrow>summary{grid-template-columns:minmax(0,1fr)} details.hrow .mbody{padding-left:0}}
 .ref{all:unset;cursor:help;font-family:var(--f-mono);font-size:.9em;font-weight:600;color:var(--accent);border-bottom:1px dotted currentColor}
 .ref:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:3px}
 .tip{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 24px));background:var(--surface);color:var(--fg);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px 12px;font-size:.84rem;display:grid;gap:4px;pointer-events:none}
@@ -222,42 +139,34 @@ details.hrow .mbody{display:grid;gap:8px;padding:8px 0 4px 3.2rem}
 .tip .tt b{font-family:var(--f-mono)}
 .tip .tt span{font-size:.76rem;color:var(--fg-3)}
 .tip .ts{font-size:.78rem;font-weight:600}
-.tip .ts.live{color:var(--wait)} .tip .ts.closed{color:var(--ok)} .tip .ts.blk{color:var(--block)}
+.tip .ts.live{color:var(--wait)}
+.tip .ts.closed{color:var(--ok)}
+.tip .ts.blk{color:var(--block)}
 .sendbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line-2);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-top:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .sendbar .sin{max-width:820px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .sendbar .scount{font-size:.88rem;flex:1 1 200px;min-width:0}
 .sendbar .scount small{display:block;font-size:.76rem;color:var(--fg-3)}
 .primary{border:1px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:8px;padding:6px 14px;font-size:.88rem;font-weight:600}
 .primary:disabled{opacity:.5;cursor:default}
-.wrap{padding-bottom:110px}
-#send-top{margin-left:auto}
-@media (max-width:560px){.sendbar .scount small{display:none}}
-
-/* v2.3: the card header folds the details; the answer buttons stay visible below it */
+.wrap{padding-bottom:44px}
+.hist-zone .wrap{padding-bottom:110px}
+@media (max-width:560px){
+  .sendbar .scount small{display:none}
+}
+/* the card: a header that opens the dialog, and the answer strip below it */
 article.row{display:block;padding:0}
-.rfold>summary{list-style:none;cursor:pointer;padding:12px 40px 10px 14px;display:grid;gap:4px;position:relative}
-.rfold>summary::-webkit-details-marker{display:none}
-.rfold>summary::after{content:"";position:absolute;right:16px;top:18px;width:9px;height:9px;border-right:2px solid var(--fg-3);border-bottom:2px solid var(--fg-3);transform:rotate(45deg);transition:transform .15s}
-.rfold[open]>summary::after{transform:rotate(225deg);top:22px}
-.rfold>summary:hover .rline{color:var(--accent)}
-.rfold .rbody{padding:10px 14px 12px;display:grid;gap:10px;border-top:1px solid var(--line)}
-.rfold .rbody .mbody{border-top:1px dashed var(--line-2);padding-top:10px}
-article.row .decide{margin:0;padding:10px 14px 12px;border-top:1px dashed var(--line-2)}
+.rhead{list-style:none;cursor:pointer;display:grid;position:relative}
+article.row .decide{margin:0}
 .dbtns .mine{margin-left:4px}
 .mine:empty{display:none}
 .mine{display:inline-flex;justify-self:start;background:var(--accent-soft);border-radius:999px;padding:1px 9px;font-size:.76rem}
 .mine.sent{background:var(--ok-soft)}
-.fold{display:flex;gap:4px;margin-left:auto}
-.fold button{border:0;background:none;color:var(--accent);font-size:.82rem;padding:3px 4px}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:.76rem;color:var(--fg-3);border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:560px){
   .row{grid-template-columns:minmax(0,1fr)}
-  .ract{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}
-  .hrow{grid-template-columns:minmax(0,1fr) auto}
-  .hrow .hid{grid-column:1/-1;padding:0}
   .facts{grid-template-columns:minmax(0,1fr)}
 }
-/* v2.5: what each action and option changes in the code, prompts and config */
+/* what each action and option changes in the code, prompts and config */
 .chg{display:grid;gap:5px;margin-top:6px;min-width:0}
 .chg-h{font-size:.8rem;color:var(--fg-2)}
 .chg-h .chg-k{font-weight:600;color:var(--fg)}
@@ -275,11 +184,11 @@ pre.diff .dh{color:var(--fg-3)}
 .preview li+li{margin-top:6px}
 .whatchg{display:grid;gap:2px}
 .whatchg .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3)}
-/* v2.6: no horizontal scroll at 375px: long names (env keys, paths) wrap, and diff previews scroll inside their box */
+/* no horizontal scroll at 375px: long names (env keys, paths) wrap, and diff previews scroll inside their box */
 .rline,.rmeta,.preview,.means,.mbody p,.chg-none,.xp{overflow-wrap:anywhere}
-.rfold .rbody>*{min-width:0}
+.ipane>*{min-width:0}
 .chg{grid-template-columns:minmax(0,1fr)}
-/* v2.6: "explain", the In short layer: a TL;DR, at most a few small visual blocks, then why it matters */
+/* "explain", the In short layer: a TL;DR, at most a few small visual blocks, then why it matters */
 .xp{display:grid;gap:10px;min-width:0}
 .xp code{background:var(--surface-2);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
 .xp .xk{display:block;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-3);margin-bottom:2px}
@@ -335,14 +244,6 @@ pre.diff .dh{color:var(--fg-3)}
   .xp-ar{align-self:flex-start;margin-left:16px;transform:rotate(90deg)}
   .xp-brk{align-self:flex-start;max-width:none;grid-auto-flow:column;gap:6px;margin-left:12px;text-align:left}
 }
-/* History open by default, but set apart from the open actions: a labelled break, then a muted, dashed panel */
-.hist-sep{display:flex;align-items:center;gap:12px;margin-top:18px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-3)}
-.hist-sep::before,.hist-sep::after{content:"";flex:1;border-top:2px dashed var(--line-2)}
-.hist-sep span{white-space:nowrap}
-details.hist-all{background:var(--surface-2);border:1px dashed var(--line-2)}
-details.hist-all>summary h2{color:var(--fg-2)}
-details.hist-all{--fg-3:var(--fg-3-panel);--drop:var(--fg-3-panel)}
-@media (max-width:560px){.hist-sep span{white-space:normal;text-align:center}}
 /* the card's background block: even spacing, Why it matters as a callout, the record (facts and a history timeline) set apart */
 .mbody{display:grid;gap:14px;min-width:0}
 .mbody .k{margin-bottom:3px}
@@ -357,15 +258,220 @@ ol.tl li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:2px 10px;po
 ol.tl li::before{content:"";position:absolute;left:-19px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--line-2);box-shadow:0 0 0 2px var(--surface)}
 ol.tl .t{font-family:var(--f-mono);font-size:.74rem;color:var(--fg-3);padding-top:2px}
 ol.tl .e{color:var(--fg-2);min-width:0}
-details.hist-all ol.tl li::before{box-shadow:0 0 0 2px var(--surface-2)}
-@media (max-width:560px){ol.tl li{grid-template-columns:minmax(0,1fr);gap:0}}
-details.hist-all :is(.rich code,.xp code,.xp-why,.mb-why,.xp-tbl th,.chg-s){background:var(--surface)}
+.hist-zone ol.tl li::before{box-shadow:0 0 0 2px var(--zone)}
+@media (max-width:560px){
+  ol.tl li{grid-template-columns:minmax(0,1fr);gap:0}
+}
+.hist-zone :is(.rich code,.xp code,.xp-why,.mb-why,.xp-tbl th,.chg-s){background:var(--surface)}
 /* labels on a tinted fill use a darker grey (4.5:1 in light mode), and code keeps its chip */
 .mb-why{--fg-3:var(--fg-3-panel)}
 .mb-why .rich code{background:var(--surface)}
-details.hist-all .mb-why .rich code{background:var(--surface-2)}
+.hist-zone .mb-why .rich code{background:var(--surface-2)}
 .example{--fg-3:var(--fg-3-accent)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* item types: an icon and a word in a fixed column, so items of different types look different before you read them.
+   Grey only, because colour means status; a question is the one solid tile, since its answer is text. */
+.ty{display:grid;justify-items:center;align-content:start;gap:4px;font-size:.72rem;font-weight:600;line-height:1.2;color:var(--fg-2);text-align:center}
+.ty i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--fg)}
+.ty svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ty.ask{color:var(--fg)}
+.ty.ask i{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.rhead .ty{grid-row:1/span 2}
+.rhead>p{grid-column:2}
+.rhead .rline{align-self:end}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:560px){
+  .rhead{grid-template-columns:minmax(0,1fr)}
+  .rhead>p{grid-column:1}
+  .rhead .ty{grid-row:auto;display:flex;align-items:center;gap:7px;font-size:.78rem}
+  .rhead .ty i{width:26px;height:26px;border-radius:7px}
+  .rhead .ty svg{width:15px;height:15px}
+}
+/* History is its own zone: a full-width darker band under a heavy edge, with its own title. Its items are plain lines that
+   start with a state (Done, Answered, Dropped): no cards, no status edge, no buttons, so a closed item never looks like an open one. */
+.hist-zone{--zone:#e4e8e3;--fg-3:#59615d;--drop:#59615d;--ok:#26653d;background:var(--zone);border-top:6px solid var(--fg-3)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .hist-zone{--zone:#262c29;--fg-3:#9aa39e;--drop:#9aa39e;--ok:#7cc795}
+}
+:root[data-theme="dark"] .hist-zone{--zone:#262c29;--fg-3:#9aa39e;--drop:#9aa39e;--ok:#7cc795}
+.hist-zone .wrap{gap:18px}
+.hist-zone h2{font-size:clamp(1.35rem,3.6vw,1.7rem);font-weight:700}
+.hhead{display:grid;gap:4px}
+.hhead p{font-size:.9rem;color:var(--fg-2)}
+.hstage{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--line-2)}
+.hstage b{font-family:var(--f-display);font-size:.95rem}
+.hstage span{font-family:var(--f-mono);font-size:.74rem;color:var(--fg-3)}
+.hrow{padding:9px 0;border-bottom:1px dashed var(--line-2);font-size:.9rem}
+.hst{font-size:.8rem;font-weight:600;color:var(--ok);padding-top:1px}
+.hrow.dropped .hst{color:var(--drop)}
+.htxt{min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.htop b{font-weight:600}
+.htop b::after{content:" ▸";color:var(--fg-3);font-weight:400}
+.hid{font-family:var(--f-mono);font-size:.76rem;color:var(--fg-3);margin-right:6px}
+.hid .ty{display:inline-grid;vertical-align:-3px;margin-right:6px}
+.hid .ty i,.hid .ty.ask i{width:auto;height:auto;border:0;background:none;color:var(--fg-3)}
+.hid .ty svg{width:14px;height:14px}
+.hout{color:var(--fg-2)}
+.hby{font-size:.8rem;color:var(--fg-3)}
+.hrow .mbody{padding:10px 0 4px calc(5.8rem + 10px)}
+@media (max-width:560px){
+  .hrow .mbody{padding-left:0}
+}
+/* decision first: what a gate waits on, the filter, the cards */
+html{scroll-padding-top:76px}
+.wrap{gap:24px}
+.status{color:var(--fg-2)}
+.status b{color:var(--fg)}
+.blockers{display:grid;gap:6px}
+.bk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92rem}
+.bk>b{color:var(--block);font-weight:600;margin-right:2px}
+.jump{display:inline-flex;align-items:center;gap:7px;min-height:34px;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:3px 13px;font-size:.86rem;color:var(--fg)}
+.jump::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--block)}
+.jump code{color:var(--fg-3)}
+.jump:hover{border-color:var(--block)}
+.switch{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:10px 0;margin:-6px 0 -8px;border-bottom:1px solid var(--line);gap:2px}
+.sbtn{border:0;background:none;border-radius:8px;padding:6px 12px;font-size:.9rem;white-space:nowrap}
+.sbtn:hover{background:var(--surface-2)}
+.sbtn span{font-family:var(--f-mono);font-size:.76rem;opacity:.75;margin-left:5px}
+.group{gap:12px}
+article.row{border:1px solid var(--line);border-radius:14px;overflow:clip;box-shadow:0 1px 2px rgba(20,30,25,.05)}
+article.row.waiting{border-left-color:var(--line)}
+article.row.blocking{border-left:4px solid var(--block)}
+.rhead:hover{background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.rhead:hover .rline{color:inherit}
+.rline{font-size:1.03rem;line-height:1.45}
+/* the answer: what Approve does on the left, the buttons on the right; the whole strip shows a saved answer */
+article.row .decide{border-top:1px solid var(--line);padding:9px 12px 9px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:color-mix(in srgb,var(--surface-2) 40%,transparent)}
+.decide .means{flex:1 1 16rem;min-width:0;font-size:.85rem;color:var(--fg-2);line-height:1.4}
+.decide .means b{color:var(--fg)}
+.decide .dbtns{flex:none;gap:6px}
+.dbtn{min-height:34px;border-radius:9px;padding:4px 13px;font-size:.87rem}
+.dbtn[data-dec="approve"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.decide .cbox{flex:1 1 100%}
+.decide .mine{background:none;padding:0;font-size:.82rem;margin:0}
+article.row.answered .decide{background:var(--accent-soft)}
+/* options as choices */
+.preview{background:none;border:0;padding:0;gap:8px}
+.preview>p{color:var(--fg);font-size:.98rem}
+.ochs{display:grid;gap:8px}
+.och{border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:grid;gap:5px;min-width:0}
+.och.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.och-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.och-h b{font-weight:600}
+.och-h .rec{font-size:.74rem;font-weight:600;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:1px 9px}
+.och-h button{margin-left:auto;min-height:32px;padding:3px 12px}
+.och-h button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.och>p{font-size:.9rem;color:var(--fg-2)}
+.subs{border-top:1px solid var(--line);display:grid}
+.ph{align-items:center;border:0;padding:0;gap:4px 10px}
+.ph .btn{margin-left:auto;min-height:32px}
+.lit{animation:fl 1.6s ease-out}
+@keyframes fl{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+.toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+@media (max-width:560px){
+  .switch{position:static;flex-wrap:wrap;margin:0}
+  .sbtn{padding:6px 9px}
+  html{scroll-padding-top:16px}
+  .rhead{grid-template-columns:minmax(0,1fr)}
+  .decide .dbtns{width:100%}
+  .decide .dbtn{flex:1;min-height:42px}
+}
+/* every item opens in one large dialog */
+.rhead{padding:15px 16px 13px;gap:5px 14px}
+/* a quiet arrow: the cue that the card opens, and the way in for the keyboard */
+.dopen{grid-row:1/span 2;align-self:center;width:32px;height:32px;padding:0;border:0;border-radius:9px;background:none;color:var(--fg-3);font-size:1.35rem;line-height:1}
+article.row{cursor:pointer}
+article.row .cbox{cursor:auto}
+article.row:hover{border-top-color:var(--line-2);border-right-color:var(--line-2);border-bottom-color:var(--line-2);box-shadow:0 2px 8px rgba(20,30,25,.1)}
+article.row:hover .dopen{color:var(--accent)}
+.hrow{display:grid;grid-template-columns:5.8rem minmax(0,1fr);gap:2px 10px;cursor:pointer;scroll-margin:80px}
+.htitle{border:0;background:none;padding:0;font-weight:600;text-align:left;color:var(--fg)}
+.hrow:hover .htitle{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+/* the page behind does not scroll; the empty scrollbar strip takes the backdrop's shade */
+html:has(#idlg[open]){overflow:hidden;scrollbar-gutter:stable;background:color-mix(in srgb,var(--bg) 45%,rgb(10,15,12))}
+#idlg{width:min(940px,calc(100vw - 48px));height:min(820px,calc(100dvh - 48px));max-width:none;max-height:none;border-radius:16px;overflow:hidden}
+#idlg::backdrop{background:rgba(10,15,12,.55)}
+.ibox{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.ihead{padding:14px 24px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.ihead.closed{background:var(--surface-2)}
+.ibar{display:flex;align-items:center;gap:6px}
+.ibar .ty{display:flex;align-items:center;gap:8px;font-size:.84rem}
+.ibar .ty i{width:28px;height:28px;border-radius:8px}
+.ibar .ty svg{width:16px;height:16px}
+.ibar .rid{font-family:var(--f-mono);font-size:.8rem;color:var(--fg-3);padding-left:2px}
+.ibar .pos{font-size:.82rem;color:var(--fg-3);margin-right:4px;white-space:nowrap}
+.ib{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line-2);background:var(--surface);border-radius:9px;font-size:1.05rem;line-height:1;padding:0}
+.ib:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.ib:disabled{opacity:.4;cursor:default}
+.ihead h3{font-size:1.25rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.ihead .hst{padding:0}
+.itabs{padding:0 20px;gap:0 6px;background:var(--surface)}
+.itabs .tab{padding:11px 10px 10px;font-size:.92rem}
+.imain{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-rows:auto minmax(0,1fr);align-content:start}
+.imain>.itabs{position:sticky;top:0;z-index:2}
+.ipane{padding:20px 24px 24px;display:grid;gap:18px;align-content:start;border:0;min-width:0}
+.ipane .mtext{max-height:none}
+.ifoot .decide{border-top:1px solid var(--line);padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0;background:var(--surface-2)}
+.ifoot.answered .decide{background:var(--accent-soft)}
+@media (max-width:560px){
+  .rhead{grid-template-columns:minmax(0,1fr);position:relative}
+  .dopen{position:absolute;right:12px;top:12px;grid-area:auto}
+  .hrow{grid-template-columns:minmax(0,1fr)}
+  #idlg{width:100vw;height:100dvh;border:0;border-radius:0}
+  .ibox{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .ihead{padding:10px 16px 12px}
+  .ihead h3{font-size:1.08rem}
+  .itabs{padding:0 8px}
+  .ipane{padding:16px}
+  .ifoot .decide{padding:10px 16px}
+}
+/* the comment is an optional extra on any answer, and shows on the card once written */
+.ansline{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+.decide .mine{flex:none}
+.addc{border:0;background:none;padding:4px 0;min-height:30px;font-size:.84rem;color:var(--fg-2)}
+.addc:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.note-b{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:start;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:8px 12px}
+.note-b .k{grid-column:1/-1;font-size:.76rem;font-weight:600;color:var(--fg-2)}
+.note-b p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem;color:var(--fg)}
+.note-b span:last-child{display:flex;gap:4px}
+.note-b button{border:0;background:none;color:var(--accent);font-size:.82rem;padding:2px 6px;min-height:28px}
+.note-b button:hover{text-decoration:underline}
+.note-b.can{cursor:text}
+.note-b.can:hover{border-color:var(--accent)}
+.cbox textarea{background:var(--surface);font-size:1rem}
+@media (max-width:560px){
+  .addc,.note-b button{min-height:40px}
+}
+/* one list; every card shows who must act, always in the same place */
+.own{display:inline-flex;align-items:center;gap:9px;min-width:0;line-height:1.25}
+.own i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font-style:normal;font-weight:600;font-size:.88rem;color:var(--fg-2)}
+.own b{display:block;font-size:.92rem;font-weight:600}
+.own small{display:block;font-size:.76rem;color:var(--fg-3)}
+.own.you i{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.own.you b{color:var(--accent)}
+.own.team i{border-radius:10px}
+.rhead{grid-template-columns:3.9rem minmax(0,1fr) 9.2rem auto}
+.rhead .own{grid-column:3;grid-row:1/span 2;align-self:center}
+.dopen{grid-column:4}
+.ibar .own{margin:0 auto 0 12px}
+.ibar .own i{width:28px;height:28px;font-size:.78rem}
+.ibar .rid{margin-right:0}
+.ihead.closed .rid{margin-right:auto}
+.switch{flex-wrap:wrap}
+.lead{font-size:.9rem;color:var(--fg-3)}
+#pbar{display:grid;gap:10px}
+#pbar .ph{display:flex;flex-wrap:wrap}
+article.row[hidden]{display:none}
+@media (max-width:560px){
+  .rhead{grid-template-columns:minmax(0,1fr)}
+  .rhead .own{position:absolute;right:48px;top:12px;grid-area:auto;gap:7px}
+  .rhead .own i{width:30px;height:30px;font-size:.8rem}
+  .rhead .own small,.ibar .own small{display:none}
+  .ibar .own{margin-left:6px;gap:6px}
+  .ibar .pos{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
 </style>
 
 <div class="wrap">
@@ -373,41 +479,43 @@ details.hist-all .mb-why .rich code{background:var(--surface-2)}
     <div class="eyebrow"><span>{{KEY}} · {{TICKET_TITLE}}</span><span class="stamp" id="stamp">{{VERSION}}</span></div>
     <h1>Open Actions</h1>
     <p class="status" id="status"></p>
+    <div class="blockers" id="blockers"></div>
     <div class="stages" id="stages" aria-label="Stages"></div>
 {{SAMPLE_NOTE}}
   </header>
 
-  <div class="switch" role="group" aria-label="Show actions for" id="switch">
-    <span class="fl">Show</span>
-    <button class="sbtn" type="button" data-show-group="all" aria-pressed="true">All open</button>
-    <button class="sbtn" type="button" data-show-group="you" aria-pressed="false">You</button>
-    <button class="sbtn" type="button" data-show-group="others" aria-pressed="false">Others</button>
-    <button class="sbtn" type="button" data-show-group="team" aria-pressed="false">Xel</button>
-    <span class="fold"><button type="button" id="open-all">Open all</button><button type="button" id="close-all">Close all</button></span>
-    <button class="primary" type="button" id="send-top" disabled>Send all my answers</button>
-  </div>
+  <div class="switch" role="group" aria-label="Show actions for" id="switch"></div>
 
-  <section class="group" data-group="you" aria-labelledby="g-you"></section>
-  <section class="group" data-group="others" aria-labelledby="g-others"></section>
-  <section class="group" data-group="team" aria-labelledby="g-team"></section>
+  <section class="group" aria-labelledby="g-open">
+    <h2 class="sr" id="g-open">Open</h2>
+    <div id="pbar"></div>
+    <div class="group" id="open-list"></div>
+  </section>
 
-  <div class="hist-sep" role="separator" aria-label="Open actions end here; history follows"><span>Open actions end here · history below</span></div>
-  <details class="hist-all" id="history" open></details>
+</div>
+
+<section class="hist-zone" aria-labelledby="h-title"><div class="wrap">
+  <div id="history"></div>
 
   <footer class="foot">
     <span>Internal page. Built from the ticket's action list (actions.md). Xel's routine work, like each loop's tests and reviews, is on Team Status.</span>
     <span class="mono" id="stamp2">{{VERSION}}</span>
   </footer>
-</div>
+</div></section>
 
-<div class="sendbar" id="sendbar">
+<div class="sendbar" id="sendbar" hidden>
   <div class="sin">
     <p class="scount" id="scount"></p>
     <button class="btn" type="button" id="clear-all">Clear</button>
-    <button class="primary" type="button" id="send-all" disabled>Send all as one batch</button>
+    <button class="primary" type="button" id="send-all" disabled>Send to Raynor</button>
   </div>
 </div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
+<dialog id="idlg" aria-labelledby="i-title"><div class="ibox">
+  <header class="ihead" id="i-head"></header>
+  <div class="imain" id="i-main"></div>
+  <footer class="ifoot" id="i-foot"></footer>
+</div></dialog>
 <dialog id="cdlg" aria-labelledby="cdlg-title"><div class="dlg">
   <div class="dlg-h"><h3 id="cdlg-title">Copy this text</h3><button class="btn" type="button" data-close>Close</button></div>
   <p>The browser blocked the clipboard. The text is selected: press Ctrl+C (⌘C on a Mac).</p>
@@ -425,6 +533,18 @@ var D=JSON.parse(document.getElementById('oa-data').textContent);
 var TICKET=D.key, TOPIC=D.topic, HEADLINE=D.headline;
 var PEOPLE=D.people, SECTIONS=D.sections, A=D.actions;
 var TYPES={ask:'Ask',check:'Check',follow:'Follow',do:'Do',run:'Run'};
+/* what the reader sees for each type: a word and an icon (24x24, stroked) */
+var KINDS={
+  ask:['Question','<path d="M8 8.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.3v.5"/><path d="M12 19.5v.01"/>'],
+  check:['Check','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.5"/>'],
+  follow:['Follow-up','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
+  do:['To do','<path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 5h3v3H3zM3 16h3v3H3z"/>'],
+  run:['Run','<path d="M7 4.5v15l12-7.5z"/>']
+};
+function kind(a,small){
+  var k=KINDS[a.type];
+  return '<span class="ty '+a.type+'"'+(small?' title="'+k[0]+'"':'')+'><i aria-hidden="true"><svg viewBox="0 0 24 24">'+k[1]+'</svg></i><span'+(small?' class="sr"':'')+'>'+k[0]+'</span></span>';
+}
 
 var byId={}; A.forEach(function(a){byId[a.id]=a;});
 var secById={}; SECTIONS.forEach(function(s){secById[s.id]=s;});
@@ -479,8 +599,10 @@ var live=A.filter(isLive), blockers=live.filter(isBlocking);
 var bwho=[]; blockers.forEach(function(a){var n=first(a.who); if(bwho.indexOf(n)<0) bwho.push(n);});
 var GATE={'Blocks plan':'the plan','Blocks PR':'the PR','Blocks deploy':'the deploy','Blocks release':'the release','Blocks eval':'the eval'};
 var waits={}; blockers.forEach(function(a){var g=GATE[a.blocks]||a.blocks.replace('Blocks ',''); (waits[g]=waits[g]||[]).push(first(a.who));});
-var wtxt=Object.keys(waits).map(function(g){var w=waits[g].filter(function(x,i,arr){return arr.indexOf(x)===i;}); return '<b class="red">'+esc(g)+' waits on '+waits[g].length+'</b>: '+esc(w.join(', '));}).join(' · ');
-el('status').innerHTML=esc(HEADLINE)+' <b>'+live.length+' open</b>'+(wtxt?' · '+wtxt+'.':' · nothing blocks a gate.')+' '+A.filter(function(a){return !isLive(a);}).length+' closed.';
+el('status').innerHTML=esc(HEADLINE)+' <b>'+live.length+' open</b>, '+A.filter(function(a){return !isLive(a);}).length+' closed.';
+el('blockers').innerHTML=Object.keys(waits).map(function(g){
+  return '<div class="bk"><b>'+esc(g.charAt(0).toUpperCase()+g.slice(1))+' waits on</b>'+blockers.filter(function(a){return (GATE[a.blocks]||a.blocks.replace('Blocks ',''))===g;}).map(function(a){return '<button class="jump" type="button" data-jump="'+a.id+'">'+esc(first(a.who))+' <code>'+a.id+'</code></button>';}).join('')+'</div>';
+}).join('')||'<p class="note">Nothing blocks a gate.</p>';
 el('stages').innerHTML=SECTIONS.slice().reverse().map(function(s,i){
   var n=A.filter(function(a){return a.sec===s.id&&isLive(a);}).length;
   var cls=s.current?'now':(n?'open':'');
@@ -543,7 +665,7 @@ function sharedNote(opts){
 function optsCard(a){
   if(!a.options) return '';
   var sn=sharedNote(a.options);
-  return '<ul>'+a.options.map(function(o){return '<li><b>'+esc(o[0])+(o[2]?' (recommended)':'')+'</b>: '+esc(o[1])+(sn===null?chgHTML(o[3]):'')+'</li>';}).join('')+'</ul>'+(sn===null?'':'<p class="chg-none">'+refs(sn)+'</p>');
+  return '<div class="ochs">'+a.options.map(function(o,i){return '<div class="och" data-och="'+a.id+'" data-i="'+i+'"><div class="och-h"><b>'+esc(o[0])+'</b>'+(o[2]?'<span class="rec">Recommended</span>':'')+'<button class="btn" type="button" data-choose="'+a.id+'" data-i="'+i+'" aria-pressed="false" aria-label="Choose: '+esc(o[0])+'">Choose</button></div><p>'+esc(o[1])+'</p>'+(sn===null?chgHTML(o[3]):'')+'</div>';}).join('')+'</div>'+(sn===null?'':'<p class="chg-none">'+refs(sn)+'</p>');
 }
 function sendable(a){return isLive(a)&&(a.type==='ask'||a.type==='check')&&!!PEOPLE[a.who].at;}
 function sendList(k){return A.filter(function(a){return a.who===k&&sendable(a);}).sort(function(x,y){return (isBlocking(y)?1:0)-(isBlocking(x)?1:0);});}
@@ -562,7 +684,7 @@ function msgBox(list,who,uid){
   return h+'</div>';
 }
 
-/* "explain", the "In short" layer at the top of an open card: a TL;DR, small visual blocks
+/* "explain", the "In short" layer at the top of an item: a TL;DR, small visual blocks
    (points, compare, table, flow, note), then why it matters. Short texts use inline(): escaped, `code`, Q<n>/A<n> tooltips.
    The long background stays in context and example (light markup, rich()). Never copied into messages. */
 function xLane(l){
@@ -590,8 +712,8 @@ function explainHTML(a){
   return '<div class="xp"><p class="xp-tldr"><span class="xk">In short</span>'+inline(x.tldr)+'</p>'+(x.blocks||[]).map(xBlock).join('')+'<div class="xp-why"><span class="xk">Why it matters</span>'+rich(a.why)+'</div></div>';
 }
 
-/* the collapsible "more" block, shared by open rows and history rows.
-   With "explain", the In short layer (and Why it matters) shows at the top of an open card, so here only the background follows;
+/* the background: a tab of an open item, and the whole body of a closed one.
+   With "explain", the In short layer (and Why it matters) is on the Details tab of an open item, so here only the background follows;
    a closed card shows the In short layer here, first. */
 function moreBody(a){
   var h='<div class="mbody">';
@@ -620,64 +742,107 @@ function moreBody(a){
 
 /* open rows */
 function groupOf(a){return a.who==='user'?'you':(PEOPLE[a.who].group==='Team'?'team':'others');}
+/* who must act: "You" stands out, people are round, Xel's own members are square */
+function ownerHTML(a){
+  var g=groupOf(a), p=PEOPLE[a.who], n=g==='you'?'You':first(a.who), role=g==='you'?'your move':(p.label.split(' · ')[1]||'');
+  return '<span class="own '+g+'"><i aria-hidden="true">'+esc(n.charAt(0))+'</i><span><b>'+esc(n)+'</b>'+(role?'<small>'+esc(role)+'</small>':'')+'</span></span>';
+}
+function titleHTML(a){var o=OPEN[a.id]; return '<span class="verb">'+esc(o.verb)+'</span> '+refs(o.line);}
+function metaHTML(a){var o=OPEN[a.id]; return (isBlocking(a)?'<span class="chip blk">'+esc(a.blocks)+'</span>':'')+(o.planned?'<span class="chip plan">Planned</span>':'')+'<span>'+refs(o.meta)+'</span>';}
+/* the answer strip: on the card (px '') and in the dialog (px 'd-'); paint() keeps both the same */
+function decideHTML(a,px){
+  var id=a.id;
+  return '<div class="decide" role="group" aria-label="Your answer to '+id+'"><p class="means"><b>If you approve:</b> '+refs(OPEN[id].approve)+'</p>'
+    +'<div class="dbtns"><button class="dbtn" type="button" data-dec="approve" data-id="'+id+'" aria-pressed="false">Approve</button><button class="dbtn" type="button" data-dec="skip" data-id="'+id+'" aria-pressed="false" title="Leave it as it is">Skip</button></div>'
+    +'<div class="ansline"><span class="mine" id="m-'+px+id+'" aria-live="polite"></span><button class="addc" type="button" id="ac-'+px+id+'" data-cedit="'+px+id+'">+ Add a comment (optional)</button></div>'
+    +'<div class="note-b" id="n-'+px+id+'" hidden><span class="k"></span><p></p><span><button type="button" data-cedit="'+px+id+'" aria-label="Edit your comment on '+id+'">Edit</button><button type="button" data-cdel="'+id+'" aria-label="Remove your comment on '+id+'">Remove</button></span></div>'
+    +'<div class="cbox" id="cb-'+px+id+'" hidden><label class="means" for="c-'+px+id+'"><b>Your comment on '+id+'</b> (optional, goes with your answer)</label><textarea id="c-'+px+id+'" data-note="'+id+'" maxlength="600"></textarea><div class="crow"><button class="btn" type="button" data-save="'+px+id+'">Done</button><span>Kept on this device until you send.</span></div></div></div>';
+}
 function row(a){
-  var o=OPEN[a.id], cls=isBlocking(a)?'blocking':(groupOf(a)==='others'?'waiting':'');
-  var h='<article class="row '+cls+'" id="r-'+a.id+'"><details class="rfold"><summary>';
-  h+='<p class="rline"><span class="rid">'+a.id+'</span><span class="verb">'+esc(o.verb)+'</span> '+refs(o.line)+'</p>';
-  h+='<p class="rmeta">'+(isBlocking(a)?'<span class="chip blk">'+esc(a.blocks)+'</span>':'')+(o.planned?'<span class="chip plan">Planned</span>':'')+'<span>'+refs(o.meta)+'</span></p></summary><div class="rbody">'+(a.explain?explainHTML(a):'');
-  if(a.type==='ask'||a.type==='check'){
-    h+='<div class="preview"><span class="pl">'+(a.type==='ask'?'The question':'The check')+(PEOPLE[a.who].at?' · to '+esc(PEOPLE[a.who].at):'')+'</span><p>'+esc(a.text)+'</p>'+optsCard(a)+'<p class="recline">'+esc(askLine(a))+'</p></div>';
-    if(sendable(a)) h+='<div class="msgwrap"><span class="k">Message to '+esc(PEOPLE[a.who].at)+'</span>'+msgBox([a],a.who,a.id)+'</div>';
-  }
+  var cls=isBlocking(a)?'blocking':(groupOf(a)==='others'?'waiting':'');
+  return '<article class="row '+cls+'" id="r-'+a.id+'" data-open="'+a.id+'"><div class="rhead">'+kind(a)
+    +'<p class="rline"><span class="rid">'+a.id+'</span>'+titleHTML(a)+'</p><p class="rmeta">'+metaHTML(a)+'</p>'+ownerHTML(a)
+    +'<button class="dopen" type="button" aria-haspopup="dialog" aria-label="Open '+a.id+'">›</button></div>'+decideHTML(a,'')+'</article>';
+}
+
+/* the item dialog: header (type, title, state, previous and next), tabs when there is more than one part, and the answer strip */
+function panesOf(a){
+  if(!isLive(a)) return [['Details',moreBody(a)]];
+  var ask=a.type==='ask'||a.type==='check', h=a.explain?explainHTML(a):'';
+  if(ask) h+='<div class="preview"><span class="pl">'+(a.type==='ask'?'The question':'The check')+(PEOPLE[a.who].at?' · to '+esc(PEOPLE[a.who].at):'')+'</span><p>'+esc(a.text)+'</p>'+optsCard(a)+'<p class="recline">'+esc(askLine(a))+'</p></div>';
   if(a.change) h+='<div class="whatchg"><span class="k">What changes</span>'+chgHTML(a.change)+'</div>';
-  h+=moreBody(a)+'</div></details>';
-  h+='<div class="decide" role="group" aria-label="Your answer to '+a.id+'">';
-  h+='<div class="dbtns"><button class="dbtn" type="button" data-dec="approve" data-id="'+a.id+'" aria-pressed="false">Approve</button><button class="dbtn" type="button" data-dec="skip" data-id="'+a.id+'" aria-pressed="false">Skip</button><button class="dbtn" type="button" data-ctoggle="'+a.id+'" aria-expanded="false" aria-controls="cb-'+a.id+'">Comment</button><span class="mine" id="m-'+a.id+'" aria-live="polite"></span></div>';
-  h+='<p class="means"><b>Approve</b> = '+refs(o.approve)+' <b>Skip</b> = leave it as it is.</p>';
-  h+='<div class="cbox" id="cb-'+a.id+'" hidden><label class="means" for="c-'+a.id+'">A note for Raynor on '+a.id+'</label><textarea id="c-'+a.id+'" maxlength="600"></textarea><div class="crow"><button class="btn" type="button" data-save="'+a.id+'">Save</button><span>Saved on this device until you send.</span></div></div>';
-  return h+'</div></article>';
+  if(!ask&&!a.explain) return [['Details',moreBody(a)+h]];
+  var p=[['Details',h]];
+  if(sendable(a)) p.push(['Message to '+PEOPLE[a.who].at,msgBox([a],a.who,a.id)]);
+  p.push(['Background',moreBody(a)]);
+  return p;
 }
-var GROUPS={
-  you:{title:'Needs you',sub:'Approve, skip or comment on each, then press Send all at the bottom. Open a card for its details.'},
-  others:{title:'Waiting on others',sub:'By person, blocking first. Open a card to copy its message, or use Copy all to send a person one message with everything. You can also answer here for Raynor.'},
-  team:{title:'Xel follows up',sub:'Nothing you must do; approve or comment if you want to change the plan.'}
-};
-function order(a,b){return (isBlocking(b)?1:0)-(isBlocking(a)?1:0)||(OPEN[a.id].planned?1:0)-(OPEN[b.id].planned?1:0);}
-/* Waiting on others: one block per person, in the order of their most urgent card, with one combined message */
-function byPerson(items){
-  var keys=[]; items.forEach(function(a){if(keys.indexOf(a.who)<0) keys.push(a.who);});
-  return keys.map(function(k){
-    var p=PEOPLE[k], mine=items.filter(function(a){return a.who===k;}), sl=sendList(k), role=p.label.split(' · ')[1];
-    var h='<div class="pgroup"><div class="ph"><b>'+esc(p.at||p.short)+'</b><span>'+(role?esc(role)+' · ':'')+mine.length+' open</span></div>';
-    if(sl.length) h+='<details class="copyall"><summary>Copy all for '+esc(p.at)+': '+(sl.length===1?'1 item':sl.length+' items in one message')+'</summary>'+msgBox(sl,k,'all-'+k)+'</details>';
-    return h+mine.map(row).join('')+'</div>';
-  }).join('');
+var idlg=null, current=null;
+function siblings(a){return Array.prototype.map.call(document.querySelectorAll(isLive(a)?'article.row:not([hidden])':'.hrow'),function(n){return n.id.slice(2);});}
+function flushNote(){var ta=idlg.querySelector('[data-note]'); if(ta&&ta.value.trim()!==((answers[ta.dataset.note]||{}).text||'').trim()) setAns(ta.dataset.note,{text:ta.value.trim()});}
+function openItem(id){
+  var a=byId[id], on=isLive(a), list, i, p=panesOf(a);
+  if(!idlg) idlg=el('idlg');
+  if(current) flushNote();
+  current=id; list=siblings(a); i=list.indexOf(id);
+  el('i-head').className='ihead'+(on?'':' closed'+(a.status==='dropped'?' dropped':''));
+  el('i-head').innerHTML='<div class="ibar">'+kind(a)+'<span class="rid">'+id+'</span>'+(on?ownerHTML(a):'')+'<span class="pos">'+(i+1)+' of '+list.length+(on?' open':' closed')+'</span>'
+    +'<button class="ib" type="button" data-step="'+(list[i-1]||'')+'" data-dir="-1" aria-label="Previous item"'+(i>0?'':' disabled')+'>‹</button><button class="ib" type="button" data-step="'+(list[i+1]||'')+'" data-dir="1" aria-label="Next item"'+(i<list.length-1?'':' disabled')+'>›</button><button class="ib" type="button" data-iclose aria-label="Close">✕</button></div>'
+    +'<h3 id="i-title">'+(on?titleHTML(a):esc(TOPICS[id]||a.text))+'</h3><p class="rmeta">'+(on?metaHTML(a):'<span class="hst">'+(a.status==='dropped'?'– ':'✓ ')+stateText(a)+'</span><span>'+esc(a.decided)+', '+esc(a.when)+'</span>')+'</p>';
+  el('i-main').innerHTML=(p.length>1?'<div class="tabs itabs" role="tablist" aria-label="Parts of '+id+'">'+p.map(function(x,n){return '<button type="button" class="tab" role="tab" id="it-'+n+'" aria-controls="ip-'+n+'" aria-selected="'+(n===0)+'" tabindex="'+(n?-1:0)+'">'+esc(x[0])+'</button>';}).join('')+'</div>':'')
+    +p.map(function(x,n){return '<div class="ipane" id="ip-'+n+'"'+(p.length>1?' role="tabpanel" aria-labelledby="it-'+n+'"':'')+(n?' hidden':'')+'>'+x[1]+'</div>';}).join('');
+  el('i-foot').innerHTML=on?decideHTML(a,'d-'):'';
+  el('i-main').scrollTop=0;
+  if(on) paint(id);
+  if(!idlg.open) idlg.showModal();
 }
-Object.keys(GROUPS).forEach(function(g){
-  var items=live.filter(function(a){return groupOf(a)===g;}).sort(order);
-  document.querySelector('[data-group="'+g+'"]').innerHTML='<div class="gh"><h2 id="g-'+g+'">'+GROUPS[g].title+'</h2><span class="gn">'+items.length+'</span><p>'+GROUPS[g].sub+'</p></div>'+(items.length?(g==='others'?byPerson(items):items.map(row).join('')):'<p class="empty">Nothing here.</p>');
+function step(dir){
+  var b=idlg.querySelector('[data-dir="'+dir+'"]'); if(!b||b.disabled) return;
+  openItem(b.dataset.step);
+  var n=idlg.querySelector('[data-dir="'+dir+'"]'); (n.disabled?idlg.querySelector('[data-iclose]'):n).focus();
+}
+/* one list: yours first, then what blocks, then the rest, then what Xel follows up */
+var RANK={you:0,others:2,team:3};
+function rank(a){var g=groupOf(a); return g==='others'&&isBlocking(a)?1:RANK[g];}
+var openItems=live.slice().sort(function(a,b){return rank(a)-rank(b)||(OPEN[a.id].planned?1:0)-(OPEN[b.id].planned?1:0);});
+el('open-list').innerHTML=openItems.length?openItems.map(row).join(''):'<p class="empty">Nothing is open.</p>';
+/* the filter: everyone who has an open item; Xel's own members count as one */
+function filterKey(a){var g=groupOf(a); return g==='others'?'p:'+a.who:g;}
+var keys=[]; openItems.forEach(function(a){var k=filterKey(a); if(keys.indexOf(k)<0) keys.push(k);});
+function keyName(k){return k==='all'?'All':(k==='you'?'You':(k==='team'?'Xel':first(k.slice(2))));}
+el('switch').innerHTML=['all'].concat(keys).map(function(k){
+  return '<button class="sbtn" type="button" data-show-group="'+esc(k)+'" aria-pressed="false">'+esc(keyName(k))+'<span>'+openItems.filter(function(a){return k==='all'||filterKey(a)===k;}).length+'</span></button>';
+}).join('');
+function showGroup(k){
+  document.querySelectorAll('[data-show-group]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.showGroup===k));});
+  openItems.forEach(function(a){el('r-'+a.id).hidden=k!=='all'&&filterKey(a)!==k;});
+  var h='<p class="lead">'+(k==='all'?'Yours first, then what blocks. ':'')+'Approve or skip, with a comment if you want, then send them together. Skip leaves an item as it is.</p>', who=k.slice(2), sl=k.slice(0,2)==='p:'?sendList(who):[];
+  if(sl.length>1) h='<div class="ph"><span>'+sl.length+' items for '+esc(first(who))+'</span><button class="btn" type="button" data-all="all-'+who+'" aria-expanded="false" aria-controls="x-all-'+who+'">One message for all '+sl.length+'</button></div><div id="x-all-'+who+'" hidden>'+msgBox(sl,who,'all-'+who)+'</div>';
+  el('pbar').innerHTML=h;
+}
+showGroup('all');
+el('blockers').addEventListener('click',function(e){
+  var b=e.target.closest('[data-jump]'); if(!b) return;
+  showGroup('all');
+  openItem(b.dataset.jump);
 });
 el('switch').addEventListener('click',function(e){
   var b=e.target.closest('[data-show-group]'); if(!b) return;
-  var g=b.dataset.showGroup;
-  document.querySelectorAll('[data-show-group]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
-  document.querySelectorAll('section[data-group]').forEach(function(s){s.hidden=g!=='all'&&s.dataset.group!==g;});
+  showGroup(b.dataset.showGroup);
 });
 
-el('open-all').addEventListener('click',function(){document.querySelectorAll('details.rfold').forEach(function(d){d.open=true;});});
-el('close-all').addEventListener('click',function(){document.querySelectorAll('details.rfold').forEach(function(d){d.open=false;});});
-/* history: every closed item folds open in place */
+/* history: every closed item with its result, always visible; a line opens the item in the dialog */
 var closed=A.filter(function(a){return !isLive(a);});
-var hh='<summary><h2>History</h2><span>'+closed.length+' closed: done, answered or dropped · nothing to do here · by stage, newest first</span></summary><div class="hbody">';
+var hh='<div class="hhead"><h2 id="h-title">History</h2><p>'+(closed.length?closed.length+' closed. Nothing to do here. By stage, newest first.':'Nothing is closed yet.')+'</p></div>';
 SECTIONS.forEach(function(s){
   var items=closed.filter(function(a){return a.sec===s.id;});
   if(!items.length) return;
   hh+='<div class="hstage"><b>'+esc(s.title)+'</b><span>'+esc(s.when)+'</span></div>';
   hh+=items.map(function(a){
-    return '<details class="hrow'+(a.status==='dropped'?' dropped':'')+'" id="r-'+a.id+'"><summary><span class="hid">'+a.id+'</span><span class="htxt"><b>'+esc(TOPICS[a.id]||a.text)+'</b> · <span class="hout">'+(a.status==='dropped'?'Dropped: ':'')+refs(a.outcome)+'</span><span class="hby">'+esc(a.decided)+', '+esc(a.when)+'</span></span></summary>'+moreBody(a)+'</details>';
+    return '<div class="hrow'+(a.status==='dropped'?' dropped':'')+'" id="r-'+a.id+'" data-open="'+a.id+'"><span class="hst">'+(a.status==='dropped'?'– ':'✓ ')+stateText(a)+'</span><span class="htxt"><span class="htop"><span class="hid">'+kind(a,true)+a.id+'</span><button class="htitle" type="button" aria-haspopup="dialog">'+esc(TOPICS[a.id]||a.text)+'</button></span><span class="hout">'+refs(a.outcome)+' <span class="hby">· '+esc(a.decided)+', '+esc(a.when)+'</span></span></span></div>';
   }).join('');
 });
-el('history').innerHTML=hh+'</div>';
+el('history').innerHTML=hh;
 
 /* reference tooltips: hover, keyboard focus, or a tap */
 var tip=el('tip'), tipFor=null;
@@ -693,8 +858,8 @@ function showTip(btn){
   var a=byId[btn.dataset.ref]; if(!a) return;
   tipFor=btn;
   var st=stateText(a), cls=isBlocking(a)?'blk':(isLive(a)?'live':'closed');
-  tip.innerHTML='<div class="tt"><b>'+a.id+'</b><span>'+esc(TYPES[a.type])+' · '+esc(PEOPLE[a.who].short)+' · '+esc(secById[a.sec].title)+'</span></div><div>'+esc(shortOf(a))+'</div><div class="ts '+cls+'">'+esc(st)+(isBlocking(a)?' · '+esc(a.blocks):'')+'</div>'+((a.status==='done'||a.status==='dropped')?'<div>'+esc(a.outcome)+'</div>':'');
-  tip.hidden=false;
+  tip.innerHTML='<div class="tt"><b>'+a.id+'</b><span>'+KINDS[a.type][0]+' · '+esc(PEOPLE[a.who].short)+' · '+esc(secById[a.sec].title)+'</span></div><div>'+esc(shortOf(a))+'</div><div class="ts '+cls+'">'+esc(st)+(isBlocking(a)?' · '+esc(a.blocks):'')+'</div>'+((a.status==='done'||a.status==='dropped')?'<div>'+esc(a.outcome)+'</div>':'');
+  topHost().appendChild(tip); tip.hidden=false;
   var r=btn.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight, vw=document.documentElement.clientWidth, vh=window.innerHeight;
   var left=Math.min(Math.max(12,r.left+r.width/2-tw/2),vw-tw-12);
   var top=r.bottom+8; if(top+th>vh-12) top=Math.max(12,r.top-th-8);
@@ -714,21 +879,34 @@ function load(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var answers=load(KEY), sent=load(SENTKEY);
 function answered(){return Object.keys(answers).filter(function(id){var x=answers[id]; return byId[id]&&isLive(byId[id])&&(x.dec||x.text);});}
-function describe(x){return [x.dec==='approve'?'Approve':(x.dec==='skip'?'Skip':''),x.text?'comment':''].filter(Boolean).join(' + ');}
+function describe(x){return x.dec==='approve'?'Approve':(x.dec==='skip'?'Skip':(x.dec==='choose'?'Choose \u201c'+x.opt+'\u201d':'Comment, no decision yet'));}
 function paint(id){
-  var x=answers[id]||{}, m=el('m-'+id); if(!m) return;
+  var x=answers[id]||{}, any=!!(x.dec||x.text);
   document.querySelectorAll('[data-id="'+id+'"][data-dec]').forEach(function(b){b.setAttribute('aria-pressed',String(x.dec===b.dataset.dec));});
-  var ta=el('c-'+id); if(ta&&document.activeElement!==ta) ta.value=x.text||'';
-  if(x.dec||x.text){m.className='mine'; m.textContent=describe(x)+' · not sent yet';}
-  else if(sent[id]){m.className='mine sent'; m.textContent='Sent to Raynor '+sent[id];}
-  else m.textContent='';
+  el('r-'+id).classList.toggle('answered',any); if(current===id) el('i-foot').classList.toggle('answered',any); else if(!current) el('i-foot').classList.remove('answered');
+  document.querySelectorAll('[data-och="'+id+'"]').forEach(function(c){
+    var on=x.dec==='choose'&&byId[id].options[c.dataset.i][0]===x.opt, b=c.querySelector('button');
+    c.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); b.textContent=on?'Chosen':'Choose';
+  });
+  ['','d-'].forEach(function(px){
+    var m=el('m-'+px+id), ta=el('c-'+px+id); if(!m) return;
+    var s=sent[id], old=!any&&s?(typeof s==='string'?{when:s}:s):null, text=(any?x.text:old&&old.text)||'', box=!el('cb-'+px+id).hidden, n=el('n-'+px+id);
+    if(document.activeElement!==ta) ta.value=x.text||'';
+    m.className='mine'+(old?' sent':'');
+    m.textContent=any?describe(x)+' · not sent yet':(old?'Sent to Raynor '+old.when+(old.what?': '+old.what:''):'');
+    n.hidden=box||!text.trim();
+    n.querySelector('.k').textContent=old?'Your comment (sent)':'Your comment';
+    n.querySelector('p').textContent=text.trim();
+    n.lastElementChild.hidden=!!old; n.classList.toggle('can',!old);
+    el('ac-'+px+id).hidden=box||(any&&!!text.trim());
+  });
 }
 function paintBar(){
   var n=answered().length;
-  ['send-all','send-top'].forEach(function(id){var b=el(id); b.disabled=n===0;});
-  el('send-top').textContent=n?'Send all my answers ('+n+')':'Send all my answers';
+  el('send-all').disabled=n===0; el('sendbar').hidden=n===0;
+
   el('clear-all').hidden=n===0;
-  el('scount').innerHTML=n?'<b>'+n+' answer'+(n===1?'':'s')+' ready to send</b><small>Saved on this device. One press sends them all to Raynor\u2019s session as one batch.</small>':'<b>No answers yet</b><small>Approve, skip or comment on any card; your answers collect here.</small>';
+  el('scount').innerHTML=n?'<b>'+n+' answer'+(n===1?'':'s')+' ready to send</b><small>Saved on this device. One press sends them all together.</small>':'<b>No answers yet</b><small>Approve, skip or comment on any card; your answers collect here.</small>';
 }
 live.forEach(function(a){paint(a.id);}); paintBar();
 function setAns(id,patch){var x=answers[id]||{}; Object.keys(patch).forEach(function(k){x[k]=patch[k];}); if(!x.dec&&!x.text) delete answers[id]; else answers[id]=x; store(KEY,answers); paint(id); paintBar();}
@@ -740,7 +918,7 @@ function summaryText(){
   ids.forEach(function(id){
     var x=answers[id], a=byId[id];
     t+='\n- '+id+' ('+TYPES[a.type]+', '+PEOPLE[a.who].short+': '+(TOPICS[id]||OPEN[id].verb+' '+OPEN[id].line).slice(0,90)+') — ';
-    t+=x.dec==='approve'?'Approve: '+OPEN[id].approve:(x.dec==='skip'?'Skip.':'No decision.');
+    t+=x.dec==='approve'?'Approve: '+OPEN[id].approve:(x.dec==='skip'?'Skip.':(x.dec==='choose'?'Choose: '+x.opt+'.':'No decision.'));
     if(x.text) t+='\n  Comment: '+x.text.replace(/\s+/g,' ').trim();
   });
   if(new Blob([t]).size>4000) t=t.slice(0,3900)+'\n[cut: too long for one message]';
@@ -748,11 +926,13 @@ function summaryText(){
 }
 var comments=null;
 var ready=(window.claude&&window.claude.use)?window.claude.use('comments').then(function(c){comments=c;}).catch(function(){}):Promise.resolve();
-function markSent(ids){var when=new Date().toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); ids.forEach(function(id){sent[id]=when; delete answers[id];}); store(SENTKEY,sent); store(KEY,answers); ids.forEach(paint); paintBar();}
+function markSent(ids){var when=new Date().toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); ids.forEach(function(id){var x=answers[id]; sent[id]={when:when,what:x.dec?describe(x):'',text:x.text||''}; delete answers[id];}); store(SENTKEY,sent); store(KEY,answers); ids.forEach(paint); paintBar();}
 function sendAll(btn){
+  document.querySelectorAll('.cbox').forEach(function(b){b.hidden=true;});
   var ids=answered(); if(!ids.length) return;
+  ids.forEach(paint);
   var text=summaryText();
-  ['send-all','send-top'].forEach(function(id){el(id).disabled=true;});
+  el('send-all').disabled=true;
   function fallback(why){paintBar(); say(why); plainCopy(text,'Raynor’s chat');}
   if(!comments){fallback('Sending is not available here, so the answers were copied: paste them in Raynor’s chat'); return;}
   comments.canSendToClaude().then(function(state){
@@ -762,18 +942,18 @@ function sendAll(btn){
     }).then(function(){markSent(ids); say('Sent to Raynor. The reply arrives in the comment thread.');});
   }).catch(function(err){
     var code=err&&err.code;
-    if(code==='consent_required'){paintBar(); say('Not sent: allow this page to comment as you, then press Send all again.');}
+    if(code==='consent_required'){paintBar(); say('Not sent: allow this page to comment as you, then press Send again.');}
     else if(code==='rate_limited'){paintBar(); say('Not sent: too many sends. Try again in a minute.');}
     else fallback('Not sent ('+(code||'error')+'): answers copied for Raynor’s chat');
   });
 }
 el('send-all').addEventListener('click',function(){sendAll(this);});
-el('send-top').addEventListener('click',function(){sendAll(this);});
 el('clear-all').addEventListener('click',function(){var ids=answered(); answers={}; store(KEY,answers); ids.forEach(paint); paintBar(); say('Cleared your saved answers');});
 
 /* copy */
 var toast=el('toast'), tt=null;
-function say(t){toast.textContent=t; toast.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove('on');},3200);}
+function topHost(){return idlg&&idlg.open?idlg:document.body;}
+function say(t){topHost().appendChild(toast); toast.textContent=t; toast.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove('on');},3200);}
 function fallbackDlg(text){var ta=el('ctext'); ta.value=text; var d=el('cdlg'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); ta.focus(); ta.select();}
 function plainCopy(plain,label){
   try{ navigator.clipboard.writeText(plain).then(function(){say('Copied for '+label);},function(){fallbackDlg(plain);}); }
@@ -789,6 +969,37 @@ function copy(msg,label){
   }catch(e){}
   plainCopy(msg.plain,label);
 }
+/* a click anywhere on an unsent comment edits it; the Edit button stays for the keyboard */
+document.addEventListener('click',function(e){
+  var n=e.target.closest('.note-b.can');
+  if(n&&!e.target.closest('button')&&!String(window.getSelection())) n.querySelector('[data-cedit]').click();
+});
+/* a comment is kept while it is typed, so sending or closing never loses it */
+document.addEventListener('input',function(e){var id=e.target.dataset&&e.target.dataset.note; if(id) setAns(id,{text:e.target.value.trim()?e.target.value:''});});
+/* open an item from its card or its history line; close with the button, Esc, or a click outside */
+document.addEventListener('click',function(e){
+  var o=e.target.closest('[data-open]');
+  /* the whole card opens it, except the controls that do something else */
+  var own=e.target.closest('.dopen,.htitle'), other=e.target.closest('button,a,textarea,label,.ref,.cbox,.note-b.can');
+  if(o&&(own||!other)&&!String(window.getSelection())) openItem(o.dataset.open);
+});
+idlg=el('idlg');
+idlg.addEventListener('click',function(e){
+  if(e.target===idlg||e.target.closest('[data-iclose]')) idlg.close();
+  else{var s=e.target.closest('[data-dir]'); if(s) step(+s.dataset.dir);}
+});
+idlg.addEventListener('keydown',function(e){
+  if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)||e.target.getAttribute('role')==='tab') return;
+  if(e.key==='ArrowRight') step(1); else if(e.key==='ArrowLeft') step(-1);
+});
+idlg.addEventListener('close',function(){
+  if(idlg.open||!current) return; /* already open again on another item */
+  if(tipFor) hideTip();
+  flushNote();
+  document.body.append(tip,toast);
+  var c=el('r-'+current); current=null;
+  c.scrollIntoView({block:'nearest'}); c.classList.remove('lit'); void c.offsetWidth; c.classList.add('lit');
+});
 var cd=el('cdlg'); cd.addEventListener('click',function(e){if(e.target.closest('[data-close]')||e.target===cd){if(cd.close) cd.close(); else cd.removeAttribute('open');}});
 
 /* message tabs: click, or the arrow keys, Home and End inside the tab list */
@@ -809,8 +1020,11 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b) return;
   if(b.classList.contains('ref')){ e.preventDefault(); if(tipFor===b) hideTip(); else showTip(b); return; }
   if(b.dataset.dec){var id=b.dataset.id, x=answers[id]||{}; setAns(id,{dec:x.dec===b.dataset.dec?'':b.dataset.dec}); return;}
-  if(b.dataset.ctoggle){var box=el('cb-'+b.dataset.ctoggle), open=box.hidden; box.hidden=!open; b.setAttribute('aria-expanded',String(open)); if(open) el('c-'+b.dataset.ctoggle).focus(); return;}
-  if(b.dataset.save){var id2=b.dataset.save; setAns(id2,{text:el('c-'+id2).value.trim()}); say(answers[id2]&&answers[id2].text?'Comment saved for '+id2:'Comment cleared for '+id2); return;}
+  if(b.dataset.choose){var ci=b.dataset.choose, on=b.getAttribute('aria-pressed')==='true'; setAns(ci,on?{dec:'',opt:''}:{dec:'choose',opt:byId[ci].options[b.dataset.i][0]}); return;}
+  if(b.dataset.all){var ab=el('x-'+b.dataset.all), ao=ab.hidden; ab.hidden=!ao; b.setAttribute('aria-expanded',String(ao)); return;}
+  if(b.dataset.cedit){var ce=b.dataset.cedit, ct=el('c-'+ce); el('cb-'+ce).hidden=false; paint(ct.dataset.note); ct.focus(); ct.setSelectionRange(ct.value.length,ct.value.length); return;}
+  if(b.dataset.cdel){setAns(b.dataset.cdel,{text:''}); say('Comment removed from '+b.dataset.cdel); return;}
+  if(b.dataset.save){var nt=el('c-'+b.dataset.save), id2=nt.dataset.note; el('cb-'+b.dataset.save).hidden=true; setAns(id2,{text:nt.value.trim()}); return;}
   if(b.getAttribute('role')==='tab'){selectTab(b,false); return;}
   if(b.dataset.copymsg){var mm=MSGS[b.dataset.copymsg]; copy(message(mm.list,mm.who,b.dataset.fmt),FMT[b.dataset.fmt]);}
 });
