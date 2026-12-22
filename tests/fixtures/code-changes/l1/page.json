@@ -1,0 +1,20 @@
+{
+ "key": "PROJ-123",
+ "version": "v1.0-20261118-0915",
+ "order": [
+  "notify_service/outbound/quiet_hours.py",
+  "notify_service/outbound/sms_sender.py"
+ ],
+ "requirements": [
+  {
+   "id": "AC1",
+   "short": "Hold at night",
+   "text": "No customer text goes out from 21:00 to 08:00, local time."
+  },
+  {
+   "id": "AC2",
+   "short": "Preview version",
+   "text": "The preview page shows its version."
+  }
+ ]
+}

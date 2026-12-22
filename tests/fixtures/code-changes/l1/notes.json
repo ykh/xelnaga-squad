@@ -1,0 +1,93 @@
+{
+ "2de5fe5c7a": {
+  "title": "Quiet hours module",
+  "does": [
+   "Names the rule: no customer texts from 21:00 to 08:00, local time."
+  ]
+ },
+ "bac502e53d": {
+  "title": "is_quiet_time(): the one rule",
+  "why": "Every text asks the same question, so the answer lives in one place.",
+  "does": [
+   "Turns the time into the store's own zone, then compares the hour."
+  ],
+  "examples": [
+   {
+    "given": "now = 2026-11-18 03:30 UTC",
+    "call": "is_quiet_time(now, \"America/Chicago\")",
+    "returns": "True",
+    "src": "reading",
+    "note": "It is 21:30 in Chicago."
+   }
+  ],
+  "used_by": [
+   {
+    "in": "SmsSender.send()",
+    "where": "notify_service/outbound/sms_sender.py:15",
+    "impact": "new",
+    "line": "if is_quiet_time(self.clock(), message[\"store_timezone\"]):"
+   }
+  ],
+  "tags": [
+   "AC1"
+  ]
+ },
+ "ea694eb965": {
+  "title": "Import the rule",
+  "does": [
+   "Brings <code>is_quiet_time</code> into the sender."
+  ]
+ },
+ "c4b8f16b05": {
+  "title": "The preview shows its version",
+  "does": [
+   "Prints the version and passes the page data to the script."
+  ],
+  "tags": [
+   "AC2"
+  ]
+ },
+ "6b7de15529": {
+  "title": "Night text is held",
+  "does": [
+   "Sends at 21:30 Chicago time and expects <code>held</code>."
+  ],
+  "tags": [
+   "AC1"
+  ],
+  "covers": [
+   "df3b467cd5"
+  ]
+ },
+ "df3b467cd5": {
+  "title": "send(): hold at night, send otherwise",
+  "why": "Every customer text passes through here.",
+  "does": [
+   "Returns <code>held</code> in quiet hours and does not call the gateway."
+  ],
+  "examples": [
+   {
+    "given": "msg = {\"phone\": \"555-0100\", \"body\": \"Hi\", \"store_timezone\": \"America/Chicago\"}; clock = 21:30 Chicago",
+    "call": "send(msg)",
+    "returns": "{\"status\": \"held\"}",
+    "src": "reading"
+   }
+  ],
+  "used_by": [
+   {
+    "in": "test_night_text_is_held",
+    "where": "tests/test_sms_sender.py:1–5",
+    "impact": "test"
+   }
+  ],
+  "tags": [
+   "AC1"
+  ]
+ },
+ "c7eeb32e06": {
+  "title": "README names the setting",
+  "does": [
+   "Adds one line under Settings."
+  ]
+ }
+}

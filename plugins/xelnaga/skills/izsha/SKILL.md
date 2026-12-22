@@ -69,7 +69,7 @@ Load the session tools with ToolSearch when needed (`mcp__ccd_session_mgmt__list
    - actions that need the user or block a gate (`Actions:` line), or `State: Waiting for answers` (a gate held until blocking actions close) → list them under **Needs you now** — "N actions need you", "N blocking" — even when someone else must act, since the user answers them on the ticket's Open Actions page.
 7. **Write `overview.md`**, then build and publish the page ([below](#the-overview-report-page)).
    - Use the builder in the [home folder](#home-folder): write the scan to `data/`, run `build.py`, publish `overview-page.html`. Each update changes data, not layout. The Update now button lives in `template.html`, so every update keeps it.
-   - **First publish:** `capabilities: {comments: {}}` (the full form). **Every republish:** leave `capabilities` out, so the declaration carries forward. A page published earlier without it needs one publish with it.
+   - The page needs the `comments` capability: see `pages.md` § Comments on a page.
 8. **Reply** in at most 5 lines: the counts, the top 3 items that need the user (each with a session link `[title](#local_…)`), and the page link.
 
 ## The Overview Report page

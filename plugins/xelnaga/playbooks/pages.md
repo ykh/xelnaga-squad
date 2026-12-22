@@ -17,6 +17,15 @@ How to build and publish a private page (a Claude Artifact) the reader can under
 - Publish only the pages your task names. When another result would read better as a page, offer it in one line; do not publish it on your own.
 - Pages start private. Sharing the link is the user's choice; never suggest posting it anywhere.
 
+## Comments on a page
+
+Open Actions and Code Changes send what the user writes to the session that **published** the page. For that the page needs the `comments` capability, in its full form: `{"comments": {}}`.
+
+- **Declare it with what the artifact tool offers:** its own declare step, or a `capabilities` value on the publish. Follow the tool's current instructions.
+- **A published page can gain it later:** declare it first, then publish the version that uses it. The link stays the same.
+- **Later publishes keep it.** Check that it is still declared after you take a page over.
+- Without it the page still works: it offers **Copy all** instead of sending.
+
 ## Content
 
 - **Main point first:** what the page is for and the key result, in the first lines.

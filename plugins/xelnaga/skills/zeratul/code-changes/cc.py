@@ -6,7 +6,9 @@
            nearest definition or Markdown heading), and write chunks.json and
            notes-skeleton.json.
   render   Join chunks.json, notes.json, page.json and content.html into the
-           page, and check that every changed line appears exactly once.
+           page, check that every changed line appears exactly once, that change
+           cards keep their ids, and that the page holds no active HTML, and
+           write cards.json (every card id ever used) beside the page.
 
 Formats: FORMAT.md next to this file. Standard library only. Never edits a
 repository: it only runs read-only git commands.
@@ -21,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+from html.parser import HTMLParser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 E = html.escape
@@ -564,6 +567,148 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 
 
+CARD_ID = re.compile(r'c[1-9][0-9]{0,5}')  # the page keeps comments only under ids of this form
+ACTIVE_TAGS = {'script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'base', 'form', 'meta',
+               # a browser reads what is inside these as plain text, so a tag can start where this parser sees none
+               'style', 'title', 'textarea', 'xmp', 'noscript', 'noembed', 'noframes', 'plaintext'}
+TEXT_ATTRS = {'title', 'alt', 'class', 'id'}  # shown or matched, never followed as an address
+
+
+class ContentScan(HTMLParser):
+    """Find the change cards and any active HTML in the page's content.
+
+    A page with comments can post as the reader, so a script that slips in
+    through a note or a section could too.
+
+    Attributes:
+        cards: One {id, title} per change card, in page order; id may be None.
+        active: One line per piece of active HTML, with the card, block or
+            section it is in.
+    """
+
+    def __init__(self, where='the top of the page'):
+        super().__init__()
+        self.cards, self.active = [], []
+        self.where, self.in_title = where, False
+
+    def scan(self, text):
+        """Read the whole text and return self."""
+        self.feed(text)
+        # feed() keeps back a tag or comment that never ends; a browser would run it into the page's own HTML
+        if re.match(r'<[a-zA-Z/!?]', self.rawdata):
+            self.active.append(f'a tag or comment that never ends in {self.where}: {self.rawdata[:60]!r}')
+        self.close()
+
+        return self
+
+    def handle_starttag(self, tag, attrs):
+        """Note where we are, start a card, and report a tag or attribute that can run code."""
+        first = {}
+        for name, value in attrs:  # a browser keeps the first of two equal attributes
+            first.setdefault(name, value or '')
+        classes, id_ = first.get('class', '').split(), first.get('id')
+        if 'change' in classes:
+            self.cards.append({'id': id_, 'title': ''})
+            self.where = f'card {id_ or "without an id"}'
+        elif id_ and (tag == 'section' or 'cw-row' in classes):
+            self.where = f'{"block" if "cw-row" in classes else "section"} {id_}'
+        if tag == 'h3' and self.cards and self.where.startswith('card') and not self.cards[-1]['title']:
+            self.in_title = True
+
+        if tag in ACTIVE_TAGS:
+            self.active.append(f'<{tag}> in {self.where}')
+        if '<' in self.get_starttag_text()[1:]:  # a browser may start another tag there
+            self.active.append(f'an unescaped < inside <{tag}> in {self.where}')
+        for name, value in attrs:
+            address = re.sub(r'[\x00-\x20]', '', value or '').lower()  # a browser ignores these in an address
+            if name.startswith('on') and len(name) > 2:
+                self.active.append(f'{name}= on <{tag}> in {self.where}')
+            elif 'javascript:' in address and name not in TEXT_ATTRS and not name.startswith(('aria-', 'data-')):
+                self.active.append(f'a javascript: address in {name}= on <{tag}> in {self.where}')
+
+    def handle_endtag(self, tag):
+        """Close a card's title, or the card."""
+        if tag == 'h3':
+            self.in_title = False
+        elif tag == 'article':
+            self.where = 'the text after a card'
+
+    def handle_data(self, data):
+        """Collect the title of the current card."""
+        if self.in_title:
+            self.cards[-1]['title'] += data
+
+    def handle_comment(self, data):
+        """Check a comment's text too: a browser can end a comment earlier than this parser does."""
+        self.active += ContentScan(f'a comment in {self.where}').scan(data).active
+
+    unknown_decl = handle_comment
+
+
+def check_cards(cards, prev):
+    """Compare the page's change cards with the last published ones.
+
+    A reader's comment is kept by card id, so an id must never come to mean another card.
+
+    Args:
+        cards: The {id, title} list from ContentScan.
+        prev: The last cards.json, {id: {title, on_page}}; empty when there is none.
+
+    Returns:
+        (record, errors, warnings). The record is the new cards.json: every id
+        ever used with its last title, and whether it is on this page.
+    """
+    errors, warns, now = [], [], {}
+    for card in cards:
+        id_, title = card['id'], ' '.join(card['title'].split())
+        if not id_:
+            errors.append(f'change card "{title}" has no id')
+        elif not CARD_ID.fullmatch(id_):
+            errors.append(f'change card id "{id_}" must be c and a number, for example c4')
+        elif not title:
+            errors.append(f'change card {id_} has no <h3> title')
+        elif id_ in now:
+            errors.append(f'change card id {id_} is used twice')
+        else:
+            now[id_] = title
+
+    for id_, title in now.items():
+        old = prev.get(id_)
+        if old and old['title'] == title:
+            continue
+        same = [o for o in prev if prev[o]['title'] == title]
+        if same and not any(now.get(o) == title for o in same):  # else two cards share the title
+            errors.append(f'change card "{title}" was {same[0]} and is now {id_}: keep its id')
+        elif old and not old['on_page']:
+            errors.append(f'change card id {id_} belonged to the removed card "{old["title"]}": '
+                          f'give "{title}" the next unused number')
+        elif old:
+            warns.append(f'{id_}: the card title changed from "{old["title"]}" to "{title}"; '
+                         'a different card needs a new id')
+
+    record = {i: {'title': c['title'], 'on_page': False} for i, c in prev.items()}
+    record.update({i: {'title': t, 'on_page': True} for i, t in now.items()})
+
+    return dict(sorted(record.items(), key=lambda x: int(x[0][1:]))), errors, warns
+
+
+def previous_cards(args):
+    """Load cards-prev.json from beside the --previous file.
+
+    Returns:
+        (cards, warnings); no cards and a warning when there is nothing to compare with,
+        as on the first render.
+    """
+    beside = args.previous or args.out
+    path = os.path.join(os.path.dirname(os.path.abspath(beside)), 'cards-prev.json')
+    if not os.path.exists(path):
+        return {}, [f'card ids not compared with the last version: no {path}']
+    if not args.previous:
+        return {}, ['card ids not compared with the last version: pass --previous']
+    with open(path, encoding='utf-8') as f:
+        return json.load(f), []
+
+
 def render(args):
     data = json.load(open(args.chunks))
     notes = json.load(open(args.notes))
@@ -717,16 +862,29 @@ def render(args):
                f'{filt}<span class="sp"></span><button class="btn" type="button" id="codefs" aria-label="Show the code section fullscreen">Fullscreen</button></div>'
                + main + loose_html + '</section>')
 
-    tpl = open(os.path.join(HERE, 'template.html')).read()
     if '<!--CODE-SECTION-->' not in content:
         sys.exit('content.html has no <!--CODE-SECTION--> marker')
+    version = E(page['version'])
+    content = content.replace('{{VERSION}}', version).replace('<!--CODE-SECTION-->', section)
+    found = ContentScan().scan(content)
+    prev_cards, prev_warns = previous_cards(args)
+    cards, card_errors, card_warns = check_cards(found.cards, prev_cards)
+    errors += [f'active HTML is not allowed: {x}' for x in found.active] + card_errors
+    warns += prev_warns + card_warns
+    if errors:
+        sys.exit('render stopped:\n  ' + '\n  '.join(errors))
+
+    with open(os.path.join(HERE, 'template.html'), encoding='utf-8') as f:
+        tpl = f.read()
     built = '; '.join(f'{r["name"]} {r["branch"]} @ {r["head"][:8]} (base {r["target"]} {r["merge_base"][:8]})' for r in data['repos'])
-    out = (tpl.replace('{{CONTENT}}', content.replace('<!--CODE-SECTION-->', section))
-              .replace('{{TITLE}}', E(f'Code Changes - {page["key"]}'))
-              .replace('{{BUILT}}', E(built))
-              .replace('{{VERSION}}', E(page['version'])))
-    with open(args.out, 'w') as f:
+    values = {'CONTENT': content, 'TITLE': E(f'Code Changes - {page["key"]}'), 'BUILT': E(built), 'VERSION': version,
+              'DATA': json.dumps({'key': page['key']}).replace('<', '\\u003c')}
+    # one pass, so a diff that shows one of these placeholders stays as written
+    out = re.sub(r'\{\{(' + '|'.join(values) + r')\}\}', lambda m: values[m.group(1)], tpl)
+    with open(args.out, 'w', encoding='utf-8') as f:
         f.write(out)
+    with open(os.path.join(os.path.dirname(os.path.abspath(args.out)), 'cards.json'), 'w', encoding='utf-8') as f:
+        json.dump(cards, f, indent=1, ensure_ascii=False)
     shown = {s: rendered[s] for s in sets_present}
     print(f'ok: {args.out} · {len(chunks)} chunks · every changed line shown once {shown}')
     for w in warns:
@@ -747,7 +905,8 @@ def main():
     r.add_argument('--notes', required=True)
     r.add_argument('--page', required=True)
     r.add_argument('--content', required=True, help='hand-written sections with a <!--CODE-SECTION--> marker')
-    r.add_argument('--previous', help='chunks.json of the last published version, for "New since" badges')
+    r.add_argument('--previous', help='chunks.json of the last published version, for "New since" badges; '
+                   'cards-prev.json beside it is used to check the card ids')
     r.add_argument('--out', required=True)
     a = ap.parse_args()
     collect(a) if a.cmd == 'collect' else render(a)
