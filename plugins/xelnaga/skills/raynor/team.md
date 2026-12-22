@@ -69,7 +69,7 @@ Your role file names the playbooks you use. Name the ones you followed under **P
 | `final-report.md` | Raynor | Outcome, DoD checklist, PR link, follow-ups |
 | `ada-L<n>.md` | Ada | One-screen digest of loop n for Raynor |
 | `report-facts.md` | Ada | Facts for the Readiness Report, per section |
-| `code-changes/` | Zeratul | **Code Changes - <KEY>** page for the user, built from the real diffs with `skills/zeratul/code-changes/cc.py` (`chunks.json`, `notes.json`, `page.json`, `content.html`, `code-changes-page.html`) |
+| `code-changes/` | Zeratul (Raynor publishes) | **Code Changes - <KEY>** page for the user, built from the real diffs with `skills/zeratul/code-changes/cc.py` (`chunks.json`, `cards.json`, `notes.json`, `page.json`, `content.html`, `code-changes-page.html`) |
 | `<name>-questions.md` | Tychus, Nova, Zeratul | Questions round before planning: each member's questions from their angle (or "none") |
 | `tychus-sketch-<ID>.md` | Tychus | When Raynor asks: what each option of an open action would change in the code, prompts, or config (a short diff per file) — read-only |
 | `actions.md` | Raynor | Every action on the ticket, from any stage — questions (`Q<n>`) and checks, follow-ups, steps, and runs (`A<n>`): short table and details per action — the source of the Open Actions page |

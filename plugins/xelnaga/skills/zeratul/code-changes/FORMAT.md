@@ -6,11 +6,13 @@ The generator `cc.py` (standard library only) builds `Code Changes - <KEY>` from
 |------|-----------|------|
 | `chunks.json` | `cc.py collect` | The diffs, split into chunks, with scopes and totals |
 | `chunks-prev.json` | Zeratul (a copy of the last `chunks.json`) | For **New since L<n>** marks |
+| `cards.json` | `cc.py render` | Every card id ever used on the page, with its title |
+| `cards-prev.json` | Zeratul (a copy of the last `cards.json`) | Render checks the card ids against it |
 | `notes-skeleton.json` | `cc.py collect` | One entry per chunk: old notes carried over, new ones empty with a preview |
 | `notes.json` | Zeratul | One note per chunk key |
 | `page.json` | Zeratul | Page facts |
 | `content.html` | Zeratul | Hand-written sections with a `<!--CODE-SECTION-->` marker |
-| `code-changes-page.html` | `cc.py render` | The page to publish |
+| `code-changes-page.html` | `cc.py render` | The page Raynor publishes |
 
 ## Commands
 
@@ -22,6 +24,7 @@ python3 <plugin>/skills/zeratul/code-changes/cc.py render --chunks code-changes/
 - **Committed set:** `git diff <merge-base(base, HEAD)> HEAD`. **Uncommitted set:** `git diff HEAD` plus untracked files (left out with `--no-untracked`).
 - With more than one `--repo`, file paths start with the repository folder name.
 - Render stops on a missing note, an unknown tag, a `covers` key that does not exist, a new or changed function or method with no example (and no `no_example` reason) or no usages (and no `no_usages` reason), or a +/- count that differs from `git diff --numstat` (a line missing or shown twice). It warns when a note has more than 4 bullets or a "why" longer than about two lines.
+- Render also stops on a broken [card id](#card-ids) and on [active HTML](#no-active-html).
 
 ## `chunks.json` (do not edit)
 
@@ -77,7 +80,7 @@ python3 <plugin>/skills/zeratul/code-changes/cc.py render --chunks code-changes/
   - Keep the hits that really call it; drop false ones (another class's `send()`). Group the tests in one entry; more than 6 entries warns.
   - When nothing uses it yet, write `"no_usages": "<short reason>"` (for example "No caller yet: plan step 4 adds the job").
   - Constants and classes may have **used_by** too (optional).
-- Text may hold simple HTML: `<code>`, `<b>`. **call**, **returns**, **given**, and the **used_by** fields **in**, **where**, and **line** are plain text (escaped). Keys starting with `_` in the skeleton are hints; you can leave or drop them.
+- Text may hold simple HTML: `<code>`, `<b>` ([no active HTML](#no-active-html)). **call**, **returns**, **given**, and the **used_by** fields **in**, **where**, and **line** are plain text (escaped). Keys starting with `_` in the skeleton are hints; you can leave or drop them.
 
 ## `page.json`
 
@@ -109,7 +112,7 @@ The template (`template.html`) carries the styles and scripts. Write plain HTML 
 | Ticket card | `<a class="tk" href="<tracker link of KEY>" target="_blank" rel="noopener">KEY<span class="tk-card">…</span></a>` (data from the tracker, see `pages.md`) |
 | Diagram | `<figure class="fig">` with a `.figbar` (buttons `data-z="in"`, `"out"`, `"reset"`, `"fs"`, and `.btn.close` with `data-z="close"`), a `.figview` holding one `<svg viewBox=…>`, and a `.legend`. Zoom, pan, pinch, and fullscreen work by themselves. |
 | Before → after | `<div class="ba"><div class="bf"><div class="k">Before</div>…</div><div class="af"><div class="k">After</div>…</div></div>` |
-| Change card | `<article class="change" id="c1"><div class="ch-head"><div class="ch-top"><span class="ch-id">1</span><h3>…</h3><span class="chip c">Committed</span><span class="chip risk-h">high risk</span><span class="acc"><b>AC 1</b></span></div><span class="ch-file">paths</span></div><div class="ch-body">…</div></article>` |
+| Change card (its id: [Card ids](#card-ids)) | `<article class="change" id="c1"><div class="ch-head"><div class="ch-top"><span class="ch-id">1</span><h3>…</h3><span class="chip c">Committed</span><span class="chip risk-h">high risk</span><span class="acc"><b>AC 1</b></span></div><span class="ch-file">paths</span></div><div class="ch-body">…</div></article>` |
 | Why / What | `<div class="wwhy"><div><div class="k">Why</div><p>…</p></div><div><div class="k">What</div><p>…</p></div></div>` |
 | Method table | `<div class="tbl"><table>` with columns Method · Example input · Returns · Source; source badge `<span class="src t">test</span>`, `<span class="src">run</span>`, `<span class="src">reading</span>` |
 | What to check | `<div class="check"><div class="k">What to check</div><ul>…</ul></div>` |
@@ -118,3 +121,37 @@ The template (`template.html`) carries the styles and scripts. Write plain HTML 
 | Chips | `chip c` committed · `chip u` not committed · `chip new` · `chip risk-h` / `risk-m` / `risk-l` · tags `acc`, `acc nfr`, `acc rv` |
 
 `{{VERSION}}` anywhere in `content.html` becomes the version from `page.json`. The footer (built from which commits, and the stamp) is added for you.
+
+A placeholder in shown code, for example a diff of a template, stays as written.
+
+## Card ids
+
+A reader's comment is kept by card id, so an id must never come to mean another card.
+
+- **A new card gets the next unused number**, wherever it sits on the page: `c5` may come third. Never renumber.
+- **The number the reader sees** (`ch-id`) follows the reading order: 1, 2, 3 …
+- **A split** keeps the id on the main part; the other part gets a new id. **A merge** keeps one id and retires the other.
+- **A removed card's id is retired.** The same card, with the same title, may come back under it.
+- **Before each new version**, copy `chunks.json` to `chunks-prev.json` and `cards.json` to `cards-prev.json`, and pass `--previous`. Render reads `cards-prev.json` from the same folder.
+- **Render stops** on a missing, repeated, or badly formed id (`c` and a number), on a removed card's id used for a different card, and on a known title that moved to another id. **It warns** when a known id has a new title: fine for a reworded title, wrong for a different card. With no `cards-prev.json`, as on the first render, it goes on and warns that ids were not compared.
+
+## Comments
+
+The template adds an **Ask or comment** box to every change card and every code block, and a bar that sends all comments at once. Write no comment markup yourself.
+
+- Comments stay on the reader's device until sent, per ticket key. A comment holds at most 3,000 bytes, so it always fits one message (4,096 bytes); one press sends as many whole comments as fit.
+- Text still being typed is kept in that tab, and comes back after a reload or a new version.
+- The message names each comment's block and id, and the version it was written on when that is not the version it is sent from.
+- A code block's id follows its changed lines. When a loop changes them, or a card is removed, an unsent comment moves to the bar, marked as not in this version. That is expected.
+- The page needs the `comments` capability (`pages.md` § Comments on a page).
+
+## No active HTML
+
+The page can post as the reader, so nothing in your notes or sections may run. Render stops on these, and names the card or block:
+
+- a script, frame, object, embed, base, form, or meta tag;
+- a tag whose content a browser reads as plain text: `style`, `title`, `textarea`, `xmp`, `noscript`, `noembed`, `noframes`, `plaintext`. To name an SVG, use `aria-label`, not `<title>`;
+- any `on…` attribute, and a `javascript:` address;
+- an unescaped `<` inside a tag, for example in an attribute.
+
+Escape what you quote from the code: `&lt;script&gt;`.

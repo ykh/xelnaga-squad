@@ -1,0 +1,198 @@
+{
+ "generated": "2026-11-18 09:10",
+ "repos": [
+  {
+   "name": "notify-service",
+   "path": "/work/notify-service",
+   "target": "main",
+   "branch": "feat/quiet-hours",
+   "merge_base": "2efda2fb30032e374a844f0ce6de08d04c754b19",
+   "head": "e11ed4ecfdadbf50c3b0e619f8b1de573e2f6ffa",
+   "commits": [
+    "e11ed4e feat: hold texts in quiet hours"
+   ]
+  }
+ ],
+ "totals": {
+  "committed": [
+   19,
+   1
+  ],
+  "uncommitted": [
+   1,
+   0
+  ]
+ },
+ "chunks": [
+  {
+   "key": "2de5fe5c7a",
+   "set": "committed",
+   "repo": "notify-service",
+   "file": "notify_service/outbound/quiet_hours.py",
+   "path": "notify_service/outbound/quiet_hours.py",
+   "old_path": "notify_service/outbound/quiet_hours.py",
+   "file_status": "added",
+   "kind": "code",
+   "binary": false,
+   "hunk": 0,
+   "rows": [
+    ["+", null, 1, "\"\"\"Quiet hours: no customer texts from 21:00 to 08:00, local time.\"\"\""],
+    ["+", null, 2, "from zoneinfo import ZoneInfo"],
+    ["+", null, 3, ""],
+    ["+", null, 4, ""]
+   ],
+   "adds": 4,
+   "dels": 0,
+   "scope": [
+    {"kind": "module", "name": "module level", "status": null, "start": null, "end": null, "side": "new"},
+    {"kind": "imports", "name": "imports", "status": null, "start": 2, "end": 2, "side": "new"}
+   ]
+  },
+  {
+   "key": "bac502e53d",
+   "set": "committed",
+   "repo": "notify-service",
+   "file": "notify_service/outbound/quiet_hours.py",
+   "path": "notify_service/outbound/quiet_hours.py",
+   "old_path": "notify_service/outbound/quiet_hours.py",
+   "file_status": "added",
+   "kind": "code",
+   "binary": false,
+   "hunk": 0,
+   "rows": [
+    ["+", null, 5, "def is_quiet_time(now, zone):"],
+    ["+", null, 6, "    \"\"\"Tell whether it is quiet time at the store.\"\"\""],
+    ["+", null, 7, "    hour = now.astimezone(ZoneInfo(zone)).hour"],
+    ["+", null, 8, "    return hour >= 21 or hour < 8"]
+   ],
+   "adds": 4,
+   "dels": 0,
+   "scope": [
+    {"kind": "def", "name": "is_quiet_time", "status": "new", "start": 5, "end": 8, "side": "new"}
+   ]
+  },
+  {
+   "key": "ea694eb965",
+   "set": "committed",
+   "repo": "notify-service",
+   "file": "notify_service/outbound/sms_sender.py",
+   "path": "notify_service/outbound/sms_sender.py",
+   "old_path": "notify_service/outbound/sms_sender.py",
+   "file_status": "modified",
+   "kind": "code",
+   "binary": false,
+   "hunk": 0,
+   "rows": [
+    [" ", 1, 1, "\"\"\"Send a text through the SMS gateway.\"\"\""],
+    ["+", null, 2, "from notify_service.outbound.quiet_hours import is_quiet_time"],
+    [" ", 2, 3, ""],
+    [" ", 3, 4, ""],
+    [" ", 4, 5, "class SmsSender:"]
+   ],
+   "adds": 1,
+   "dels": 0,
+   "scope": [
+    {"kind": "imports", "name": "imports", "status": null, "start": 2, "end": 2, "side": "new"}
+   ]
+  },
+  {
+   "key": "df3b467cd5",
+   "set": "committed",
+   "repo": "notify-service",
+   "file": "notify_service/outbound/sms_sender.py",
+   "path": "notify_service/outbound/sms_sender.py",
+   "old_path": "notify_service/outbound/sms_sender.py",
+   "file_status": "modified",
+   "kind": "code",
+   "binary": false,
+   "hunk": 1,
+   "rows": [
+    [" ", 9, 10, "        self.clock = clock"],
+    [" ", 10, 11, ""],
+    [" ", 11, 12, "    def send(self, message):"],
+    ["-", 12, null, "        \"\"\"Send the text now.\"\"\""],
+    ["+", null, 13, "        \"\"\"Send the text now, or hold it in quiet hours.\"\"\""],
+    ["+", null, 14, "        if is_quiet_time(self.clock(), message[\"store_timezone\"]):"],
+    ["+", null, 15, "            return {\"status\": \"held\"}"],
+    [" ", 13, 16, "        gateway_id = self.gateway.deliver(message[\"phone\"], message[\"body\"])"],
+    [" ", 14, 17, "        return {\"status\": \"sent\", \"gateway_id\": gateway_id}"]
+   ],
+   "adds": 3,
+   "dels": 1,
+   "scope": [
+    {"kind": "def", "name": "SmsSender.send", "status": "changed", "start": 12, "end": 17, "side": "new"}
+   ]
+  },
+  {
+   "key": "c4b8f16b05",
+   "set": "committed",
+   "repo": "notify-service",
+   "file": "notify_service/templates/preview.html",
+   "path": "notify_service/templates/preview.html",
+   "old_path": "notify_service/templates/preview.html",
+   "file_status": "modified",
+   "kind": "code",
+   "binary": false,
+   "hunk": 0,
+   "rows": [
+    [" ", 1, 1, "<title>Preview</title>"],
+    [" ", 2, 2, "<h1>Text preview</h1>"],
+    [" ", 3, 3, "<p id=\"body\"></p>"],
+    ["+", null, 4, "<p>Built from {{VERSION}}</p>"],
+    ["+", null, 5, "<script>window.preview = {{DATA}};</script>"]
+   ],
+   "adds": 2,
+   "dels": 0,
+   "scope": [
+    {"kind": "module", "name": "module level", "status": null, "start": null, "end": null, "side": "new"}
+   ]
+  },
+  {
+   "key": "6b7de15529",
+   "set": "committed",
+   "repo": "notify-service",
+   "file": "tests/test_sms_sender.py",
+   "path": "tests/test_sms_sender.py",
+   "old_path": "tests/test_sms_sender.py",
+   "file_status": "added",
+   "kind": "test",
+   "binary": false,
+   "hunk": 0,
+   "rows": [
+    ["+", null, 1, "def test_night_text_is_held(sender_at):"],
+    ["+", null, 2, "    \"\"\"A text at 21:30 Chicago time does not reach the gateway.\"\"\""],
+    ["+", null, 3, "    sender = sender_at(\"2026-11-18T03:30:00+00:00\")"],
+    ["+", null, 4, "    result = sender.send({\"phone\": \"555-0100\", \"body\": \"Hi\", \"store_timezone\": \"America/Chicago\"})"],
+    ["+", null, 5, "    assert result[\"status\"] == \"held\""]
+   ],
+   "adds": 5,
+   "dels": 0,
+   "scope": [
+    {"kind": "def", "name": "test_night_text_is_held", "status": "new", "start": 1, "end": 5, "side": "new"}
+   ]
+  },
+  {
+   "key": "c7eeb32e06",
+   "set": "uncommitted",
+   "repo": "notify-service",
+   "file": "README.md",
+   "path": "README.md",
+   "old_path": "README.md",
+   "file_status": "modified",
+   "kind": "doc",
+   "binary": false,
+   "hunk": 0,
+   "rows": [
+    [" ", 5, 5, "## Settings"],
+    [" ", 6, 6, ""],
+    [" ", 7, 7, "- `SMS_SENDER_ID`: the name customers see."],
+    ["+", null, 8, "- `QUIET_HOURS`: when customer texts are held."]
+   ],
+   "adds": 1,
+   "dels": 0,
+   "scope": [
+    {"kind": "md", "name": "Settings", "status": null, "start": null, "end": null, "side": "new"}
+   ]
+  }
+ ]
+}

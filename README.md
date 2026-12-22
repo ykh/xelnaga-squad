@@ -91,7 +91,7 @@ The main jobs, and there is more.
 | Cleanup | One cleanup pass over the whole diff, then a regression run | — |
 | PR | Raynor shows every commit message and the PR text | **Gate 2:** approve the commit and PR |
 
-You follow the work on a few **private pages** (claude.ai Artifacts): Ticket Overview, Plan, Open Actions, Code Changes, Team Status, and test reports.
+You follow the work on a few **private pages** (claude.ai Artifacts): Ticket Overview, Plan, Open Actions, Code Changes, Team Status, and test reports. On **Code Changes** you can ask or comment on any change and send everything to Raynor in one press.
 
 ## Quick start
 

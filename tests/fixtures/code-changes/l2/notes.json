@@ -1,0 +1,109 @@
+{
+ "2de5fe5c7a": {
+  "title": "Quiet hours module",
+  "does": [
+   "Names the rule: no customer texts from 21:00 to 08:00, local time."
+  ]
+ },
+ "bac502e53d": {
+  "title": "is_quiet_time(): the one rule",
+  "why": "Every text asks the same question, so the answer lives in one place.",
+  "does": [
+   "Turns the time into the store's own zone, then compares the hour."
+  ],
+  "examples": [
+   {
+    "given": "now = 2026-11-18 03:30 UTC",
+    "call": "is_quiet_time(now, \"America/Chicago\")",
+    "returns": "True",
+    "src": "reading",
+    "note": "It is 21:30 in Chicago."
+   }
+  ],
+  "used_by": [
+   {
+    "in": "SmsSender.send()",
+    "where": "notify_service/outbound/sms_sender.py:15",
+    "impact": "new",
+    "line": "if is_quiet_time(self.clock(), message[\"store_timezone\"]):"
+   }
+  ],
+  "tags": [
+   "AC1"
+  ]
+ },
+ "ea694eb965": {
+  "title": "Import the rule",
+  "does": [
+   "Brings <code>is_quiet_time</code> into the sender."
+  ]
+ },
+ "c4b8f16b05": {
+  "title": "The preview shows its version",
+  "does": [
+   "Prints the version and passes the page data to the script."
+  ],
+  "tags": [
+   "AC2"
+  ]
+ },
+ "6b7de15529": {
+  "title": "Night text is held",
+  "does": [
+   "Sends at 21:30 Chicago time and expects <code>held</code>."
+  ],
+  "tags": [
+   "AC1"
+  ],
+  "covers": [
+   "b4238055b0"
+  ]
+ },
+ "b4238055b0": {
+  "title": "send(): hold at night, send otherwise",
+  "why": "Every customer text passes through here.",
+  "does": [
+   "Returns <code>held</code> and the time the text goes out."
+  ],
+  "examples": [
+   {
+    "given": "msg = {\"phone\": \"555-0100\", \"body\": \"Hi\", \"store_timezone\": \"America/Chicago\"}; clock = 21:30 Chicago",
+    "call": "send(msg)",
+    "returns": "{\"status\": \"held\", \"send_at\": \"08:00\"}",
+    "src": "reading"
+   }
+  ],
+  "used_by": [
+   {
+    "in": "test_night_text_is_held",
+    "where": "tests/test_sms_sender.py:1–5",
+    "impact": "test"
+   },
+   {
+    "in": "release_held()",
+    "where": "notify_service/jobs/release_held.py:3",
+    "impact": "new"
+   }
+  ],
+  "tags": [
+   "AC1"
+  ]
+ },
+ "d9e234eb5b": {
+  "title": "release_held(): send what waited",
+  "does": [
+   "Sends each held text again and counts the ones that went out."
+  ],
+  "examples": [
+   {
+    "call": "release_held([], sender)",
+    "returns": "0",
+    "src": "reading"
+   }
+  ],
+  "no_usages": "No caller yet: the morning job comes in the next change.",
+  "tags": [
+   "AC3"
+  ]
+ }
+}

@@ -184,4 +184,4 @@ When every option of an action has no files and the same `note`, the card shows 
 - **Send to Raynor**, in the bar that appears once there is an answer, posts every saved answer as one comment sent to Claude. It reaches the session that **published** the page, so Raynor publishes it. Where sending is not possible, the page copies the same text for Raynor's chat.
 - On a phone (under 560px) the dialog fills the screen and the explain blocks stack.
 - **History**: every closed action with its result, always visible, by stage, newest first; a click opens the item. It is a separate zone that never looks like open work: its own background and title, a state on every line, no cards and no answer buttons.
-- The page declares the `comments` capability (`capabilities: {"comments": {}}` on the first publish).
+- The page needs the `comments` capability (`pages.md` § Comments on a page).
