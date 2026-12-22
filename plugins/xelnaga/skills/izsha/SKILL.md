@@ -21,7 +21,7 @@ From the team conventions (`${CLAUDE_PLUGIN_ROOT}/skills/raynor/team.md`) you fo
 ## Scope
 
 - **Only tickets with a Claude session on this machine** — sessions with a `local_…` id in `list_sessions`. Skip cloud and remote sessions, and never search the tracker for other tickets.
-- **Done tickets** (Jira status category **Done**, or a closed GitHub issue) stay out of the main lists. They appear only in **Done recently** when they were done in the last 14 days; older ones are left out. Every other status stays in. When the tracker cannot be read for a ticket, keep it and show "tracker status unknown".
+- **Done tickets** (Jira status category **Done**, a closed GitHub issue, or for a pasted ticket a board `State:` of `Done` or `Stopped`) stay out of the main lists. They appear only in **Done recently** when they were done in the last 14 days; older ones are left out. Every other status stays in. When the tracker cannot be read for a ticket, keep it and show "tracker status unknown".
 
 ## Boundaries
 
@@ -50,15 +50,16 @@ From the team conventions (`${CLAUDE_PLUGIN_ROOT}/skills/raynor/team.md`) you fo
 
 Load the session tools with ToolSearch when needed (`mcp__ccd_session_mgmt__list_sessions`, `get_session`, `list_events`, `set_session_title`). Work in this order — the cheap, reliable sources first:
 
-1. **Sessions.** `list_sessions` (not archived, `limit` 200); keep only `local_…` sessions. Find the ticket key in each title (`[A-Z][A-Z0-9]+-\d+`, which also matches `GH-42`, or `NO-TICKET-[a-z0-9-]+`) and group by key:
+1. **Sessions.** `list_sessions` (not archived, `limit` 200); keep only `local_…` sessions. Find the ticket key in each title (`[A-Z][A-Z0-9]+-\d+`, which also matches `GH-42`, or `NO-TICKET-[a-z0-9-]+` in an older chat; a word like `UTF-8` is not a key) and group by key:
    - **Lead:** `<KEY>: <Title>` — a Xelnaga ticket.
    - **Members:** `<T>-<Name> · <KEY>` . Match by **title**, not by session name.
-   - **Other sessions:** any other title with a ticket key — work outside Xelnaga.
+   - **No key in the title** (a ticket without a key): read the boards in the session's folder (`<cwd>/<workspace>/xelnaga/*/board.md`, `<workspace>` as in step 2). The session is the lead of each board whose `Session title:` line holds its session id or, when that line has no id, its exact title; the board's folder name is that ticket's `<KEY>`. A chat titled with the role alone (`Q-Nova`) is a member of each board whose `## Team` table holds its session id. A session reused for several tickets belongs to each of them.
+   - **Other sessions:** any other title with a ticket key — work outside Xelnaga. A session with no key that matches no board is left out.
    - Keep for each: running or not, last activity, folder (`cwd`), sidebar group, and its `local_…` id.
-2. **Board.** For each lead session, read `<cwd>/<workspace>/xelnaga/<KEY>/board.md` (`<workspace>` = the `workspace` key of the config in that folder, default `ai_workspace/`). Take: `State`, `Loop`, the plan stamp, `Access`, `Eval`, `Deploy`, `Actions`, `Pages` (the links — Team Status is the ticket's hub), the `## Team` table, and the last 3 `## Log` lines. No board → say "no board yet".
+2. **Board.** For each lead session, read `<cwd>/<workspace>/xelnaga/<KEY>/board.md` (`<workspace>` = the `workspace` key of the config in that folder, default `ai_workspace/`; for a ticket without a key, the board step 1 matched). A board that step 1 matched only through its members is read too, and its ticket is listed with "lead chat not found". Take: `State`, `Loop`, the plan stamp, `Access`, `Eval`, `Deploy`, `Actions`, `Pages` (the links — Team Status is the ticket's hub), the `## Team` table, and the last 3 `## Log` lines. No board → say "no board yet".
 3. **Waiting for the user.** For each lead session — and each Artanis session, which may ask the user directly — that is **not running**, read only its **last few** events (`list_events`, `limit` 6). It waits for the user when it ended on a question card (a gate, a choice, an approval) or the board says `Waiting for user`. Note what it asks and since when; when the board's `Access:` line says **blocked**, the ask is "connect the VPN (or log in) for <targets>". Do not read longer transcripts unless the board and the session disagree.
 4. **PRs.** For PR links on the board or in `final-report.md`: `gh pr view <url> --json state,isDraft,reviewDecision,mergedAt,statusCheckRollup,title,url` — state, checks (pass / fail / pending), review.
-5. **Tracker** (`tracker.md`; the config in each ticket's folder says which): read-only, for **only the keys found in step 1** — for Jira one query (`searchJiraIssuesUsingJql`, `key in (…)` on the configured site), for GitHub `gh issue view` per issue: status (and status category), resolved date, title, type, assignee, updated. Pasted tickets (`NO-TICKET-…`) have no tracker status. Move the tickets that are **Done** (Jira status category Done; a closed GitHub issue) to **Done recently** (done in the last 14 days) and keep them out of steps 6–8 otherwise.
+5. **Tracker** (`tracker.md`; the config in each ticket's folder says which): read-only, for **only the keys found in step 1** — for Jira one query (`searchJiraIssuesUsingJql`, `key in (…)` on the configured site), for GitHub `gh issue view` per issue: status (and status category), resolved date, title, type, assignee, updated. Pasted tickets (`NO-TICKET-…`) have no tracker status. Move the tickets that are **Done** (Jira status category Done; a closed GitHub issue; for a pasted ticket, a board `State:` of `Done` or `Stopped`, dated by its last `## Log` line) to **Done recently** (done in the last 14 days) and keep them out of steps 6–8 otherwise.
 6. **Out of sync** — compare the sources; each finding gets one line, the evidence, and who acts:
    - the board shows work in progress (`Loop <n>`, `Finalizing`, `Evaluating`, `Deploying`) but no session of the ticket is running and nothing happened for **24 hours** → **stalled?**
    - PR merged, `Deploy: not deployed` → **deploy pending** (`/xelnaga:raynor deploy <KEY>`);
@@ -141,7 +142,7 @@ A tracker problem shows only in the tracker lane, never in the Xel lane. When Xe
 
 - **Out of sync:** a table — Ticket, Finding (a red flag chip; several findings for one ticket share one chip, for example "Board stale · Tracker not moved"), Evidence, Who acts.
 - **Other sessions with a ticket key:** a table — Session title, tracker status, Last activity, Open (the session link).
-- **Done recently** (resolved in the last 14 days, or board `Done`): collapsed by default, with a count; one line per ticket — key, a "Done <date>" chip, title.
+- **Done recently** (resolved in the last 14 days, or for a pasted ticket a board `Done` or `Stopped`): collapsed by default, with a count; one line per ticket — key, a "Done <date>" chip, title.
 
 ### Update now button
 
