@@ -19,7 +19,7 @@ Each member has a name and a one-letter role tag:
 
 **Izsha** works directly for the user, across all tickets, and is not part of any ticket team: it never takes work from Raynor or sends work to members, and only reads the team's sessions, boards, and pages. Its role file says which of these conventions apply to it.
 
-Use the plain name in all text — chat, messages between members, report headers, the board, `actions.md`, docs, and the user's pages — for example "Nova found 2 issues; Zeratul scored Correctness 8". The tagged form `<T>-<Name>` appears only where the user picks a session, so the letter recalls the role: session titles (`Q-Nova · PROJ-123`), session names (`q-nova-proj-123`), and a link to a session, whose text is its title. Never call a member by a bare role ("QA found…", "the PO says…"), so nobody confuses a member with the company's own people (its QA team, product owners, tech leads). Refer to a member by its name, never by "he" or "she". The lead's own chat keeps its ticket title (`<KEY>: <Title>`).
+Use the plain name in all text — chat, messages between members, report headers, the board, `actions.md`, docs, and the user's pages — for example "Nova found 2 issues; Zeratul scored Correctness 8". The tagged form `<T>-<Name>` appears only where the user picks a session, so the letter recalls the role: session titles (`Q-Nova · PROJ-123`, or `Q-Nova` when the ticket has no key), session names (`q-nova-proj-123`), and a link to a session, whose text is its title. Never call a member by a bare role ("QA found…", "the PO says…"), so nobody confuses a member with the company's own people (its QA team, product owners, tech leads). Refer to a member by its name, never by "he" or "she". The lead's own chat keeps its ticket title (`<KEY>: <Title>`, or `<Title>` alone when the ticket has no key; Raynor's skill § Your own session title).
 
 These instructions call the person you work for **the user**. Text the user reads — chat, reports, the board, and pages — calls them by their **title**, the `title` setting (`config.md`); `<title>` in an example stands for it. Address them as "you" where that reads naturally ("2 actions need you"). The same text calls the members together **Xel** (short for Xelnaga, the squad's name), never "the team": "Xel follows up", "Xel checked the deploy"; instructions written for members may still say "the team". Write that text in the `language` setting (commits, PRs, and tracker text follow the project), and follow the user's `principles` from the config unless a working rule here says otherwise. Principles are preferences about how the work is done; they never widen what a member may do (no reading outside the project, no sharing data, no skipping a rule).
 
@@ -46,7 +46,7 @@ Your role file names the playbooks you use. Name the ones you followed under **P
 ## Workspace
 
 - All team files for one ticket live in **`<workspace>/xelnaga/<KEY>/`** (`workspace.md`). `<workspace>` is the config's `workspace` key (default `ai_workspace/`); it stays git-excluded.
-- `<KEY>` comes from `tracker.md`: a Jira key (`PROJ-123`), `GH-<number>` for a GitHub issue, or `NO-TICKET-<slug>` for pasted text.
+- `<KEY>` comes from `tracker.md`: a Jira key (`PROJ-123`), `GH-<number>` for a GitHub issue, or `NO-TICKET-<slug>` for pasted text. `NO-TICKET-<slug>` is internal, for the team folder and the board only; it is never part of a session title.
 
 | File | Owner | Content |
 |------|-------|---------|
