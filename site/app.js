@@ -8,6 +8,20 @@
   var reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   function still() { return reduceQuery.matches; }
 
+  // The incident stays live until the PR is open: one double-charge count shared by the intro ticket
+  // and the scene's ticket bar, so the damage keeps adding up while Xel works.
+  var incident = 38;
+  function incidentShow(bump) {
+    document.querySelectorAll('.c-count').forEach(function (el) {
+      el.textContent = String(incident);
+      if (!bump) return;
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+    });
+  }
+  function incidentBump() { incident++; incidentShow(true); }
+
   var NAMES = {
     you: 'You', raynor: 'Raynor', horner: 'Horner', tychus: 'Tychus', nova: 'Nova',
     zeratul: 'Zeratul', ada: 'Ada', artanis: 'Artanis', izsha: 'Izsha', pr: 'PR'
@@ -221,6 +235,197 @@
     var timelineEl = root.querySelector('.timeline');
     var bodyEl = root.querySelector('.step-body');
     var capText = root.querySelector('.cap-text');
+    // The step caption: member names stand out, and the card fades in when the step changes.
+    var NAME_RE = new RegExp('\\b(' + Object.keys(NODES).filter(function (id) { return NODES[id].sub && id !== 'you'; })
+      .map(function (id) { return NODES[id].sub.split(' ')[0]; }).join('|') + ')\\b', 'g');
+    // The caption under the step stays for screen readers only; the popup over the stage carries it.
+    function paintNames(el, text, decode) {
+      el.textContent = '';
+      var chars = [];
+      text.split(NAME_RE).forEach(function (part, i) {
+        if (!part) return;
+        var host = i % 2 ? htmlEl('b', 'who', null, el) : el;
+        if (!decode) { host.appendChild(document.createTextNode(part)); return; }
+        part.split('').forEach(function (c) {
+          if (c === ' ') { host.appendChild(document.createTextNode(c)); return; }
+          var sp = htmlEl('span', 'ch off', c, host);
+          sp._c = c;
+          chars.push(sp);
+        });
+      });
+      return chars;
+    }
+    function setCap(text) { paintNames(capText, text, false); }
+
+    // Decode left to right: a short front of flickering glyphs, settled text behind it.
+    var GLYPHS = '#%&*+=<>/\\|[]{}01ABCDEFXYZ';
+    function decode(chars, alive) {
+      if (!chars.length) return;
+      var t0 = performance.now(), dur = Math.min(1400, 400 + chars.length * 6), FRONT = 6;
+      (function tick(now) {
+        if (!alive()) return;
+        var k = Math.floor(Math.min(1, (now - t0) / dur) * (chars.length + FRONT));
+        chars.forEach(function (sp, i) {
+          if (i < k - FRONT) { if (sp.className !== 'ch') { sp.className = 'ch'; sp.textContent = sp._c; } }
+          else if (i < k) { sp.className = 'ch hot'; sp.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0]; }
+        });
+        if (k < chars.length + FRONT) requestAnimationFrame(tick);
+      })(t0);
+    }
+
+    // Smoke: soft additive wisps from a box to a point. Each wisp drifts out a little, then is drawn in
+    // along its own curve with a gentle wobble, shrinking and fading as it arrives.
+    var smokeCv = null, smokeSprites = null;
+    function smokeSprite(rgb) {
+      var c = document.createElement('canvas'), n = 64;
+      c.width = c.height = n;
+      var g = c.getContext('2d'), gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+      gr.addColorStop(0, 'rgba(' + rgb + ',1)');
+      gr.addColorStop(.35, 'rgba(' + rgb + ',.45)');
+      gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = gr; g.fillRect(0, 0, n, n);
+      return c;
+    }
+    function smokeInto(box, tx, ty) {
+      if (!smokeCv) {
+        smokeCv = htmlEl('canvas', 'smoke', null, document.body);
+        smokeCv.setAttribute('aria-hidden', 'true');
+        smokeSprites = [smokeSprite('190,248,255'), smokeSprite('127,243,255'), smokeSprite('255,255,255'), smokeSprite('245,197,66')];
+      }
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
+      smokeCv.width = W * dpr; smokeCv.height = H * dpr;
+      var ctx = smokeCv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var ps = [], N = Math.round(Math.min(220, Math.max(110, box.width * box.height / 260)));
+      for (var n = 0; n < N; n++) {
+        var x = box.left + Math.random() * box.width, y = box.top + Math.random() * box.height;
+        var dx = tx - x, dy = ty - y, len = Math.hypot(dx, dy) || 1;
+        var side = (Math.random() - .5) * len * .55;
+        ps.push({
+          x0: x, y0: y,
+          // Drift out first (a puff), then curve in.
+          ox: (Math.random() - .5) * 46, oy: (Math.random() - .5) * 36 - 10,
+          cx: x + dx * .45 - dy / len * side, cy: y + dy * .45 + dx / len * side - 30 * Math.random(),
+          delay: Math.random() * 180 + (1 - Math.min(1, Math.hypot(x - box.left, y - box.top) / (box.width + box.height))) * 80,
+          dur: 650 + Math.random() * 350,
+          size: 16 + Math.random() * 26, wob: Math.random() * 6.28, wf: 3 + Math.random() * 4,
+          spr: smokeSprites[Math.random() < .1 ? 3 : Math.random() < .3 ? 2 : Math.random() < .6 ? 1 : 0]
+        });
+      }
+      var t0 = performance.now(), end = 0;
+      ps.forEach(function (p) { end = Math.max(end, p.delay + p.dur); });
+      smokeCv.classList.add('on');
+      return new Promise(function (done) {
+        (function frame(now) {
+          var el = now - t0;
+          ctx.clearRect(0, 0, W, H);
+          ctx.globalCompositeOperation = 'lighter';
+          ps.forEach(function (p) {
+            var t = (el - p.delay) / p.dur;
+            if (t <= 0 || t >= 1) return;
+            // Ease: slow start (the puff), smooth glide, gentle arrival.
+            var e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            var puff = Math.sin(Math.min(1, t * 2.2) * Math.PI) * (1 - t);
+            var sx = p.x0 + p.ox * puff, sy = p.y0 + p.oy * puff;
+            var u = 1 - e;
+            var x = u * u * sx + 2 * u * e * p.cx + e * e * tx;
+            var y = u * u * sy + 2 * u * e * p.cy + e * e * ty;
+            var w = Math.sin(t * p.wf + p.wob) * 7 * (1 - e);
+            x += w; y -= w * .6;
+            var sz = p.size * (1 - e * .88) * (.6 + .4 * Math.min(1, t * 4));
+            var al = Math.min(1, t * 5) * (1 - Math.pow(t, 3)) * .3;
+            ctx.globalAlpha = al;
+            ctx.drawImage(p.spr, x - sz / 2, y - sz / 2, sz, sz);
+          });
+          ctx.globalAlpha = 1;
+          if (el < end) requestAnimationFrame(frame);
+          else { ctx.clearRect(0, 0, W, H); smokeCv.classList.remove('on'); done(); }
+        })(t0);
+      });
+    }
+
+    // Each step opens with a pause: its sentence pops up over the stage, glitching in, stays long
+    // enough to read (a click skips), then flies into the step's title in the timeline.
+    var popEl = htmlEl('div', 'step-pop', null, wrap);
+    popEl.hidden = true;
+    var popKick = htmlEl('p', 'sp-kick', null, popEl);
+    var popText = htmlEl('p', 'sp-text', null, popEl);
+    var popBar = htmlEl('span', 'sp-bar', null, popEl);
+    htmlEl('span', 'sp-hint', 'click to skip', popEl);
+    var popSkip = null;
+    popEl.addEventListener('click', function () { if (popSkip) popSkip(); });
+    // Hovering the popup holds the reading timer (and its bar); leaving it lets the time run on.
+    var popHold = null;
+    popEl.addEventListener('mouseenter', function () { if (popHold) popHold.pause(); });
+    popEl.addEventListener('mouseleave', function () { if (popHold) popHold.resume(); });
+    function readTimer(ms, done) {
+      var left = ms, t0 = 0, t = null;
+      function run() { t0 = performance.now(); t = setTimeout(done, left); popEl.classList.remove('held'); }
+      run();
+      return {
+        pause: function () { if (!t) return; clearTimeout(t); t = null; left = Math.max(0, left - (performance.now() - t0)); popEl.classList.add('held'); },
+        resume: function () { if (!t) run(); },
+        stop: function () { clearTimeout(t); t = null; }
+      };
+    }
+    function hidePop() {
+      popSkip = null;
+      if (popHold) popHold.stop();
+      popHold = null;
+      wrap.classList.remove('popping');
+      popEl.hidden = true;
+      popEl.className = 'step-pop';
+      popEl.style.transform = '';
+      if (popEl.getAnimations) popEl.getAnimations().forEach(function (an) { an.cancel(); });
+    }
+    async function stepPop(i, tok) {
+      var s = STEPS[i], alive = function () { return tok === gen; };
+      popKick.textContent = 'Step ' + (i + 1) + ' / ' + STEPS.length + ' \u00b7 ' + s.title;
+      var chars = paintNames(popText, s.text, !still());
+      var read = Math.max(2800, Math.min(6500, 1200 + s.text.length * 40));
+      popEl.style.setProperty('--read', read + 'ms');
+      popEl.className = 'step-pop';
+      popEl.style.transform = '';
+      popEl.hidden = false;
+      wrap.classList.add('popping');
+      void popEl.offsetWidth;
+      popEl.classList.add('cap-in');
+      decode(chars, alive);
+      await new Promise(function (r) {
+        popHold = readTimer(read, r);
+        if (popEl.matches(':hover')) popHold.pause();
+        popSkip = function () { popHold.stop(); r(); };
+      });
+      popSkip = null;
+      popHold = null;
+      await waitPlay();
+      if (!alive()) return;
+      chars.forEach(function (sp) { sp.className = 'ch'; sp.textContent = sp._c; });
+      // Absorbed by the step's marker like smoke: the card dissolves into soft glowing wisps that
+      // swirl along curved paths into the circle (or square), which draws them in and flashes.
+      var target = stops[i].querySelector('.dot') || stops[i];
+      if (!still() && popEl.animate) {
+        var a = popEl.getBoundingClientRect(), b = target.getBoundingClientRect();
+        var tx = b.left + b.width / 2, ty = b.top + b.height / 2;
+        popEl.classList.remove('cap-in');
+        wrap.classList.remove('popping');
+        popEl.classList.add('absorb');
+        stops[i].classList.remove('took', 'pull');
+        var smoke = smokeInto(a, tx, ty);
+        popEl.animate([
+          { filter: 'blur(0) brightness(1)', opacity: 1, transform: 'none' },
+          { filter: 'blur(3px) brightness(1.3)', opacity: .75, transform: 'scale(.99)', offset: .35 },
+          { filter: 'blur(14px) brightness(1.6)', opacity: 0, transform: 'scale(.96)' }
+        ], { duration: 520, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' });
+        setTimeout(function () { if (alive()) { void stops[i].offsetWidth; stops[i].classList.add('pull'); } }, 320);
+        await smoke;
+        if (!alive()) return;
+      }
+      hidePop();
+      stops[i].classList.remove('pull', 'took');
+      void stops[i].offsetWidth;
+      stops[i].classList.add('took');
+    }
     var ctrlEl = root.querySelector('.ctrl');
     // Wide screens: a vertical timeline, the current step opens in place. Narrow: a step bar, the caption under it.
     var verticalQuery = matchMedia('(min-width: 861px)');
@@ -693,7 +898,8 @@
         var btn = li.querySelector('button');
         if (k === i) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
       });
-      capText.textContent = s.text;
+      setCap(s.text);
+      hidePop();
       placeBody(i);
       hideGate();
       edges.textContent = '';
@@ -776,8 +982,11 @@
       var tok = ++gen;
       for (var s = i; s < STEPS.length; s++) {
         render(s);
-        await sleep(600);
+        await sleep(450);
         if (tok !== gen) return;
+        await stepPop(s, tok);
+        if (tok !== gen) return;
+        await sleep(250);
         var S = STEPS[s];
         if (!(await play(S.beats, tok))) return;
         if (S.gate) {
@@ -799,8 +1008,9 @@
 
     function finish() {
       stops.forEach(function (li) { li.classList.add('done'); li.classList.remove('now'); });
-      capText.textContent = 'One ticket in, one pull request out: no more double charges. You handed it over, answered the questions and made two calls; the team did the rest.';
+      setCap('One ticket in, one pull request out: no more double charges. You handed it over, answered the questions and made two calls; the team did the rest.');
       placeBody(-1);
+      hidePop();
       look([]);
       // The Replay button in the controls is the only action left.
       gateEl.hidden = true;
@@ -811,14 +1021,25 @@
       // Many visitors stop here: say what comes next, and that the page goes on below.
       if (endEl) { endEl.hidden = false; }
       document.body.classList.add('story-done');
+      sky('calm');
     }
 
+    // Until the PR is open, double charges keep coming in now and then.
+    setInterval(function () {
+      if (document.documentElement.getAttribute('data-sky') !== 'alert' || document.body.classList.contains('intro-pre') || still()) return;
+      if (!playing || Math.random() < .5) return;
+      incidentBump();
+    }, 2600);
+
     var endEl = root.querySelector('.end-card');
+    // The end card sits over the whole scene, centred on it, not only over the stage.
+    if (endEl) root.querySelector('.scene-play').appendChild(endEl);
     if (endEl) endEl.querySelector('.end-replay').addEventListener('click', function () { start(0); });
 
     function start(i) {
       if (endEl) endEl.hidden = true;
       document.body.classList.remove('story-done');
+      sky('alert');
       setPlaying(true);
       runFrom(i);
     }
@@ -833,6 +1054,8 @@
     narrowQuery.addEventListener('change', function () {
       var was = playing;
       buildNodes();
+      // After the story ended, keep the ending (and its card) instead of replaying the last step.
+      if (gateEl.classList.contains('done')) { gen++; render(STEPS.length - 1); finish(); return; }
       runFrom(current);
       setPlaying(was);
     });
@@ -866,6 +1089,9 @@
 
   // A short story before the scene: a ticket lands, it has to be done right, you call Xel, the team
   // beams in around you, and a button opens the scene. Skip opens the scene at once.
+  // The sky follows the story: tense when the bug lands, easing while Xel works, calm once the PR is open.
+  function sky(m) { document.documentElement.setAttribute('data-sky', m || ''); }
+
   function cinematic(root, onOpen) {
     var cine = root.querySelector('.cine');
     var team = cine.querySelector('.c-team');
@@ -896,6 +1122,34 @@
       { eb: 'Eight experts \u00b7 one job each', ln: 'Xel is here.', auto: 4200 },
       { eb: '', ln: '' }
     ];
+    // The damage keeps growing while you read: a live error feed at the foot of the ticket logs fresh
+    // failures, and each duplicate charge bumps the count, until Xel takes over.
+    var logEl = cine.querySelector('.c-log'), logN = 0, clock = 14 * 3600 + 2 * 60 + 7;
+    var LOG = [
+      ['bad', 'charge ch_8f2a \u00b7 $49.00 \u00b7 DUPLICATE'],
+      ['warn', 'refund queued \u00b7 ch_7c1e'],
+      ['bad', 'charge ch_91d0 \u00b7 $129.00 \u00b7 DUPLICATE'],
+      ['warn', 'support #5531 \u00b7 "charged twice"'],
+      ['bad', 'charge ch_a03b \u00b7 $18.50 \u00b7 DUPLICATE'],
+      ['warn', 'chargeback opened \u00b7 ch_6a2f']
+    ];
+    function logLine() {
+      var L = LOG[logN++ % LOG.length];
+      clock += 1 + ((Math.random() * 3) | 0);
+      var t = [clock / 3600 | 0, (clock / 60 | 0) % 60, clock % 60].map(function (v) { return (v < 10 ? '0' : '') + v; }).join(':');
+      var row = htmlEl('span', 'new', null, logEl);
+      htmlEl('time', null, t, row);
+      htmlEl('b', L[0], L[1], row);
+      while (logEl.children.length > 4) logEl.removeChild(logEl.firstChild);
+      if (L[0] === 'bad' && logN > 3) incidentBump();
+    }
+    function resetLog() {
+      logEl.textContent = ''; logN = 0; clock = 14 * 3600 + 2 * 60 + 7;
+      for (var i = 0; i < 3; i++) logLine();
+      [].forEach.call(logEl.children, function (r) { r.className = ''; });
+    }
+    setInterval(function () { if (!cine.hidden && now >= 1 && now <= 3 && !still()) logLine(); }, 1300);
+
     var moveEl = cine.querySelector('.c-move'), goBtn = cine.querySelector('.c-go'), altBtn = cine.querySelector('.c-alt');
     var run = 0, now = 0, moveTimer = 0;
     function caption(eb, ln) {
@@ -903,6 +1157,7 @@
       setTimeout(function () {
         eyebrow.textContent = eb;
         line.textContent = ln;
+        cap.classList.toggle('alarm', now === 1);
         if (ln) cap.classList.add('in');
       }, now === 1 ? 0 : 350);
     }
@@ -910,6 +1165,7 @@
       var me = run;
       now = n;
       for (var k = 1; k <= 6; k++) cine.classList.toggle('s' + k, k <= n);
+      sky(n <= 3 ? 'tense' : 'alert');
       var S = SHOTS[n - 1];
       caption(S.eb, S.ln);
       moveEl.classList.remove('in');
@@ -942,6 +1198,9 @@
       void cine.offsetWidth;
       if (!still()) cine.classList.add('rolling');
       now = 0;
+      incident = 38;
+      incidentShow(false);
+      resetLog();
       shot(1);
     }
     function open() {
@@ -951,6 +1210,7 @@
       cine.style.top = cine.offsetTop + 'px';
       cine.classList.add('out');
       setTimeout(function () { cine.hidden = true; cine.classList.remove('rolling'); }, still() ? 0 : 650);
+      sky('alert');
       onOpen();
       refocus();
     }
