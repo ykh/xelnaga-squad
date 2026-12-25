@@ -1082,6 +1082,7 @@
     if (!location.hash && 'scrollRestoration' in history) { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); }
     if (!cine || window.scrollY > 10 || (location.hash && location.hash !== '#top')) return function () {};
     body.classList.add('intro-focus');
+    document.documentElement.classList.add('no-bar');
     var play = document.querySelector('.scene-play');
     function shown() { return !cine.hidden && !cine.classList.contains('out') ? cine : play; }
     function center() {
@@ -1095,6 +1096,7 @@
     }
     function reveal() {
       body.classList.remove('intro-focus');
+      document.documentElement.classList.remove('no-bar');
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('hashchange', reveal);
       window.removeEventListener('resize', center);
