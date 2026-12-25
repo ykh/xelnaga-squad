@@ -10,7 +10,26 @@
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#0a1025">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <style>
+    /* Before the script runs: the rest of the page is hidden, and the intro waits until it is centred.
+       Inline, so it holds even when the stylesheet arrives after the first paint (a hard reload). */
+    .intro-pre, .intro-pre body { background: #0a1025; }
+    .intro-pre body { visibility: hidden; }
+    .intro-pre .space, .intro-pre .space * { visibility: visible; }
+    .intro-pre { scrollbar-width: none; }
+    .intro-pre::-webkit-scrollbar { display: none; }
+    .intro-pre main > section:not(.hero), .intro-pre .hero .intro, .intro-pre body > footer { opacity: 0; transform: translateY(40px); transition: none; }
+    .intro-pre .nav, .intro-pre .scene-head, .intro-pre .cine, .intro-pre .scene-play { opacity: 0; transition: none; }
+  </style>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Hide the rest of the page before the first paint, so it does not flash before the intro takes over.
+    // app.js lifts this; if it never runs, the page shows after 3 seconds.
+    if (!location.hash || location.hash === '#top') {
+      document.documentElement.classList.add('intro-pre');
+      setTimeout(function () { document.documentElement.classList.remove('intro-pre'); }, 3000);
+    }
+  </script>
 </head>
 <body>
   <div class="space" aria-hidden="true">

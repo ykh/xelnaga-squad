@@ -1080,7 +1080,10 @@
     var body = document.body, cine = document.querySelector('.cine');
     // A reload starts at the top, with the intro, instead of where the reader last was.
     if (!location.hash && 'scrollRestoration' in history) { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); }
-    if (!cine || window.scrollY > 10 || (location.hash && location.hash !== '#top')) return function () {};
+    if (!cine || window.scrollY > 10 || (location.hash && location.hash !== '#top')) {
+      document.documentElement.classList.remove('intro-pre');
+      return function () {};
+    }
     body.classList.add('intro-focus');
     document.documentElement.classList.add('no-bar');
     var play = document.querySelector('.scene-play');
@@ -1121,5 +1124,10 @@
   spaceScroll();
   scene();
   centerIntro();
+  // The page was hidden before the first paint; hand over to intro focus once the intro sits centred
+  // (two frames, so its first position is applied without sliding there).
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { document.documentElement.classList.remove('intro-pre'); });
+  });
   copyButtons();
 })();

@@ -807,6 +807,7 @@ main > section:not(.hero), .hero .intro, body > footer { transition: opacity .9s
 /* The rest of the page still takes its height (scrolling reveals it), so only the scrollbar is hidden. */
 .no-bar { scrollbar-width: none; }
 .no-bar::-webkit-scrollbar { display: none; }
+/* The state before the script runs (.intro-pre) is styled inline in index.html, so it holds before this file loads. */
 .intro-focus main > section:not(.hero), .intro-focus .hero .intro, .intro-focus > footer { opacity: 0; transform: translateY(40px); pointer-events: none; }
 .nav, .scene-head { transition: opacity .9s ease; }
 .intro-focus .nav, .intro-focus .scene-head { opacity: 0; pointer-events: none; }
