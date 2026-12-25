@@ -351,9 +351,13 @@
     var popKick = htmlEl('p', 'sp-kick', null, popEl);
     var popText = htmlEl('p', 'sp-text', null, popEl);
     var popBar = htmlEl('span', 'sp-bar', null, popEl);
-    htmlEl('span', 'sp-hint', 'click to skip', popEl);
+    var popHint = htmlEl('span', 'sp-hint', 'click to skip', popEl);
     var popSkip = null;
-    popEl.addEventListener('click', function () { if (popSkip) popSkip(); });
+    // A click always does something: skip while the reading bar runs, or play on when the story is paused.
+    popEl.addEventListener('click', function () {
+      if (popSkip) popSkip();
+      else if (!playing && !gateResolve && !repOpen) setPlaying(true);
+    });
     // Hovering the popup holds the reading timer (and its bar); leaving it lets the time run on.
     var popHold = null;
     popEl.addEventListener('mouseenter', function () { if (popHold) popHold.pause(); });
@@ -856,6 +860,7 @@
       list(b.f).forEach(function (n) { nodeEls[n].classList.remove('talk'); });
       if (b.status) setStatus(b.status);
       if (b.page) flashPages(b.page);
+      markFresh(b);
       // Time to read the bubble before the next message.
       await sleep(still() ? 2400 : Math.min(3000, Math.max(1500, words * 38)));
     }
@@ -878,11 +883,151 @@
     }
     verticalQuery.addEventListener('change', function () { placeBody(gateEl.classList.contains('done') ? -1 : current); });
 
+    // Ask the team: you are the lead, so at any moment you can ask for a report. The member who owns it
+    // answers with what is true right now, the story waits while you read, and it goes on when you close it.
+    // Each kind has one answer per step, plus one for after the PR is open (index 6).
+    var NO_CODE = { a: 'No code yet. I start building once you approve the plan.', rows: [] };
+    var REPORTS = {
+      status: { by: 'ada', page: 'Team Status', q: 'status?', a: [
+        { a: 'The team is starting up.', rows: ['Raynor: bringing the team in', 'Horner: brief comes next', 'Tychus, Nova, Zeratul: waiting for the plan'] },
+        { a: 'Horner is writing the brief.', rows: ['Brief: in progress', 'Open Actions: 4 questions for you', 'Build: not started'] },
+        { a: 'The plan is ready. It waits for your approval.', rows: ['Plan: ready, 5 steps', 'Gate 1: waiting for you', 'Build: starts after your yes'] },
+        { a: 'The team is in the build loops.', rows: ['Tychus: building the fix', 'Nova: testing every loop', 'Zeratul: reviewing every loop'] },
+        { a: 'Cleanup, then a full regression run.', rows: ['Cleanup: one pass over the whole diff', 'Regression: running', 'Eval: optional, on real checkouts'] },
+        { a: 'All green. The commit and PR wait for your yes.', rows: ['Tests: all pass', 'Review: clean', 'Gate 2: waiting for you'] },
+        { a: 'Done. The PR is open and the double charges stopped.', rows: ['PR: open', 'Incident: fixed'] }
+      ] },
+      actions: { by: 'raynor', page: 'Open Actions', q: 'actions?', a: [
+        { a: 'Nothing for you yet. I will ask when I need you.', rows: [] },
+        { a: 'Horner has 4 questions for you.', rows: ['Refund the second charge, or block it?', 'Which payment providers are affected?', 'Should the button show a spinner?', 'Notify the customers who were charged twice?'] },
+        { a: 'One thing: approve the plan, or ask for a change.', rows: ['Gate 1: the plan, on your Plan page'] },
+        { a: 'Nothing for you right now. The team is on it.', rows: [] },
+        { a: 'Nothing for you right now.', rows: [] },
+        { a: 'One thing: approve the commit and PR, or ask for a change.', rows: ['Gate 2: commit messages and PR text'] },
+        { a: 'Nothing open. All done.', rows: [] }
+      ] },
+      changes: { by: 'tychus', page: 'Code Changes', q: 'changes?', a: [
+        NO_CODE, NO_CODE, NO_CODE,
+        { a: '3 files so far, with unit tests.', rows: ['checkout/PayButton.tsx: disable Pay while a charge runs', 'payments/charge.py: one idempotency key per order', 'tests/test_charge.py: the double-click case'] },
+        { a: 'Cleanup done: the same 3 files, simpler.', rows: ['2 helpers merged into one', 'Names tidied, no behaviour change'] },
+        { a: 'Final change: 3 files, +79 \u221215. It is in the PR text.', rows: [] },
+        { a: 'Final change: 3 files, +79 \u221215. It is in the open PR.', rows: [] }
+      ] },
+      tests: { by: 'nova', page: 'Test reports', q: 'tests?', a: [
+        { a: 'No tests yet. I design them once the plan is ready.', rows: [] },
+        { a: 'No tests yet. I design them once the plan is ready.', rows: [] },
+        { a: 'The test design is in the plan: 12 cases.', rows: ['Includes the double-click case', 'Includes a slow network case'] },
+        null,
+        { a: 'Regression run: 148 of 148 pass.', rows: [] },
+        { a: 'All green.', rows: ['Unit: 12 of 12 pass', 'Regression: 148 of 148 pass'] },
+        { a: 'All green.', rows: ['Unit: 12 of 12 pass', 'Regression: 148 of 148 pass'] }
+      ] }
+    };
+    function reportFor(kind) {
+      var R = REPORTS[kind], i = gateEl.classList.contains('done') ? 6 : current;
+      var r = R.a[i];
+      if (!r) {
+        // Loops: the answer depends on how far the loops got.
+        var st = statusEl.textContent;
+        r = /all green/i.test(st) ? { a: 'Loop 2: 12 of 12 pass.', rows: ['The double-click case is fixed'] }
+          : /fails|Loop 2/i.test(st) ? { a: 'Loop 1: 11 of 12 pass.', rows: ['Fails: a double-click still charges twice', 'Sent back to Tychus for loop 2'] }
+          : { a: 'Loop 1 is running. First results soon.', rows: [] };
+      }
+      return { by: R.by, page: R.page, q: R.q, a: r.a, rows: r.rows };
+    }
+    var repEl = htmlEl('div', 'report-pop', null, wrap);
+    repEl.setAttribute('role', 'dialog');
+    repEl.setAttribute('aria-live', 'polite');
+    repEl.hidden = true;
+    var repHead = htmlEl('div', 'rp-head', null, repEl);
+    var repImgs = [htmlEl('img', null, null, repHead), htmlEl('span', 'rp-arrow', '\u2192', repHead), htmlEl('img', null, null, repHead)];
+    var repWho = htmlEl('span', 'rp-who', null, repHead);
+    var repQ = htmlEl('p', 'rp-q', null, repEl);
+    var repA = htmlEl('p', 'rp-a', null, repEl);
+    var repRows = htmlEl('ul', 'rp-rows', null, repEl);
+    var repFoot = htmlEl('div', 'rp-foot', null, repEl);
+    var repPage = htmlEl('span', 'rp-page', null, repFoot);
+    var repClose = htmlEl('button', 'btn primary rp-close', 'Back to work', repFoot);
+    repClose.type = 'button';
+    var repResume = false, repOpen = false;
+    function askTeam(kind) {
+      if (gateEl.classList.contains('done')) return;
+      unFresh(kind);
+      var r = reportFor(kind), n = NODES[r.by];
+      if (!repOpen) {
+        // The team waits while you read; a gate that waits for you stays as it is.
+        repResume = playing && !gateResolve;
+        if (repResume) setPlaying(false);
+        if (popHold) popHold.pause();
+      }
+      repOpen = true;
+      repImgs[0].src = avatar('you');
+      repImgs[2].src = avatar(r.by);
+      repImgs[0].alt = '';
+      repImgs[2].alt = '';
+      repWho.textContent = 'You \u2192 ' + n.sub + ' \u00b7 ' + n.title;
+      repQ.textContent = '\u201c' + r.q + '\u201d';
+      repRows.textContent = '';
+      r.rows.forEach(function (t) { htmlEl('li', null, t, repRows); });
+      repPage.textContent = 'Full report: your ' + r.page + ' page';
+      var chars = paintNames(repA, r.a, !still());
+      repEl.hidden = false;
+      repEl.classList.remove('cap-in');
+      wrap.classList.add('reporting');
+      void repEl.offsetWidth;
+      repEl.classList.add('cap-in');
+      var mine = ++repGen;
+      decode(chars, function () { return mine === repGen; });
+      addLog('you', { t: r.by }, r.q);
+      addLog(r.by, { t: 'you' }, r.a);
+      if (pageEls[r.page] && pageEls[r.page].classList.contains('seen')) flashPages(r.page);
+      repClose.focus({ preventScroll: true });
+    }
+    var repGen = 0;
+    function closeReport() {
+      if (!repOpen) return;
+      repOpen = false;
+      repGen++;
+      repEl.hidden = true;
+      repEl.classList.remove('cap-in');
+      wrap.classList.remove('reporting');
+      if (popHold && !popEl.matches(':hover')) popHold.resume();
+      if (repResume) setPlaying(true);
+      repResume = false;
+    }
+    repClose.addEventListener('click', closeReport);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeReport(); });
+    // News: when the team produces something a report would show, its question is marked "new" until you ask.
+    function askBtn(kind) { return root.querySelector('.asks [data-ask="' + kind + '"]'); }
+    function fresh(kind) { var b = askBtn(kind); if (b && !b.classList.contains('fresh')) { b.classList.add('fresh'); b.setAttribute('aria-label', b.textContent + ' (new)'); } }
+    function unFresh(kind) { var b = askBtn(kind); if (b) { b.classList.remove('fresh'); b.removeAttribute('aria-label'); } }
+    function markFresh(b) {
+      var pages = list(b.page || []), k = b.status && b.status.k;
+      var code = list(b.f).some(function (a) { var c = pick(b.card, a); return c && c.l === 'Code'; });
+      if (k && k !== 'run') fresh('status');
+      if (k === 'you' || pages.indexOf('Open Actions') >= 0 || pages.indexOf('Plan') >= 0) fresh('actions');
+      if (code || pages.indexOf('Code Changes') >= 0) fresh('changes');
+      if (pages.indexOf('Test reports') >= 0) fresh('tests');
+    }
+
+    // Phones: the stage is tall, so the command line sits under the ticket bar, where it stays in view.
+    var asksEl = root.querySelector('.asks'), viewEl = root.querySelector('.view');
+    function placeAsks() {
+      if (narrowQuery.matches) ticketEl.after(asksEl); else viewEl.after(asksEl);
+    }
+    placeAsks();
+    narrowQuery.addEventListener('change', placeAsks);
+    root.querySelectorAll('.asks button').forEach(function (b) {
+      b.addEventListener('click', function () { root.querySelector('.asks').classList.add('used'); askTeam(b.getAttribute('data-ask')); });
+    });
+
     // Engine state. Each start() bumps gen; older runs see the change and stop.
     var gen = 0, playing = false, waiters = [], gateResolve = null, current = 0;
 
     function setPlaying(p) {
       playing = p;
+      popHint.textContent = p ? 'click to skip' : 'paused \u00b7 click to play';
+      popEl.classList.toggle('paused', !p);
       playBtn.textContent = p ? 'Pause' : 'Play';
       playBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
       if (p) waiters.splice(0).forEach(function (f) { f(); });
@@ -900,6 +1045,7 @@
       });
       setCap(s.text);
       hidePop();
+      closeReport();
       placeBody(i);
       hideGate();
       edges.textContent = '';
@@ -1037,6 +1183,7 @@
     if (endEl) endEl.querySelector('.end-replay').addEventListener('click', function () { start(0); });
 
     function start(i) {
+      ['status', 'actions', 'changes', 'tests'].forEach(unFresh);
       if (endEl) endEl.hidden = true;
       document.body.classList.remove('story-done');
       sky('alert');
@@ -1046,13 +1193,14 @@
 
     playBtn.addEventListener('click', function () {
       if (gateEl.classList.contains('done')) { start(0); return; }
+      if (repOpen) { repResume = true; closeReport(); return; }
       setPlaying(!playing);
     });
     prevBtn.addEventListener('click', function () { if (current > 0) start(current - 1); });
     nextBtn.addEventListener('click', function () { if (current < STEPS.length - 1) start(current + 1); });
 
     narrowQuery.addEventListener('change', function () {
-      var was = playing;
+      var was = playing || (repOpen && repResume);
       buildNodes();
       // After the story ended, keep the ending (and its card) instead of replaying the last step.
       if (gateEl.classList.contains('done')) { gen++; render(STEPS.length - 1); finish(); return; }
@@ -1068,7 +1216,7 @@
       if (!revealed) return;
       if (v && !seen) { seen = true; if (!still()) setPlaying(true); return; }
       if (!v && playing) { autoPaused = true; setPlaying(false); }
-      else if (v && autoPaused) { autoPaused = false; setPlaying(true); }
+      else if (v && autoPaused) { autoPaused = false; if (repOpen) repResume = true; else setPlaying(true); }
     });
 
     // The intro opens the scene: it pops in and starts playing from step 1.
