@@ -34,11 +34,13 @@
 <body>
   <div class="space" aria-hidden="true">
     <div class="sp-layer sp-nebula"><i></i></div>
+    <div class="sky-mood"><i class="sm-calm"></i></div>
     <div class="sp-layer sp-far"><i></i></div>
     <div class="sp-layer sp-near"><i></i></div>
     <div class="sp-layer sp-dust"><i></i></div>
     <canvas class="sp-touch"></canvas>
   </div>
+  <div class="alert-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="nav">
@@ -75,7 +77,8 @@
                 <span class="c-alert">Priority: high</span>
                 <span class="c-key">PAY-142 &middot; Checkout</span>
                 <span class="c-tt">Customers are charged twice when they double-click Pay</span>
-                <span class="c-meta">38 double charges since Monday &middot; refunds piling up</span>
+                <span class="c-meta"><b class="c-count">38</b> double charges since Monday &middot; refunds piling up</span>
+                <span class="c-log"></span>
               </div>
               <div class="c-chips">
                 <span class="chip" style="--x: -1.25; --y: -.55; --i: 0">Brief</span>
@@ -121,6 +124,7 @@
                 <div class="ticket" aria-label="The example ticket">
                   <span class="tk-key">PAY-142</span>
                   <span class="tk-title">Customers charged twice on double-click</span>
+                  <span class="tk-live"><i></i><span class="tl-t">Live</span><span class="tl-n"> &middot; <b class="c-count">38</b><span class="tl-x"> double charges</span></span></span>
                   <span class="tk-status run">New</span>
                 </div>
 <div class="view">
@@ -178,7 +182,7 @@
     <section class="band">
       <div class="wrap band-in">
         <div>
-          <h2 class="h-sm">You lead them like your own team</h2>
+          <h2 class="h-sm">Talk to them like teammates</h2>
           <p>Set the direction, answer their questions, add context, give feedback, approve the plan and the code. And yes, try your worst jokes on them (maybe not on Nova, the QA: Nova will find a bug in the punchline).</p>
         </div>
         <div>
@@ -244,7 +248,7 @@
             </ul>
           </div>
         </div>
-        <p class="note">You follow the work on a few <b>private pages</b> (claude.ai Artifacts): Ticket Overview, Plan, Open Actions, Code Changes, Team Status, and test reports. On Code Changes you can ask or comment on any change and send everything to Raynor in one press.</p>
+        <p class="note">The pages you follow the work on are <b>private</b> (claude.ai Artifacts). On Code Changes you can ask or comment on any change and send everything to Raynor in one press.</p>
 
       </div>
     </section>
