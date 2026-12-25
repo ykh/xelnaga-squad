@@ -13,3 +13,6 @@ ai_workspace/
 .vscode/
 .DS_Store
 __pycache__/
+
+# Built site.
+_site/
