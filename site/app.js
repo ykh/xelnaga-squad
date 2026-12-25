@@ -1165,7 +1165,15 @@
       setPlaying(false);
       playBtn.textContent = 'Replay';
       // Many visitors stop here: say what comes next, and that the page goes on below.
-      if (endEl) { endEl.hidden = false; }
+      ['status', 'actions', 'changes', 'tests'].forEach(unFresh);
+      if (endEl) {
+        endEl.querySelector('.end-count').textContent = String(incident);
+        endEl.hidden = false;
+        // The closing line decodes in, like every other message on the stage.
+        var et = endEl.querySelector('.end-title'), myGen = gen;
+        var chars = paintNames(et, 'That was Xel. Your next ticket could be theirs.', !still());
+        setTimeout(function () { decode(chars, function () { return gen === myGen && !endEl.hidden; }); }, 1900);
+      }
       document.body.classList.add('story-done');
       sky('calm');
     }
