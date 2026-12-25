@@ -13,6 +13,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="space" aria-hidden="true">
+    <div class="sp-layer sp-nebula"><i></i></div>
+    <div class="sp-layer sp-far"><i></i></div>
+    <div class="sp-layer sp-near"><i></i></div>
+    <div class="sp-layer sp-dust"><i></i></div>
+    <canvas class="sp-touch"></canvas>
+  </div>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="nav">
@@ -22,9 +29,9 @@
         <span>Xelnaga Squad</span>
       </a>
       <nav aria-label="Sections">
+        <a href="#scene">How it works</a>
         <a href="#team">Team</a>
         <a href="#jobs">Jobs</a>
-        <a href="#flow">How it works</a>
         <a href="#start">Quick start</a>
         <a class="gh" href="https://github.com/ykh/xelnaga-squad">GitHub</a>
       </nav>
@@ -34,17 +41,108 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="wrap">
-        <p class="eyebrow">Claude Code plugin · v__VERSION__ · MIT</p>
-        <h1>Lead it like your own team</h1>
-        <p class="lede"><b>Xel</b> is a team of AI agents for Claude Code, each an expert in one job: product, development, QA, code review and delivery. Give them a ticket, and they take it to an opened pull request.</p>
-        <p class="punch">They do the work. <span>You make the calls.</span></p>
-        <div class="cta">
-          <a class="btn primary" href="#start">Get started</a>
-          <a class="btn" href="https://github.com/ykh/xelnaga-squad">View on GitHub</a>
+        <div class="scene" id="scene">
+          <header class="scene-head">
+            <img src="logo.svg" width="96" height="96" alt="">
+            <div>
+              <p class="brand-name">Xelnaga Squad</p>
+              <h1>Lead it like your own team</h1>
+              <p class="scene-sub">Play one ticket through the team. You hand it over, answer the questions and make the two calls; the team does the rest.</p>
+            </div>
+          </header>
+          <div class="cine" hidden>
+            <div class="cine-stage" aria-hidden="true">
+              <div class="c-ticket">
+                <span class="c-alert">Priority: high</span>
+                <span class="c-key">PAY-142 &middot; Checkout</span>
+                <span class="c-tt">Customers are charged twice when they double-click Pay</span>
+                <span class="c-meta">38 double charges since Monday &middot; refunds piling up</span>
+              </div>
+              <div class="c-chips">
+                <span class="chip" style="--x: -1.25; --y: -.55; --i: 0">Brief</span>
+                <span class="chip" style="--x: 1.25; --y: -.55; --i: 1">Plan</span>
+                <span class="chip" style="--x: -1.45; --y: .5; --i: 2">Code</span>
+                <span class="chip" style="--x: 1.45; --y: .5; --i: 3">Tests</span>
+                <span class="chip" style="--x: 0; --y: 1.25; --i: 4">Review</span>
+              </div>
+              <div class="c-you"><span class="c-spot"></span><img src="avatar-you.svg" alt=""><span class="c-nm">You</span></div>
+              <div class="c-logo"><span class="c-wave"></span><span class="c-flare"></span><img src="logo.svg" alt=""></div>
+              <div class="c-team"></div>
+            </div>
+            <div class="c-cap" aria-live="polite"><p class="c-eyebrow"></p><p class="c-line"></p></div>
+            <div class="c-move"><button type="button" class="btn primary c-go"></button><button type="button" class="c-alt"></button></div>
+            <div class="c-final">
+              <p class="c-title">Xel is ready.</p>
+              <p class="c-sub">They do the work. You make the calls.</p>
+              <div class="c-acts">
+                <button type="button" class="btn primary c-cta">Start the mission &#9654;</button>
+                <button type="button" class="c-replay">Replay intro</button>
+              </div>
+            </div>
+            <button type="button" class="c-skip">Skip intro &rsaquo;</button>
+          </div>
+          <div class="scene-play" hidden>
+            <div class="scene-grid">
+              <div class="timeline">
+                <ol class="stepper" aria-label="Steps"></ol>
+                <div class="step-body">
+                  <p class="cap-text"></p>
+                  <div class="gate-card" hidden>
+                    <p class="gate-q"></p>
+                    <div class="gate-btns"><button type="button" class="btn primary ok"></button><button type="button" class="btn alt"></button></div>
+                  </div>
+                </div>
+                <div class="ctrl">
+                  <button type="button" class="prev" aria-label="Previous step">&#9664;</button>
+                  <button type="button" class="play">Play</button>
+                  <button type="button" class="next" aria-label="Next step">&#9654;</button>
+                </div>
+              </div>
+              <div class="stage-wrap">
+                <div class="ticket" aria-label="The example ticket">
+                  <span class="tk-key">PAY-142</span>
+                  <span class="tk-title">Customers charged twice on double-click</span>
+                  <span class="tk-status run">New</span>
+                </div>
+<div class="view">
+                <div class="camera">
+                  <svg class="stage" viewBox="-50 -40 920 470" role="img" aria-label="The team on one ticket: You, the Tech Lead, Product Owner, Developer, QA, Code Reviewer, Delivery Manager, Evaluator, your assistant and the pull request. Their messages are listed under the scene."></svg>
+                  <div class="actors" aria-hidden="true"></div>
+                </div>
+                </div>
+                <div class="overlay" aria-hidden="true"></div>
+              </div>
+            </div>
+            <details class="history">
+              <summary>All messages in this step</summary>
+              <ol class="log" aria-label="Messages"></ol>
+            </details>
+            <p class="live visually-hidden" aria-live="polite"></p>
+            <div class="pages" aria-label="Your private pages"><span class="lbl">Your pages</span></div>
+          </div>
+          <div class="static-flow">
+            <figure class="frame">
+              <img src="assets/flow.svg" width="960" height="500" alt="How Xel works on a ticket: you give Raynor a ticket, approve the plan at Gate 1, the team builds, tests and reviews in loops, and you approve the commit and PR at Gate 2. Ada keeps your status pages; Izsha gives you one overview across all tickets.">
+            </figure>
+            <ol class="steps">
+              <li><b>Start</b><span>Raynor starts the members in linked side-sessions (you see them in the sidebar).</span></li>
+              <li><b>Brief</b><span>Horner writes the brief and checks every source can be read; the members raise their questions.</span><em>You answer them on the <strong>Open Actions</strong> page.</em></li>
+              <li class="gate"><b>Plan</b><span>Raynor writes the plan and shows it on the <strong>Plan</strong> page.</span><em><strong>Gate 1:</strong> approve or change it.</em></li>
+              <li><b>Loops</b><span>Tychus builds, Nova tests, Zeratul reviews, Horner checks every acceptance criterion.</span><em>Follow <strong>Team Status</strong> and <strong>Code Changes</strong>.</em></li>
+              <li><b>Cleanup</b><span>One cleanup pass over the whole diff, then a regression run.</span></li>
+              <li class="gate"><b>PR</b><span>Raynor shows every commit message and the PR text.</span><em><strong>Gate 2:</strong> approve the commit and PR.</em></li>
+            </ol>
+          </div>
         </div>
-        <figure class="frame">
-          <img src="assets/banner.svg" width="960" height="548" alt="Xelnaga Squad: you lead the team; Raynor, the Tech Lead, runs Horner, Tychus, Nova, Zeratul, Ada and Artanis; Izsha is your assistant across tickets.">
-        </figure>
+        <div class="intro">
+          <p class="lede"><b>Xel</b> is a team of AI agents for Claude Code, each an expert in one job: product, development, QA, code review and delivery. Give them a ticket, and they take it to an opened pull request.</p>
+          <p class="punch">They do the work. <span>You make the calls.</span></p>
+          <div class="cta">
+            <a class="btn primary" href="#start">Get started</a>
+            <a class="btn" href="https://github.com/ykh/xelnaga-squad">View on GitHub</a>
+          </div>
+          <p class="meta">Claude Code plugin · v__VERSION__ · MIT</p>
+        </div>
       </div>
     </section>
 
@@ -117,25 +215,8 @@
             </ul>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section id="flow">
-      <div class="wrap">
-        <h2>From ticket to PR</h2>
-        <p class="sub">Two gates are yours. Everything between them, the team runs.</p>
-        <figure class="frame">
-          <img src="assets/flow.svg" width="960" height="500" alt="How Xel works on a ticket: you give Raynor a ticket, approve the plan at Gate 1, the team builds, tests and reviews in loops, and you approve the commit and PR at Gate 2. Ada keeps your status pages; Izsha gives you one overview across all tickets.">
-        </figure>
-        <ol class="steps">
-          <li><b>Start</b><span>Raynor starts the members in linked side-sessions (you see them in the sidebar).</span></li>
-          <li><b>Brief</b><span>Horner writes the brief and checks every source can be read; the members raise their questions.</span><em>You answer them on the <strong>Open Actions</strong> page.</em></li>
-          <li class="gate"><b>Plan</b><span>Raynor writes the plan and shows it on the <strong>Plan</strong> page.</span><em><strong>Gate 1:</strong> approve or change it.</em></li>
-          <li><b>Loops</b><span>Tychus builds, Nova tests, Zeratul reviews, Horner checks every acceptance criterion.</span><em>Follow <strong>Team Status</strong> and <strong>Code Changes</strong>.</em></li>
-          <li><b>Cleanup</b><span>One cleanup pass over the whole diff, then a regression run.</span></li>
-          <li class="gate"><b>PR</b><span>Raynor shows every commit message and the PR text.</span><em><strong>Gate 2:</strong> approve the commit and PR.</em></li>
-        </ol>
         <p class="note">You follow the work on a few <b>private pages</b> (claude.ai Artifacts): Ticket Overview, Plan, Open Actions, Code Changes, Team Status, and test reports. On Code Changes you can ask or comment on any change and send everything to Raynor in one press.</p>
+
       </div>
     </section>
 
@@ -220,17 +301,6 @@ claude plugin install xelnaga@xelnaga-squad</code></pre></div>
     </div>
   </footer>
 
-  <script>
-    document.querySelectorAll('.code').forEach(function (box) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
-      b.addEventListener('click', function () {
-        navigator.clipboard.writeText(box.querySelector('code').innerText).then(function () {
-          b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
-        });
-      });
-      box.appendChild(b);
-    });
-  </script>
+  <script src="app.js" defer></script>
 </body>
 </html>
