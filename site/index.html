@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xelnaga Squad: an AI agent team for Claude Code</title>
+  <meta name="description" content="Xel is a team of AI agents for Claude Code, each an expert in one job. Give them a ticket, and they take it to an opened pull request. They do the work. You make the calls.">
+  <meta property="og:title" content="Xelnaga Squad">
+  <meta property="og:description" content="An AI agent team for Claude Code. One ticket in, one pull request out. You lead, they deliver.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0a1025">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="Xelnaga Squad, back to top">
+        <img src="logo.svg" width="28" height="28" alt="">
+        <span>Xelnaga Squad</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#team">Team</a>
+        <a href="#jobs">Jobs</a>
+        <a href="#flow">How it works</a>
+        <a href="#start">Quick start</a>
+        <a class="gh" href="https://github.com/ykh/xelnaga-squad">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <p class="eyebrow">Claude Code plugin · v__VERSION__ · MIT</p>
+        <h1>Lead it like your own team</h1>
+        <p class="lede"><b>Xel</b> is a team of AI agents for Claude Code, each an expert in one job: product, development, QA, code review and delivery. Give them a ticket, and they take it to an opened pull request.</p>
+        <p class="punch">They do the work. <span>You make the calls.</span></p>
+        <div class="cta">
+          <a class="btn primary" href="#start">Get started</a>
+          <a class="btn" href="https://github.com/ykh/xelnaga-squad">View on GitHub</a>
+        </div>
+        <figure class="frame">
+          <img src="assets/banner.svg" width="960" height="548" alt="Xelnaga Squad: you lead the team; Raynor, the Tech Lead, runs Horner, Tychus, Nova, Zeratul, Ada and Artanis; Izsha is your assistant across tickets.">
+        </figure>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap band-in">
+        <div>
+          <h2 class="h-sm">You lead them like your own team</h2>
+          <p>Set the direction, answer their questions, add context, give feedback, approve the plan and the code. And yes, try your worst jokes on them (maybe not on Nova, the QA: Nova will find a bug in the punchline).</p>
+        </div>
+        <div>
+          <h2 class="h-sm">They adapt to how your team works</h2>
+          <p>Your tracker, your estimate scale, your branch and commit style, even what they call you. A short setup learns it once, and a correction in plain words is remembered.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="wrap">
+        <h2>Meet Xel</h2>
+        <p class="sub">Xel is short for Xelnaga. Raynor runs in your session and starts the others.</p>
+        <ul class="team">
+          <li class="lead"><img src="assets/avatar-raynor.svg" alt=""><b>Raynor</b><i>Tech Lead</i><span>Plans, owns the gates, the only one who commits</span></li>
+          <li><img src="assets/avatar-horner.svg" alt=""><b>Horner</b><i>Product Owner</i><span>Brief and acceptance criteria</span></li>
+          <li><img src="assets/avatar-tychus.svg" alt=""><b>Tychus</b><i>Developer</i><span>The only one who edits code</span></li>
+          <li><img src="assets/avatar-nova.svg" alt=""><b>Nova</b><i>QA</i><span>Test design, test runs, test reports</span></li>
+          <li><img src="assets/avatar-zeratul.svg" alt=""><b>Zeratul</b><i>Code Reviewer</i><span>Read-only review, six scores</span></li>
+          <li><img src="assets/avatar-ada.svg" alt=""><b>Ada</b><i>Delivery Manager</i><span>Digests every loop and keeps the status pages, so Raynor stays focused</span></li>
+          <li><img src="assets/avatar-artanis.svg" alt=""><b>Artanis</b><i>Evaluator · optional</i><span>Old vs new build on real cases</span></li>
+          <li><img src="assets/avatar-izsha.svg" alt=""><b>Izsha</b><i>Your assistant</i><span>One report across all tickets</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="jobs">
+      <div class="wrap">
+        <h2>What Xel does</h2>
+        <p class="sub">The main jobs, and there is more.</p>
+        <div class="jobs">
+          <div class="group">
+            <h3>Before any code</h3>
+            <ul>
+              <li><img src="assets/avatar-horner.svg" alt="Horner"><div><b>Refine</b><span>Gaps found, acceptance criteria proposed, a brief you can trust</span></div></li>
+              <li><img src="assets/avatar-horner.svg" alt="Horner"><div><b>Estimate</b><span>Dev and QA size on your scale, with a confidence score; sent to your tracker on your yes</span></div></li>
+              <li><img src="assets/avatar-zeratul.svg" alt="Zeratul"><div><b>Spot risks</b><span>Technical, security and testing risks, and unreleased work on the same code</span></div></li>
+              <li><img src="assets/avatar-raynor.svg" alt="Raynor"><div><b>Plan</b><span>One page with the approach, steps, tests and assumptions, for you to approve or change</span></div></li>
+            </ul>
+          </div>
+          <div class="group">
+            <h3>While building</h3>
+            <ul>
+              <li><img src="assets/avatar-tychus.svg" alt="Tychus"><div><b>Build</b><span>Clean, simple code that fits your project's conventions, with unit tests</span></div></li>
+              <li><img src="assets/avatar-nova.svg" alt="Nova"><div><b>Test</b><span>Unit runs and your E2E suite, with a test report each loop</span></div></li>
+              <li><img src="assets/avatar-zeratul.svg" alt="Zeratul"><div><b>Review</b><span>Six scores and every changed line explained; one cleanup pass over the whole diff</span></div></li>
+              <li><img src="assets/avatar-raynor.svg" alt="Raynor"><div><b>Save tokens</b><span>Each member's model and effort fitted to the task, with your yes, so you spend tokens where they matter</span></div></li>
+              <li><img src="assets/avatar-ada.svg" alt="Ada"><div><b>Keep you posted</b><span>Status pages, quick answers to "status?", and one digest per loop, so Raynor's context stays lean</span></div></li>
+            </ul>
+          </div>
+          <div class="group">
+            <h3>Shipping</h3>
+            <ul>
+              <li><img src="assets/avatar-raynor.svg" alt="Raynor"><div><b>Ship</b><span>Commit messages and PR text you approve before anything leaves your machine</span></div></li>
+              <li><img src="assets/avatar-artanis.svg" alt="Artanis"><div><b>Eval <em>optional</em></b><span>Old vs new build on real cases, before release</span></div></li>
+              <li><img src="assets/avatar-nova.svg" alt="Nova"><div><b>Deploy check <em>optional</em></b><span>A check after the merge, and a test report for your QA team</span></div></li>
+            </ul>
+          </div>
+          <div class="group">
+            <h3>Across all your tickets</h3>
+            <ul>
+              <li><img src="assets/avatar-izsha.svg" alt="Izsha"><div><b>Overview</b><span>One page with what waits for you, where each ticket stands, and what is out of sync</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow">
+      <div class="wrap">
+        <h2>From ticket to PR</h2>
+        <p class="sub">Two gates are yours. Everything between them, the team runs.</p>
+        <figure class="frame">
+          <img src="assets/flow.svg" width="960" height="500" alt="How Xel works on a ticket: you give Raynor a ticket, approve the plan at Gate 1, the team builds, tests and reviews in loops, and you approve the commit and PR at Gate 2. Ada keeps your status pages; Izsha gives you one overview across all tickets.">
+        </figure>
+        <ol class="steps">
+          <li><b>Start</b><span>Raynor starts the members in linked side-sessions (you see them in the sidebar).</span></li>
+          <li><b>Brief</b><span>Horner writes the brief and checks every source can be read; the members raise their questions.</span><em>You answer them on the <strong>Open Actions</strong> page.</em></li>
+          <li class="gate"><b>Plan</b><span>Raynor writes the plan and shows it on the <strong>Plan</strong> page.</span><em><strong>Gate 1:</strong> approve or change it.</em></li>
+          <li><b>Loops</b><span>Tychus builds, Nova tests, Zeratul reviews, Horner checks every acceptance criterion.</span><em>Follow <strong>Team Status</strong> and <strong>Code Changes</strong>.</em></li>
+          <li><b>Cleanup</b><span>One cleanup pass over the whole diff, then a regression run.</span></li>
+          <li class="gate"><b>PR</b><span>Raynor shows every commit message and the PR text.</span><em><strong>Gate 2:</strong> approve the commit and PR.</em></li>
+        </ol>
+        <p class="note">You follow the work on a few <b>private pages</b> (claude.ai Artifacts): Ticket Overview, Plan, Open Actions, Code Changes, Team Status, and test reports. On Code Changes you can ask or comment on any change and send everything to Raynor in one press.</p>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <h2>Quick start</h2>
+        <ol class="qs">
+          <li>
+            <h3>Install the plugin, then start a new session</h3>
+            <div class="code"><pre><code>git clone https://github.com/ykh/xelnaga-squad.git ~/xelnaga-squad
+claude plugin marketplace add ~/xelnaga-squad
+claude plugin install xelnaga@xelnaga-squad</code></pre></div>
+          </li>
+          <li>
+            <h3>Set up each project once</h3>
+            <p>Up to 7 questions, each can be skipped.</p>
+            <div class="code"><pre><code>/xelnaga:setup</code></pre></div>
+          </li>
+          <li>
+            <h3>Start Raynor in the desktop app</h3>
+            <p>From your project folder. Give it a ticket in plain words, in any language.</p>
+            <div class="code"><pre><code>/xelnaga:raynor PROJ-123
+/xelnaga:raynor #42
+/xelnaga:raynor the search page times out on long queries, please fix it</code></pre></div>
+            <p>From there, just talk to Raynor as you would to your tech lead.</p>
+          </li>
+        </ol>
+        <details class="more">
+          <summary>More commands</summary>
+          <div class="code"><pre><code># A short readiness report, or a ticket briefing before work
+/xelnaga:raynor explain
+
+# An eval on real cases (needs the eval_data hook)
+/xelnaga:raynor eval PROJ-123
+
+# Deploy and check (needs the deploy hook; never production)
+/xelnaga:raynor deploy PROJ-123
+
+# One overview report across all your tickets
+/xelnaga:izsha</code></pre></div>
+          <p>Ask Raynor "pages?", "status?", "actions?", or "changes?" at any time.</p>
+        </details>
+        <p class="note"><code>/xelnaga:setup</code> writes up to three JSON files: private to this project, shared with the repo, and for all your projects. Your project's own commands plug in as <b>hooks</b> (E2E tests, deploy, eval data); a hook left empty means that step is skipped, never improvised. Details: <a href="https://github.com/ykh/xelnaga-squad/blob/main/docs/configuration.md">configuration</a>.</p>
+      </div>
+    </section>
+
+    <section id="safety">
+      <div class="wrap facts">
+        <div class="fact safety">
+          <h2 class="h-sm">Safety</h2>
+          <ul>
+            <li>Nothing is committed, pushed, posted, or written to your tracker without your yes on the exact content.</li>
+            <li>Commands from a repo's shared config file run only after you approve their exact text, and Xel never fills <code>${VAR}</code> values from that file.</li>
+            <li>Shared environments are read-only; deploys run only through your <code>deploy</code> hook, never to production.</li>
+            <li>No secrets, tokens, or customer data on pages, in reports, or in chat; secret-looking config values are hidden.</li>
+            <li>Xel builds and tests the repo's own code, which runs it: use it on repos you would run yourself.</li>
+          </ul>
+        </div>
+        <div class="fact">
+          <h2 class="h-sm">Requirements</h2>
+          <ul>
+            <li><b>The Claude desktop app</b> (Code tab): the members run in linked side-sessions.</li>
+            <li><b>claude.ai Artifacts</b> turned on for your account.</li>
+            <li><b>git</b> and the <b>GitHub CLI</b> (<code>gh</code>), logged in.</li>
+            <li>For Jira: the Atlassian connector. For Linear: a Linear connector.</li>
+            <li><b>Python 3.9+</b>, standard library only, for Xel's own scripts. Your project can use any language.</li>
+          </ul>
+          <h2 class="h-sm">Limits</h2>
+          <ul>
+            <li>One ticket per Raynor session; run several sessions for several tickets.</li>
+            <li>Not supported yet: the plain CLI, other editors, production releases.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="links"><a href="https://github.com/ykh/xelnaga-squad">GitHub</a> · <a href="https://github.com/ykh/xelnaga-squad/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/ykh/xelnaga-squad/blob/main/docs/configuration.md">Configuration</a> · v__VERSION__</p>
+      <p class="fine">Xelnaga Squad is a fan project: its name and its members' names are a tribute to StarCraft, from a long-time fan of Blizzard and its games. It is a non-commercial project and is not affiliated with, endorsed by, or sponsored by Blizzard Entertainment. StarCraft and the names of its characters and races are trademarks of Blizzard Entertainment.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.code').forEach(function (box) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+      b.addEventListener('click', function () {
+        navigator.clipboard.writeText(box.querySelector('code').innerText).then(function () {
+          b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+        });
+      });
+      box.appendChild(b);
+    });
+  </script>
+</body>
+</html>
