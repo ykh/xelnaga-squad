@@ -808,9 +808,17 @@
       gateResolve = function () { start(0); };
       setPlaying(false);
       playBtn.textContent = 'Replay';
+      // Many visitors stop here: say what comes next, and that the page goes on below.
+      if (endEl) { endEl.hidden = false; }
+      document.body.classList.add('story-done');
     }
 
+    var endEl = root.querySelector('.end-card');
+    if (endEl) endEl.querySelector('.end-replay').addEventListener('click', function () { start(0); });
+
     function start(i) {
+      if (endEl) endEl.hidden = true;
+      document.body.classList.remove('story-done');
       setPlaying(true);
       runFrom(i);
     }
