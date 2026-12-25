@@ -9,6 +9,10 @@
   <img src="https://img.shields.io/badge/python-3.9%2B-3b5bdb" alt="Python 3.9+">
 </p>
 
+<p align="center">
+  <a href="https://ykh.github.io/xelnaga-squad/"><b>Website</b></a> · see how Xel works in a short interactive intro
+</p>
+
 # Lead it like your own team
 
 **Xel** is a team of AI agents for [Claude Code](https://claude.com/claude-code), each an expert in one job: product, development, QA, code review and delivery. Give them a ticket, and they take it to an opened pull request.
